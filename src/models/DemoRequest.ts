@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
-export type DemoStatus = "new" | "scheduled" | "closed-lost";
+export const demoStatuses = ["new", "scheduled", "closed-lost"] as const;
+export type DemoStatus = (typeof demoStatuses)[number];
 
 export interface IDemoRequest extends Document {
   fullName: string;
@@ -31,7 +32,7 @@ const DemoRequestSchema = new Schema<IDemoRequest>(
     demoMethod: { type: String, enum: ["video", "whatsapp"] },
     status: {
       type: String,
-      enum: ["new", "scheduled", "closed-lost"],
+      enum: demoStatuses,
       default: "new",
     },
     internalNote: { type: String, trim: true, default: "" },

@@ -22,9 +22,6 @@ async function main() {
     console.error(
       "Usage: PLAIN_ADMIN_ID=<id> PLAIN_ADMIN_PASSWORD=<password> npm run generate-hashes"
     );
-    console.error(
-      "\nExample: PLAIN_ADMIN_ID=kwsaiworkforce PLAIN_ADMIN_PASSWORD=kws229177aiworkforce npm run generate-hashes"
-    );
     process.exit(1);
   }
 
@@ -46,7 +43,7 @@ async function main() {
   );
 }
 
-main().catch((err) => {
-  console.error(err);
+main().catch(() => {
+  console.error("Unable to generate credentials");
   process.exit(1);
 });

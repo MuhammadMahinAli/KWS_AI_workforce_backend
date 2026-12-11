@@ -1,6 +1,12 @@
-# Progress
-Baseline: master at 2eac93fbdacb26210023b57109e94da6f2266c53, inspected 2026-12-12.
-Observed: Express server, MongoDB connection, contact/demo models and routes, single-admin login/list/update, Zod, Helmet, CORS, rate limiter and JWT cookie. Not verified by runtime tests.
-Not observed: multi-tenant auth, PostgreSQL, agent runtime, RAG, AI voice/text integration, SIP, actual calendar booking, queues, WhatsApp, billing, test suite and CI. Deployment unverified.
-Documentation: central knowledge base added by this change. No application source changes.
-Next: verify npm ci/build, establish regression tests, audit existing security and propose migration. Update with date, PR/commit, task, commands/results, blockers and next step. Percentage estimates are not measured progress.
+# Development progress
+
+## 2026-12-11 UTC · codex/stabilize-api
+
+- Based on master 9ab1b2d (documentation) and 2eac93f (initial Express/MongoDB API). The initial build passed. Isolated HTTP probes reproduced invalid ID and blank field 500s, parser HTML errors and mismatched cookie lifetimes. The initial audit flagged six runtime packages and three development packages.
+- Preserved all 11 website and single-admin endpoints. Added isolated app construction, regression coverage, validated filters, safer admin cookies, error handling, proxy configuration, dependency updates and CI.
+- Local verification on Node 24 and disposable MongoDB 7.0.50 used a clean staged snapshot. `npm ci`, `npm run check` (lint, type checking, build and 42 Vitest tests) and `npm audit` passed. Audit reported zero known vulnerabilities. No production data or providers used. Hosted CI status must be checked separately.
+- Next milestone is migration rehearsal and the multi-tenant foundation. Production deployment, actual migration and live outreach remain owner-gated. See DECISIONS.md and ROADMAP.md.
+
+## Continuing work
+
+Read AGENTS.md and all relevant specifications. Fetch master and current open milestone branches before editing. Continue each open PR on its existing branch. For dependent work use a separate branch based on the unmerged prerequisite and clearly mark review order. Never merge automatically. Recheck tests and update this record with commands, results, blockers and the next safe task.

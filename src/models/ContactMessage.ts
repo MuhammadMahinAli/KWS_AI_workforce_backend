@@ -1,6 +1,7 @@
 import mongoose, { Schema, Document } from "mongoose";
 
-export type ContactStatus = "unread" | "contacted" | "follow-up" | "archived";
+export const contactStatuses = ["unread", "contacted", "follow-up", "archived"] as const;
+export type ContactStatus = (typeof contactStatuses)[number];
 
 export interface IContactMessage extends Document {
   fullName: string;
@@ -31,7 +32,7 @@ const ContactMessageSchema = new Schema<IContactMessage>(
     message: { type: String, required: true, trim: true },
     status: {
       type: String,
-      enum: ["unread", "contacted", "follow-up", "archived"],
+      enum: contactStatuses,
       default: "unread",
     },
     internalNote: { type: String, trim: true, default: "" },

@@ -1,37 +1,12 @@
 import { z } from "zod";
+import { email, personFields } from "./common";
 
 export const demoSchema = z.object({
-  fullName: z.string().min(1, "Full name is required").max(100).trim(),
-  businessName: z.string().max(200).trim().optional(),
-  email: z.string().email("Invalid email address").max(200).trim(),
-  whatsapp: z.string().max(30).trim().optional(),
-  industry: z
-    .enum([
-      "healthcare",
-      "real-estate",
-      "retail",
-      "finance",
-      "hospitality",
-      "education",
-      "logistics",
-      "other",
-      "",
-    ])
-    .optional(),
-  aiEmployee: z
-    .enum([
-      "olivia",
-      "billie",
-      "zara",
-      "nova",
-      "lumi",
-      "arthur",
-      "willow",
-      "",
-    ])
-    .optional(),
-  preferredDate: z.string().max(50).trim().optional(),
-  businessNeed: z.string().max(2000).trim().optional(),
+  ...personFields,
+  email,
+  whatsapp: z.string().trim().max(30).optional(),
+  preferredDate: z.string().trim().max(50).optional(),
+  businessNeed: z.string().trim().max(2000).optional(),
   demoMethod: z.enum(["video", "whatsapp"]).optional(),
 });
 

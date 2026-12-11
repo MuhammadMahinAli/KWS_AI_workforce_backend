@@ -1,288 +1,206 @@
-import { Router, Request, Response } from "express";
+import { RequestHandler, Response, Router } from "express";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { z } from "zod";
-import { env } from "../config/env";
-import { requireAuth, AuthenticatedRequest } from "../middleware/requireAuth";
-import { loginRateLimiter } from "../middleware/rateLimiter";
+import { isObjectIdOrHexString } from "mongoose";
+import { Env } from "../config/env";
+import { asyncRoute } from "../middleware/errors";
+import { COOKIE_NAME, requireAuth } from "../middleware/requireAuth";
+import { createLoginRateLimiter } from "../middleware/rateLimiter";
 import { ContactMessage } from "../models/ContactMessage";
 import { DemoRequest } from "../models/DemoRequest";
+import {
+  contactListSchema,
+  contactUpdateSchema,
+  demoListSchema,
+  demoUpdateSchema,
+  loginSchema,
+} from "../validators/admin";
 
-const router = Router();
-
-const COOKIE_NAME = "kws_admin_token";
-
-const cookieOptions = {
-  httpOnly: true,
-  secure: env.NODE_ENV === "production",
-  sameSite: "strict" as const,
-  maxAge: 24 * 60 * 60 * 1000,
-  path: "/",
+const validateId: RequestHandler = (req, res, next) => {
+  if (!isObjectIdOrHexString(req.params.id)) {
+    res.status(400).json({ success: false, message: "Invalid ID" });
+    return;
+  }
+  next();
 };
 
-// ── Auth ──────────────────────────────────────────────────────────────────────
+function sendDocument(res: Response, doc: unknown) {
+  if (!doc) {
+    res.status(404).json({ success: false, message: "Not found" });
+    return;
+  }
+  res.json({ success: true, data: doc });
+}
 
-const loginSchema = z.object({
-  adminId: z.string().min(1),
-  password: z.string().min(1),
-});
+function buildFilter(
+  fields: Record<string, string | undefined>,
+  search: string | undefined,
+  searchFields: string[]
+) {
+  const filter: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(fields)) {
+    if (value) filter[key] = value;
+  }
+  if (search) {
+    const literal = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    filter.$or = searchFields.map((key) => ({ [key]: { $regex: literal, $options: "i" } }));
+  }
+  return filter;
+}
 
-router.post(
-  "/login",
-  loginRateLimiter,
-  async (req: Request, res: Response): Promise<void> => {
+export function createAdminRouter(env: Env): Router {
+  const router = Router();
+  const authenticate = requireAuth(env.JWT_SECRET);
+  const cookieOptions = {
+    httpOnly: true,
+    secure: env.NODE_ENV === "production",
+    sameSite: "strict" as const,
+    path: "/",
+  };
+
+  router.use((req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    const origin = req.get("Origin");
+    const mutation = !["GET", "HEAD", "OPTIONS"].includes(req.method);
+    if (mutation && origin !== undefined && origin !== env.FRONTEND_ORIGIN) {
+      res.status(403).json({ success: false, message: "Forbidden" });
+      return;
+    }
+    next();
+  });
+
+  router.post("/login", createLoginRateLimiter(), asyncRoute(async (req, res) => {
     const result = loginSchema.safeParse(req.body);
-
     if (!result.success) {
       res.status(400).json({ success: false, message: "Invalid credentials" });
       return;
     }
 
+    // Always check both fields and send the same error for either failure.
     const { adminId, password } = result.data;
-
-    // Always run both comparisons to prevent timing attacks
     const [idMatch, pwMatch] = await Promise.all([
       bcrypt.compare(adminId, env.ADMIN_ID_HASH),
       bcrypt.compare(password, env.ADMIN_PASSWORD_HASH),
     ]);
-
     if (!idMatch || !pwMatch) {
-      // Uniform error — don't reveal which field was wrong
       res.status(401).json({ success: false, message: "Invalid credentials" });
       return;
     }
 
     const token = jwt.sign({ adminId: "admin" }, env.JWT_SECRET, {
-      expiresIn: env.JWT_EXPIRES_IN as jwt.SignOptions["expiresIn"],
+      algorithm: "HS256",
+      expiresIn: env.JWT_EXPIRES_IN,
     });
 
-    res.cookie(COOKIE_NAME, token, cookieOptions);
+    res.cookie(COOKIE_NAME, token, { ...cookieOptions, maxAge: env.JWT_EXPIRES_IN * 1000 });
     res.json({ success: true, message: "Authenticated" });
-  }
-);
+  }));
 
-router.post("/logout", (_req: Request, res: Response): void => {
-  res.clearCookie(COOKIE_NAME, { path: "/" });
-  res.json({ success: true, message: "Logged out" });
-});
+  router.post("/logout", (_req, res) => {
+    res.clearCookie(COOKIE_NAME, cookieOptions);
+    res.json({ success: true, message: "Logged out" });
+  });
 
-router.get("/me", requireAuth, (_req: Request, res: Response): void => {
-  res.json({ success: true, authenticated: true });
-});
+  router.get("/me", authenticate, (_req, res) => {
+    res.json({ success: true, authenticated: true });
+  });
 
-// ── Contact Messages ──────────────────────────────────────────────────────────
+  router.get("/contacts", authenticate, asyncRoute(async (req, res) => {
+    const result = contactListSchema.safeParse(req.query);
+    if (!result.success) {
+      res.status(400).json({ success: false, message: "Invalid query" });
+      return;
+    }
+    const { page, limit, search, ...fields } = result.data;
+    const filter = buildFilter(fields, search, [
+      "fullName", "businessName", "workEmail", "reason", "industry", "aiEmployee",
+    ]);
 
-router.get(
-  "/contacts",
-  requireAuth,
-  async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-    try {
-      const page = Math.max(1, Number(req.query.page) || 1);
-      const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
-      const skip = (page - 1) * limit;
-
-      const filter: Record<string, unknown> = {};
-      if (req.query.status) filter.status = req.query.status;
-      if (req.query.reason) filter.reason = req.query.reason;
-      if (req.query.industry) filter.industry = req.query.industry;
-      if (req.query.aiEmployee) filter.aiEmployee = req.query.aiEmployee;
-      if (req.query.search) {
-        const s = String(req.query.search);
-        filter.$or = [
-          { fullName: { $regex: s, $options: "i" } },
-          { businessName: { $regex: s, $options: "i" } },
-          { workEmail: { $regex: s, $options: "i" } },
-          { reason: { $regex: s, $options: "i" } },
-          { industry: { $regex: s, $options: "i" } },
-          { aiEmployee: { $regex: s, $options: "i" } },
-        ];
-      }
-
-      const [total, docs] = await Promise.all([
-        ContactMessage.countDocuments(filter),
-        ContactMessage.find(filter)
-          .sort({ createdAt: -1 })
-          .skip(skip)
-          .limit(limit)
-          .lean(),
-      ]);
-
-      const stats = await ContactMessage.aggregate([
-        {
-          $group: {
-            _id: "$status",
-            count: { $sum: 1 },
-          },
-        },
-      ]);
-
-      const reasonStats = await ContactMessage.aggregate([
+    // The legacy dashboard shows totals over all contacts, independent of search.
+    const [total, docs, stats, reasonStats] = await Promise.all([
+      ContactMessage.countDocuments(filter),
+      ContactMessage.find(filter).sort({ createdAt: -1, _id: -1 })
+        .skip((page - 1) * limit).limit(limit).lean(),
+      ContactMessage.aggregate([
+        { $group: { _id: "$status", count: { $sum: 1 } } },
+      ]),
+      ContactMessage.aggregate([
         { $match: { status: "unread" } },
         { $group: { _id: "$reason", count: { $sum: 1 } } },
-      ]);
+      ]),
+    ]);
 
-      res.json({
-        success: true,
-        data: docs,
-        meta: { total, page, limit, pages: Math.ceil(total / limit) },
-        stats,
-        reasonStats,
-      });
-    } catch (err) {
-      console.error(err);
-      res.status(500).json({ success: false, message: "Server error" });
-    }
-  }
-);
+    res.json({
+      success: true,
+      data: docs,
+      meta: { total, page, limit, pages: Math.ceil(total / limit) },
+      stats,
+      reasonStats,
+    });
+  }));
 
-router.get(
-  "/contacts/:id",
-  requireAuth,
-  async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-    try {
-      const doc = await ContactMessage.findById(req.params.id).lean();
-      if (!doc) {
-        res.status(404).json({ success: false, message: "Not found" });
-        return;
-      }
-      res.json({ success: true, data: doc });
-    } catch {
-      res.status(500).json({ success: false, message: "Server error" });
-    }
-  }
-);
+  router.get("/contacts/:id", authenticate, validateId, asyncRoute(async (req, res) => {
+    sendDocument(res, await ContactMessage.findById(req.params.id).lean());
+  }));
 
-const contactUpdateSchema = z.object({
-  status: z
-    .enum(["unread", "contacted", "follow-up", "archived"])
-    .optional(),
-  internalNote: z.string().max(2000).optional(),
-});
-
-router.patch(
-  "/contacts/:id",
-  requireAuth,
-  async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  router.patch("/contacts/:id", authenticate, validateId, asyncRoute(async (req, res) => {
     const result = contactUpdateSchema.safeParse(req.body);
     if (!result.success) {
       res.status(400).json({ success: false, message: "Invalid update fields" });
       return;
     }
 
-    try {
-      const doc = await ContactMessage.findByIdAndUpdate(
-        req.params.id,
-        { $set: result.data },
-        { new: true, lean: true }
-      );
-      if (!doc) {
-        res.status(404).json({ success: false, message: "Not found" });
-        return;
-      }
-      res.json({ success: true, data: doc });
-    } catch {
-      res.status(500).json({ success: false, message: "Server error" });
+    const doc = await ContactMessage.findByIdAndUpdate(
+      req.params.id,
+      { $set: result.data },
+      { returnDocument: "after", runValidators: true }
+    ).lean();
+    sendDocument(res, doc);
+  }));
+
+  router.get("/demos", authenticate, asyncRoute(async (req, res) => {
+    const result = demoListSchema.safeParse(req.query);
+    if (!result.success) {
+      res.status(400).json({ success: false, message: "Invalid query" });
+      return;
     }
-  }
-);
+    const { page, limit, search, order, sortBy, ...fields } = result.data;
+    const filter = buildFilter(fields, search, [
+      "fullName", "businessName", "email", "industry", "aiEmployee",
+    ]);
+    const sortOrder = order === "asc" ? 1 : -1;
 
-// ── Demo Requests ─────────────────────────────────────────────────────────────
+    const [total, docs] = await Promise.all([
+      DemoRequest.countDocuments(filter),
+      DemoRequest.find(filter).sort({ [sortBy]: sortOrder, _id: sortOrder })
+        .skip((page - 1) * limit).limit(limit).lean(),
+    ]);
 
-router.get(
-  "/demos",
-  requireAuth,
-  async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-    try {
-      const page = Math.max(1, Number(req.query.page) || 1);
-      const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 20));
-      const skip = (page - 1) * limit;
+    res.json({
+      success: true,
+      data: docs,
+      meta: { total, page, limit, pages: Math.ceil(total / limit) },
+    });
+  }));
 
-      const filter: Record<string, unknown> = {};
-      if (req.query.status) filter.status = req.query.status;
-      if (req.query.industry) filter.industry = req.query.industry;
-      if (req.query.aiEmployee) filter.aiEmployee = req.query.aiEmployee;
-      if (req.query.search) {
-        const s = String(req.query.search);
-        filter.$or = [
-          { fullName: { $regex: s, $options: "i" } },
-          { businessName: { $regex: s, $options: "i" } },
-          { email: { $regex: s, $options: "i" } },
-          { industry: { $regex: s, $options: "i" } },
-          { aiEmployee: { $regex: s, $options: "i" } },
-        ];
-      }
+  router.get("/demos/:id", authenticate, validateId, asyncRoute(async (req, res) => {
+    sendDocument(res, await DemoRequest.findById(req.params.id).lean());
+  }));
 
-      const sortField = req.query.sortBy === "status" ? "status" : "createdAt";
-      const sortOrder = req.query.order === "asc" ? 1 : -1;
-
-      const [total, docs] = await Promise.all([
-        DemoRequest.countDocuments(filter),
-        DemoRequest.find(filter)
-          .sort({ [sortField]: sortOrder })
-          .skip(skip)
-          .limit(limit)
-          .lean(),
-      ]);
-
-      res.json({
-        success: true,
-        data: docs,
-        meta: { total, page, limit, pages: Math.ceil(total / limit) },
-      });
-    } catch (err) {
-      console.error(err);
-      res.status(500).json({ success: false, message: "Server error" });
-    }
-  }
-);
-
-router.get(
-  "/demos/:id",
-  requireAuth,
-  async (req: AuthenticatedRequest, res: Response): Promise<void> => {
-    try {
-      const doc = await DemoRequest.findById(req.params.id).lean();
-      if (!doc) {
-        res.status(404).json({ success: false, message: "Not found" });
-        return;
-      }
-      res.json({ success: true, data: doc });
-    } catch {
-      res.status(500).json({ success: false, message: "Server error" });
-    }
-  }
-);
-
-const demoUpdateSchema = z.object({
-  status: z.enum(["new", "scheduled", "closed-lost"]).optional(),
-  internalNote: z.string().max(2000).optional(),
-});
-
-router.patch(
-  "/demos/:id",
-  requireAuth,
-  async (req: AuthenticatedRequest, res: Response): Promise<void> => {
+  router.patch("/demos/:id", authenticate, validateId, asyncRoute(async (req, res) => {
     const result = demoUpdateSchema.safeParse(req.body);
     if (!result.success) {
       res.status(400).json({ success: false, message: "Invalid update fields" });
       return;
     }
 
-    try {
-      const doc = await DemoRequest.findByIdAndUpdate(
-        req.params.id,
-        { $set: result.data },
-        { new: true, lean: true }
-      );
-      if (!doc) {
-        res.status(404).json({ success: false, message: "Not found" });
-        return;
-      }
-      res.json({ success: true, data: doc });
-    } catch {
-      res.status(500).json({ success: false, message: "Server error" });
-    }
-  }
-);
+    const doc = await DemoRequest.findByIdAndUpdate(
+      req.params.id,
+      { $set: result.data },
+      { returnDocument: "after", runValidators: true }
+    ).lean();
+    sendDocument(res, doc);
+  }));
 
-export default router;
+  return router;
+}
