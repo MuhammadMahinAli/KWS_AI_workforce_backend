@@ -1,0 +1,3 @@
+# Security
+Threats: cross-tenant access, broken auth, forged/replayed webhooks, prompt injection, unauthorized tools, duplicate booking, spam, secret leakage, denial of service and runaway AI costs.
+Controls: JWT verification, RBAC, tenant RLS and storage policies, validated queries, scoped service credentials, signed webhooks, replay defense, safe retries, tool allowlists, spending limits, audit and secret managers. Review secure cookies, CSRF, CORS, proxy configuration and search input validation in existing code. Limit transcript/recording retention and access. Review applicable privacy and telecom obligations before live deployment. Test backup restoration. No production secrets or real customer information in this public repository.

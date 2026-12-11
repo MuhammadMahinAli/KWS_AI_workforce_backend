@@ -1,0 +1,4 @@
+# Workforce engine
+One configurable engine with tenant-specific templates, immutable published versions, voice/model adapters, approved knowledge and tool permissions. Sales agent first.
+Tools: search_knowledge, get_pricing, calculate_roi, qualify_lead, save_contact, check_availability, book_demo, request_callback, human_handoff, record_opt_out. Validate schema, trusted tenant/session context, authorization, consent, budgets and business rules. Idempotent writes; return actual outcome, never invented success. Respect opt-outs, disclose AI identity appropriately, avoid deceptive claims, minimize personal data.
+Knowledge: approved upload -> extract -> chunk -> embed -> tenant-scoped hybrid retrieval -> grounded response. Track sources and versions, revoke stale facts, separate durable facts from conversation memory and treat retrieved text as untrusted data.

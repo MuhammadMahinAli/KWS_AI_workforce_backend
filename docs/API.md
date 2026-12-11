@@ -1,0 +1,4 @@
+# API
+Observed: POST /api/contact, POST /api/demo; /api/admin: POST /login, POST /logout, GET /me, GET /contacts, GET/PATCH /contacts/:id, GET /demos, GET/PATCH /demos/:id. Verify against current source; demo requests are not confirmed appointments.
+Proposed /v1 endpoints: POST /organizations; GET/POST /agents; PATCH /agents/:id; POST /agents/:id/publish; POST /voice/sessions; POST /callbacks; GET /conversations; GET /leads; POST /knowledge/documents; GET/POST /appointments; GET /analytics; GET /usage; POST /tools/:name; POST /webhooks/:provider.
+Use validated schemas, trusted tenant membership, scoped agent credentials, signed webhooks, pagination, idempotency, consistent error codes and request IDs. Generate OpenAPI alongside implementation. Preserve legacy compatibility until approved cutover.
