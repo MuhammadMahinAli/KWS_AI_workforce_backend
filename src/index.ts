@@ -1,46 +1,21 @@
-import express from "express";
-import helmet from "helmet";
-import cors from "cors";
-import cookieParser from "cookie-parser";
-import { env } from "./config/env";
+import "dotenv/config";
+import { createApp } from "./app";
+import { InvalidEnvironmentError, loadEnv } from "./config/env";
 import { connectDB } from "./db/connect";
-import publicRouter from "./routes/public";
-import adminRouter from "./routes/admin";
 
-const app = express();
+async function start(): Promise<void> {
+  const env = loadEnv();
+  const app = createApp(env);
+  await connectDB(env.MONGODB_URI);
+  app.listen(env.PORT, () => {
+    console.log(`Server running on port ${env.PORT} [${env.NODE_ENV}]`);
+  }).on("error", failStartup);
+}
 
-// ── Security headers ──────────────────────────────────────────────────────────
-app.set("trust proxy", 1);
-app.use(helmet());
+function failStartup(error: unknown): never {
+  // Driver errors may include connection details. Only report known-safe diagnostics.
+  console.error(error instanceof InvalidEnvironmentError ? error.message : "Backend startup failed");
+  process.exit(1);
+}
 
-// ── CORS: only allow the configured frontend origin ───────────────────────────
-app.use(
-  cors({
-    origin: env.FRONTEND_ORIGIN,
-    credentials: true,
-    methods: ["GET", "POST", "PATCH", "OPTIONS"],
-    allowedHeaders: ["Content-Type"],
-  })
-);
-
-// ── Body parsing ──────────────────────────────────────────────────────────────
-app.use(express.json({ limit: "10kb" }));
-app.use(cookieParser());
-
-// ── Routes ────────────────────────────────────────────────────────────────────
-app.use("/api", publicRouter);
-app.use("/api/admin", adminRouter);
-
-// ── 404 catch-all ────────────────────────────────────────────────────────────
-app.use((_req, res) => {
-  res.status(404).json({ success: false, message: "Not found" });
-});
-
-// ── Start ─────────────────────────────────────────────────────────────────────
-connectDB().then(() => {
-  app.listen(Number(env.PORT), () => {
-    console.log(`🚀  Server running on port ${env.PORT} [${env.NODE_ENV}]`);
-  });
-});
-
-export default app;
+void start().catch(failStartup);

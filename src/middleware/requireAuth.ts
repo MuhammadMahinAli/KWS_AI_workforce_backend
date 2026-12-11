@@ -1,28 +1,24 @@
-import { Request, Response, NextFunction } from "express";
+import { RequestHandler } from "express";
 import jwt from "jsonwebtoken";
-import { env } from "../config/env";
 
-export interface AuthenticatedRequest extends Request {
-  adminId?: string;
-}
+export const COOKIE_NAME = "kws_admin_token";
 
-export function requireAuth(
-  req: AuthenticatedRequest,
-  res: Response,
-  next: NextFunction
-): void {
-  const token = req.cookies?.kws_admin_token as string | undefined;
-
-  if (!token) {
-    res.status(401).json({ success: false, message: "Unauthorized" });
-    return;
-  }
-
-  try {
-    const payload = jwt.verify(token, env.JWT_SECRET) as { adminId: string };
-    req.adminId = payload.adminId;
+export function requireAuth(secret: string): RequestHandler {
+  return (req, res, next) => {
+    const token: unknown = req.cookies?.[COOKIE_NAME];
+    let payload: jwt.JwtPayload | string | undefined;
+    if (typeof token === "string") {
+      try {
+        payload = jwt.verify(token, secret, { algorithms: ["HS256"] });
+      } catch {
+        // Invalid and expired sessions get the same response.
+      }
+    }
+    if (!payload || typeof payload === "string" || payload.adminId !== "admin" || typeof payload.exp !== "number") {
+      res.status(401).json({ success: false, message: "Unauthorized" });
+      return;
+    }
+    res.locals.adminId = payload.adminId;
     next();
-  } catch {
-    res.status(401).json({ success: false, message: "Unauthorized" });
-  }
+  };
 }

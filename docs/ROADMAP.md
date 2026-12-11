@@ -1,14 +1,12 @@
-# Roadmap
-0. Documentation and baseline audit.
-1. Stabilize existing API: reproducible build, regression tests, security baseline.
-2. Approve retain/migrate decision; plan compatibility and rollback.
-3. Auth, organizations, memberships, tenant data and RLS tests.
-4. Agent engine, versioned config, provider adapters, secure tool gateway.
-5. Knowledge retrieval, sales text agent and CRM evals.
-6. Managed web voice and signed lifecycle events.
-7. Calendar/demo booking, handoff and opt-out.
-8. Approved SIP carrier, authorized callbacks, durable queues.
-9. Usage caps, analytics, summaries, monitoring and recovery.
-10. Staging, integration/security/load/recovery tests; owner approval for production.
-11. Website/mobile integration, then messaging, billing and more agents.
-Next task: baseline build and regression tests, then migration ADR. Each phase requires evidence before completion.
+# Delivery order
+
+1. Preserve website and admin APIs, establish regression tests and CI. See PROGRESS.md for verification.
+2. Rehearse tenant isolation, data mapping and rollback. Keep Express and MongoDB until the owner approves migration.
+3. Establish tenant identity, immutable agent releases, scoped tools, audit and provider interfaces.
+4. Deliver reusable streaming chat with grounded hybrid retrieval, then browser voice, interruption handling and interchangeable telephony.
+5. Add a configurable sales agent, lead research, CRM and campaign controls. Hold discovered businesses in research until permission is recorded. Limit initial eligibility to opted-in enquiries and requested callbacks. Check evidence, opt-outs, cost, concurrency and emergency stop before dispatch.
+6. Verify availability and booking, callbacks, human escalation, reporting and recovery. Publish validated API contracts, client types, SDK, synthetic fixtures and website/mobile examples alongside these changes.
+7. Measure security, load, latency, cost and recovery in staging. Require owner approval for production, real calls or messages, charges, destructive operations and major migrations.
+8. Extend tested engines to future roles, messaging and billing when requested.
+
+A mock flow demonstrates integration logic only. Record live provider and production readiness separately.

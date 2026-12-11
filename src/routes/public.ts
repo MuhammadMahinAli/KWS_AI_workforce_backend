@@ -1,62 +1,44 @@
-import { Router, Request, Response } from "express";
+import { Router } from "express";
+import { z } from "zod";
 import { contactSchema } from "../validators/contact";
 import { demoSchema } from "../validators/demo";
 import { ContactMessage } from "../models/ContactMessage";
 import { DemoRequest } from "../models/DemoRequest";
-import { apiRateLimiter } from "../middleware/rateLimiter";
+import { asyncRoute } from "../middleware/errors";
 
 const router = Router();
 
-router.use(apiRateLimiter);
+function submitForm<T>(
+  schema: z.ZodType<T>,
+  save: (data: T) => Promise<{ _id: unknown }>,
+  message: string
+) {
+  return asyncRoute(async (req, res) => {
+    const result = schema.safeParse(req.body);
+    if (!result.success) {
+      res.status(400).json({
+        success: false,
+        message: "Validation failed",
+        errors: z.flattenError(result.error).fieldErrors,
+      });
+      return;
+    }
 
-router.post("/contact", async (req: Request, res: Response): Promise<void> => {
-  const result = contactSchema.safeParse(req.body);
+    const doc = await save(result.data);
+    res.status(201).json({ success: true, message, id: doc._id });
+  });
+}
 
-  if (!result.success) {
-    res.status(400).json({
-      success: false,
-      message: "Validation failed",
-      errors: result.error.flatten().fieldErrors,
-    });
-    return;
-  }
+router.post("/contact", submitForm(
+  contactSchema,
+  (data) => ContactMessage.create(data),
+  "Your message has been received. We'll be in touch soon."
+));
 
-  try {
-    const doc = await ContactMessage.create(result.data);
-    res.status(201).json({
-      success: true,
-      message: "Your message has been received. We'll be in touch soon.",
-      id: doc._id,
-    });
-  } catch (err) {
-    console.error("Contact form error:", err);
-    res.status(500).json({ success: false, message: "Server error. Please try again." });
-  }
-});
-
-router.post("/demo", async (req: Request, res: Response): Promise<void> => {
-  const result = demoSchema.safeParse(req.body);
-
-  if (!result.success) {
-    res.status(400).json({
-      success: false,
-      message: "Validation failed",
-      errors: result.error.flatten().fieldErrors,
-    });
-    return;
-  }
-
-  try {
-    const doc = await DemoRequest.create(result.data);
-    res.status(201).json({
-      success: true,
-      message: "Demo request received. We'll reach out to confirm your session.",
-      id: doc._id,
-    });
-  } catch (err) {
-    console.error("Demo form error:", err);
-    res.status(500).json({ success: false, message: "Server error. Please try again." });
-  }
-});
+router.post("/demo", submitForm(
+  demoSchema,
+  (data) => DemoRequest.create(data),
+  "Demo request received. We'll reach out to confirm your session."
+));
 
 export default router;

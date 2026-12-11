@@ -1,4 +1,20 @@
-# KWS AI Workforce Backend
-Current implementation: TypeScript Express/MongoDB API for contact and demo requests. Target: reusable AI workforce platform, starting with a sales agent.
-Start with [project knowledge](docs/README.md) and [coding agent instructions](AGENTS.md).
-Local setup: install a compatible Node.js version, run npm ci, copy .env.example to .env and supply local development settings including MongoDB and admin credential hashes. Never commit .env. Commands defined in package.json: npm run dev, npm run build, npm start. Execution not verified during documentation update.
+# KWS AI Workforce backend
+
+TypeScript, Express and MongoDB. Start with the [project knowledge](docs/README.md), [progress](docs/PROGRESS.md) and [engineering instructions](AGENTS.md). The website contact and demo endpoints remain available. Submitting a demo enquiry does not reserve a calendar slot.
+
+## Run locally
+
+1. Use Node.js 24 and run `npm ci`.
+2. Copy `.env.example` to `.env`. Use an isolated development MongoDB and your exact frontend origin, including scheme and port.
+3. Generate a strong signing secret and bcrypt hashes using `npm run generate-hashes` in a private terminal with temporary `PLAIN_ADMIN_ID` and `PLAIN_ADMIN_PASSWORD` environment variables. Clear those variables after use. Never paste output into logs or source control.
+4. Use `npm run dev` or `npm run build && npm start`. The default port is 4000.
+
+Run `npm run check` and `npm audit` before submitting changes. See [testing](docs/TESTING.md) for disposable MongoDB setup.
+
+## Upgrade from the initial API
+
+- Node 24 is the supported runtime. Reinstall dependencies from the lockfile. Express remains on 4.x. Mongoose 9 uses the MongoDB 7.x **driver**. Verify your database server version and stage against a backup before adopting this change. The automated suite targets MongoDB server 7.0.
+- Direct connections default to `TRUST_PROXY_HOPS=0`. Set the actual number of trusted reverse proxies only if the edge overwrites forwarded headers and there are no shorter paths to the server. Configure this before moving behind a proxy.
+- Supply valid bcrypt hashes, a signing secret of at least 32 characters, an HTTP(S) origin without a path and an explicit JWT duration such as `1h` or `24h`. Signing and cookie expiry now agree.
+- Existing route names and success responses are retained. Malformed inputs can now return JSON 400 or 413. Send scalar filters, integer pagination and only editable fields. Admin browser mutations require the configured origin. See [API](docs/API.md).
+- No database conversion is required. Roll back the code and lockfile together if contract checks in your deployment fail. Do not roll back security fixes without assessing exposure.

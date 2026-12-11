@@ -1,6 +1,6 @@
 import rateLimit from "express-rate-limit";
 
-export const loginRateLimiter = rateLimit({
+export const createLoginRateLimiter = () => rateLimit({
   windowMs: 15 * 60 * 1000,
   max: 5,
   standardHeaders: true,
@@ -12,7 +12,7 @@ export const loginRateLimiter = rateLimit({
   skipSuccessfulRequests: true,
 });
 
-export const apiRateLimiter = rateLimit({
+export const createApiRateLimiter = () => rateLimit({
   windowMs: 60 * 1000,
   max: 100,
   standardHeaders: true,
