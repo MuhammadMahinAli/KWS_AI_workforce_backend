@@ -1,3 +1,4 @@
+import { ChatService, OfflineChatAdapter } from "../chat";
 import { connection, type InferSchemaType } from "mongoose";
 import type { z } from "zod";
 import { missing, resolveAgent } from "../agents";
@@ -158,6 +159,12 @@ export async function decide(who: Principal, id: string, input: z.infer<typeof d
           await new Memory({ ...topic, revision: data.baseRevision + 1, value: data.proposed,
             sourceTaskId: id, approvedBy: who.memberId }).save({ session });
           task.reply = data.proposed === null ? "Private memory disabled." : "Private memory approved.";
+        } else if (data.tool === "propose_knowledge") {
+          const knowledge = new ChatService(new OfflineChatAdapter());
+          const publication = await knowledge.putDocument({ ...scope, agentId: task.agentId }, data.document,
+            { expected: data.current, session });
+          task.card = { ...data, publication };
+          task.reply = "The reviewed source is published for offline agent answers.";
         } else if (data.tool === "prepare_strategy") {
           const approvedId = await approveStrategy(who, id, data.draft, session);
           task.card = { ...data, approvedId };

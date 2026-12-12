@@ -9,7 +9,7 @@ KWS Flow should help the founder research a business, listen to its needs, verif
 | 0 | Integration-tested. Legacy forms and admin, CI, strict build, SDK and [synthetic mapping](MIGRATION.md) | Keep regression checks green on the reviewed branch |
 | 1 | Integration-tested. Organization membership, roles, request validation, audit, signed mock inbox, quota and tenant denial | Founder browser sign-in, private document and recording storage, recovery exercise and retention configuration pending |
 | 2 | Integration-tested. Owner chat lifecycle, SSE, task cards, commands and explicit review in [Billie tests](../tests/billie.test.ts) | More tool intents, attachment types, long-running tasks, progress and resumable task events pending |
-| 3 | Integration-tested. Approved text retrieval, private cross-chat memory, version checks, rejection and disabling | Review and publish knowledge imports, expiry, other memory scopes, PDF, Office, website and voice training pending |
+| 3 | Integration-tested. Founder review and publication of plain text into the offline agent index, plus private cross-chat memory | Add expiry, other memory scopes, PDF, Office, website and voice training |
 | 4 | Integration-tested. Prospect intake, search, deduplication, CSV preview and approved import, eligibility and suppression | Full profiles, activities, Excel import, notes, contacts, filters and selection pending |
 | 5 | Integration-tested with a fictional directory. Founder targeting, reviewed intake, source evidence, possible impacts and suppression are covered | Add permitted source integration, official and independent verification, background research and caching. Live sources require approval and configuration |
 | 6 | Integration-tested with mock callbacks. Strategy-linked drafts, schedule, dry run, owner approval, idempotent launch, pause, resume and emergency stop | Add campaign reporting, business-hour windows and live provider reconciliation |
@@ -19,14 +19,14 @@ KWS Flow should help the founder research a business, listen to its needs, verif
 | 10 | Simulated. Calls and Billie chat show a structured report with the scripted topic, timed excerpts, safe failure states and unverified intent | Add live evidence-based intent, observable reactions, confirmed issues, uncertainty and timeline events |
 | 11 | Integration-tested with mocks. Follow-up drafts link to completed attempts and require a fresh callback receipt. Scheduling, cancellation, opt-out, slot checks and conflict-safe mock booking are covered | Add agreed live follow-ups, calendar availability and rescheduling. Real provider use requires approval |
 | 12 | Integration-tested. Owner Today counts simulated spend, attempts, queue, campaigns and demo reservations. Action Center links pending task, campaign and follow-up decisions | Add integration alerts, live employee presence, meaningful commercial outcomes and real costs |
-| 13 | Pending. Private memory proposals require review | Learn from a call with evidence and a reviewed publishing pipeline |
+| 13 | Simulated. A founder can request a transcript-grounded learning suggestion and review exact proposed public knowledge before publication | Add live quality review and evaluation on an approved dataset |
 | 14 | Integration-tested subsets below | Complete all ten journeys before declaring MVP readiness |
 | 15 | Implemented. [Stitch contract](FRONTEND_INTEGRATION.md), container, probes and [runbook](DEPLOYMENT.md) | Staging acceptance, backup restore and monitoring pending. Production blocked by owner approval |
 
 ## End-to-end gates
 
 1. **Chat campaign — partial.** Targeted chat, reviewed research, strategy approval, campaign authorization, execution and transcript reports pass with fixtures. Add verified sources and live validation.
-2. **Training — partial.** Approved source retrieval during a simulated turn is covered. Add extraction, review and publication.
+2. **Training — integration-tested for plain text.** Propose text, approve it, then retrieve it on the next simulated call. File extraction and live indexing remain pending.
 3. **Memory — integration-tested.** The typed client teaches Billie a private preference, reviews it and retrieves it from a new conversation.
 4. **Complete call — partial.** Voice, transcript and tool authorization are tested separately. Add grounded analysis and a verified prospect update.
 5. **Interest — partial.** Synthetic demo reservation is tested. Add consented needs discovery and campaign outcome tracking.

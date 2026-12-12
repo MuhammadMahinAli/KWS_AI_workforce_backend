@@ -70,3 +70,7 @@ Use a completed attempt as the research and review context. Require a separate r
 ## Derive Today from stored activity
 
 Aggregate attempts by UTC start and end times. Count only stored simulation settlements as spend and exclude expired attempt history. Reuse the synthetic calendar and current usage service. Present bounded review links in each Action Center category alongside the complete count. Keep prompts and consent evidence out of dashboard projections. The operation reads current state and may observe concurrent changes during a request.
+
+## Review exact agent knowledge before publication
+
+Use the existing owner task decision for plain-text sources. Show the content, target agent and current revision first. Update the offline knowledge index in the same transaction as the review. Refuse changed, revoked or incompatible source revisions. A review of a simulated call can suggest questions for a person to verify. A separate explicit proposal and approval authorizes any publish.

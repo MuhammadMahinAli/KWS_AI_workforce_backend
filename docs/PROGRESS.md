@@ -129,3 +129,11 @@ Added owner-only Today and Action Center endpoints. Today derives UTC attempt an
 Clean install, SDK drift, lint, type checks, build, 200 application tests and five migration tests passed. Both npm audits reported zero known vulnerabilities. Two added checks cover UTC boundaries, expired history, review limits, tenant denial and duplicate follow-up replays. GitHub Actions passed PR #15.
 
 Next add [reviewed knowledge publishing in founder chat](NEXT_TASK.md).
+
+## 2026-12-12 UTC · codex/billie-knowledge-review
+
+Added reviewed plain-text agent knowledge through founder chat. The owner sees the target, exact content and source revision. Approval writes the offline index and audit decision together. Another publication, revocation or provider mismatch can invalidate a draft. Transcript-grounded learning suggestions preserve the evidence and require separate reviewed wording for publication.
+
+Clean install, SDK drift, lint, type checks, build, 202 application tests and five migration tests passed. Both npm audits reported zero known vulnerabilities. New integration checks cover owner and tenant denial, approval replay, stale revision and revoked source handling, and retrieval in a subsequent simulated call. GitHub Actions passed PR #16.
+
+Next rehearse synthetic backup and recovery.
