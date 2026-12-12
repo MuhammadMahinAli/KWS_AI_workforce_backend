@@ -8,7 +8,7 @@ import { approveDiscovery } from "../sales/discovery";
 import { literalPattern } from "../search";
 import { reserve } from "../usage";
 import {
-  card, taskView, type createThread, type editThread, type decision, type sendMessage, type Upload,
+  card, taskView, type createThread, type editThread, type decision, type sendMessage,
 } from "./contracts";
 import { applyImport } from "./import";
 import { Memory, Review, Task, Thread } from "./models";
@@ -88,8 +88,11 @@ export async function approvals(who: Principal) {
     .sort({ createdAt: -1 }).limit(30).lean()).map(present);
 }
 
-function fileHash(file?: Upload) {
-  return file && digest(JSON.stringify([file.filename, file.text]));
+function fileHash(file?: z.infer<typeof sendMessage>["attachment"]) {
+  if (!file) return undefined;
+  return digest(JSON.stringify("text" in file
+    ? [file.filename, file.text]
+    : ["knowledge", file.filename, file.contentBase64]));
 }
 
 export async function send(who: Principal, id: string, input: z.infer<typeof sendMessage>,

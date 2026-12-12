@@ -69,3 +69,7 @@ The owner dashboard reads existing collections. Add tenant and time indexes for 
 ### Prospect profiles
 
 SalesProspectProfile stores optional descriptive fields and capped staff-reviewed source observations beside the original lead. The organization and lead form a unique key. Updates compare the current revision and save one replacement atomically. Persist dates, source links and number comparison results. The original CRM number remains in SalesLead. Profile edits never alter consent or dispatch state.
+
+### Training attachment drafts
+
+BillieTask stores a training attachment's review-ready text and optional origin metadata in the existing knowledge proposal card. The message replay digest binds the submitted filename and bytes. A decision publishes the saved text through the normal knowledge revision transaction. No new collection or migration is required. Deleting the founder thread removes its drafts. Published sources follow the existing knowledge revocation workflow.

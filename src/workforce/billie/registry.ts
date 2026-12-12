@@ -8,7 +8,8 @@ import { reportAttempt } from "../sales/attempt-report";
 import { listAttempts } from "../sales/attempts";
 import { z } from "zod";
 import { reserve, usage } from "../usage";
-import { card, memoryValue, topicSchema, type Plan, type Upload } from "./contracts";
+import { card, memoryValue, topicSchema, type Plan, type sendMessage } from "./contracts";
+import { extractKnowledgeAttachment } from "./extract";
 import { previewImport } from "./import";
 import { Memory, Task } from "./models";
 import { draftStrategy } from "./strategy";
@@ -21,7 +22,7 @@ const knowledge = new ChatService(new OfflineChatAdapter());
 
 type Context = {
   who: Principal; agentId: string; version: number; conversationId: string;
-  message: string; attachment?: Upload; signal: AbortSignal;
+  message: string; attachment?: z.infer<typeof sendMessage>["attachment"]; signal: AbortSignal;
   delta: (text: string) => Promise<void>;
 };
 const clarify = (reply: string): Plan => ({ status: "needs_information", reply, card: { tool: "clarify" } });
@@ -41,6 +42,24 @@ async function memory(input: Context, key: string, proposed?: string | null): Pr
     status: "awaiting_approval",
     reply: "Review this proposed private memory change. It will not change published answers or permissions.",
     card: { tool: "propose_memory", topic, proposed, previous: value, baseRevision: revision },
+  };
+}
+
+async function proposeKnowledge({ who, agentId }: Context, source: string, text: string,
+  origin?: Awaited<ReturnType<typeof extractKnowledgeAttachment>>["origin"]): Promise<Plan> {
+  const parsed = knowledgeDocument.safeParse({ source, text });
+  if (!parsed.success) return clarify("Provide a source title and the exact content to review.");
+  const organizationId = who.organizationId;
+  const current = await knowledge.sourceRevision({ organizationId, agentId }, parsed.data.source);
+  if (current && !current.compatible) return clarify("The source uses another embedding provider. Choose a new source title.");
+  await reserve(organizationId, "knowledgeWrites");
+  return {
+    status: "awaiting_approval",
+    card: {
+      tool: "propose_knowledge", agentId, visibility: "agent_answers", mode: "offline",
+      document: parsed.data, origin, current,
+    },
+    reply: "Review this exact text before publishing it as a source for the selected agent’s offline answers.",
   };
 }
 
@@ -96,22 +115,7 @@ const tools: {
   },
   {
     match: /^(?:propose public knowledge|teach billie)\s+([^:\n]{1,160})\s*:\s*([\s\S]+)$/i,
-    async prepare({ who, agentId }, parts) {
-      const parsed = knowledgeDocument.safeParse({ source: parts[1], text: parts[2] });
-      if (!parsed.success) return clarify("Provide a source title and the exact content to review.");
-      const organizationId = who.organizationId;
-      const current = await knowledge.sourceRevision({ organizationId, agentId }, parsed.data.source);
-      if (current && !current.compatible) return clarify("The source uses another embedding provider. Choose a new source title.");
-      await reserve(organizationId, "knowledgeWrites");
-      return {
-        status: "awaiting_approval",
-        card: {
-          tool: "propose_knowledge", agentId, visibility: "agent_answers", mode: "offline",
-          document: parsed.data, current,
-        },
-        reply: "Review this exact text before publishing it as a source for the selected agent’s offline answers.",
-      };
-    },
+    prepare: (input, parts) => proposeKnowledge(input, parts[1], parts[2]),
   },
   {
     match: /^(?:remember|update memory)\s+([^:\n]{1,80}?)\s*:\s*([\s\S]+)$/i,
@@ -224,11 +228,20 @@ const tools: {
 
 export async function plan(input: Context): Promise<Plan> {
   const command = input.message.replace(/^(?:hey )?billie[, ]+\s*/i, "").replace(/^please\s+/i, "");
-  if (/^import (?:this |my )?(?:csv|prospects)[.!]?$/i.test(command)) {
-    return input.attachment ? previewImport(input.who.organizationId, input.attachment)
+  const attachment = input.attachment;
+  if (/^import (?:this |my )?(?:csv|prospects)[.!?]?$/i.test(command)) {
+    return attachment && "text" in attachment ? previewImport(input.who.organizationId, attachment)
       : clarify("Attach a CSV with businessName and phone columns to preview prospects.");
   }
-  if (input.attachment) return clarify("Use Import this CSV to preview the attached data.");
+  const includeFile = /^(?:teach billie from this file|propose public knowledge from this file)\s*:\s*([^\n]{1,160})$/i.exec(command);
+  if (includeFile) {
+    if (!attachment || !("contentBase64" in attachment)) {
+      return clarify("Attach a TXT or DOCX file and provide a source title after the colon.");
+    }
+    const { text, origin } = await extractKnowledgeAttachment(attachment.filename, attachment.contentBase64);
+    return proposeKnowledge(input, includeFile[1], text, origin);
+  }
+  if (attachment) return clarify("Use Import this CSV for prospects or Teach Billie from this file: Source title for knowledge.");
   for (const tool of tools) {
     const parts = tool.match.exec(command);
     if (parts) return tool.prepare(input, parts);

@@ -46,3 +46,5 @@ The founder's `GET /v1/billie/dashboard` and `GET /v1/billie/action-center` aggr
 Founder messages support plain-text knowledge proposals and learning suggestions based on an opened call report. Owners decide each publication through the existing task decision endpoint. See [Review public agent knowledge](FRONTEND_INTEGRATION.md#review-public-agent-knowledge).
 
 Authorized staff can read and replace versioned prospect details through `GET /v1/leads/{id}/profile` and `PATCH /v1/leads/{id}/profile`. See the [Prospect profile contract](FRONTEND_INTEGRATION.md#prospect-profile).
+
+Billie accepts bounded TXT and DOCX knowledge attachments on the existing founder message and stream endpoints. The review card holds the extracted text and optional source filename, format and size. The same task decision publishes the displayed text and checks the current source revision. See [Review public agent knowledge](FRONTEND_INTEGRATION.md#review-public-agent-knowledge).

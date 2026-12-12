@@ -114,6 +114,21 @@ Send `Teach Billie services: Our sample services include appointment reminders.`
 
 The command uses the existing 4,000-character message limit. It shares the daily knowledge admission limit. It supports plain text. Sources indexed with a different embedding provider require a separate approved workflow. Use private memory for information that should stay within founder chat.
 
+For a TXT or DOCX attachment, send the original file bytes as standard base64 in the existing message body. The filename accepts letters, digits, underscores, spaces and hyphens before the extension. The same shape works on the stream route.
+
+```ts
+const proposal = await api.POST("/v1/billie/conversations/{id}/messages", {
+  params: { path: { id: conversationId } },
+  body: {
+    key: crypto.randomUUID(),
+    message: "Teach Billie from this file: Service guide",
+    attachment: { filename: "Service guide.docx", contentBase64: encodedFile },
+  },
+});
+```
+
+Limit the decoded file to 30 KiB and the extracted text to 8,000 characters. DOCX extraction reads UTF-8 paragraph text from the main Word document, including paragraphs in tables. It skips comments, embedded items and tracked deletion text. Render the exact `card.document.text` with the plain-text renderer, show `card.origin` when present and send the same approval decision as for a pasted source. The approval body needs only the decision. An invalid attachment returns 400 and extracted content beyond limits returns 413. File changes require a new message key. PDF, images and OCR are pending.
+
 Open a rehearsal report in Billie and send “Learn from this call” to create a `suggest_learning` card. It links timed excerpts to a human review suggestion. A suggestion can inform a new public knowledge proposal after a person verifies the claims.
 
 ### Review targeted discovery
