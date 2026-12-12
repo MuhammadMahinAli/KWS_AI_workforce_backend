@@ -28,10 +28,10 @@ export function endpoint<T extends z.ZodType = z.ZodUndefined>(
     }
     const result = await run({ who, org: who.organizationId, id, body, res });
     if (!spec.stream) {
-      if (spec.response && !spec.response.safeParse(result).success) {
-        throw new Error("Unexpected response");
-      }
-      res.status(spec.status ?? 200).json(result);
+      // Always serialize the projection. Validation alone can leave internal fields on the original.
+      const output = spec.response?.safeParse(result);
+      if (!output?.success) throw new Error("Unexpected response");
+      res.status(spec.status ?? 200).json(output.data);
     }
   }));
 }

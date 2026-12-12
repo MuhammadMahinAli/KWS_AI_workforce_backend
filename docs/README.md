@@ -8,3 +8,5 @@ See the [migration evaluation and synthetic rollback checks](MIGRATION.md).
 ## Working with the API
 
 Start with [website and mobile integration](FRONTEND.md) and [API setup](API.md). The implementation guides cover [chat and knowledge](CHAT.md), [browser voice](VOICE.md), [sales and callbacks](SALES.md), [booking](BOOKING.md) and [webhook delivery](WEBHOOKS.md). Keep external provider access disabled in tests.
+
+Use the [cloud deployment runbook](DEPLOYMENT.md) for offline image validation, graceful shutdown, rollback and the checks required before production.

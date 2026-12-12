@@ -23,7 +23,8 @@ const control = z.discriminatedUnion("type", [
 ]);
 
 /** One single-use ticket per connection. The upgrade itself grants no access. */
-export function attachVoiceSocket(server: Server, options: Options): WebSocketServer {
+export function attachVoiceSocket(server: Server, options: Options): WebSocketServer & { drain(): Promise<void> } {
+  const active = new Set<ReturnType<typeof handleClient>>();
   const sockets: WebSocketServer = new WebSocketServer({
     server,
     perMessageDeflate: false,
@@ -33,16 +34,26 @@ export function attachVoiceSocket(server: Server, options: Options): WebSocketSe
     verifyClient: ({ req }: { req: IncomingMessage }) => req.url === "/v1/voice/stream"
       && req.headers["sec-websocket-protocol"] === undefined
       && (req.headers.origin === undefined || req.headers.origin === options.origin)
-      && sockets.clients.size < 32,
+      && active.size < 32,
   });
-  sockets.on("connection", socket => handleClient(socket, options));
-  return sockets;
+  sockets.on("connection", socket => {
+    const client = handleClient(socket, options);
+    active.add(client);
+    void client.done.then(() => active.delete(client));
+  });
+  return Object.assign(sockets, {
+    async drain() {
+      sockets.close();
+      for (const client of active) client.close(1001);
+      await Promise.all(Array.from(active, client => client.done));
+    },
+  });
 }
 
 function handleClient(socket: WebSocket, options: Options) {
   let bridge: VoiceBridge | undefined;
   let session: Session | undefined;
-  let authenticating = false;
+  let authorization: Promise<void> | undefined;
   let controls = 0;
   let closing = false;
   let writes = Promise.resolve();
@@ -114,7 +125,13 @@ function handleClient(socket: WebSocket, options: Options) {
   }
 
   socket.on("error", () => close(1011));
-  socket.once("close", () => close(1000));
+  // A disconnect can precede both ticket verification and the final database write.
+  const done = new Promise<void>(resolve => {
+    socket.once("close", () => {
+      close(1000);
+      resolve(authorization ? authorization.then(() => writes) : writes);
+    });
+  });
   socket.on("message", (data, binary) => {
     if (closing) return;
     if (!Buffer.isBuffer(data)) return close(1008);
@@ -123,9 +140,8 @@ function handleClient(socket: WebSocket, options: Options) {
     try {
       const frame: unknown = JSON.parse(data.toString("utf8"));
       if (!bridge) {
-        if (authenticating) return close(1008);
-        authenticating = true;
-        void authorize(auth.parse(frame).ticket);
+        if (authorization) return close(1008);
+        authorization = authorize(auth.parse(frame).ticket);
         return;
       }
       const command = control.parse(frame);
@@ -135,4 +151,5 @@ function handleClient(socket: WebSocket, options: Options) {
       close(1008);
     }
   });
+  return { close, done };
 }

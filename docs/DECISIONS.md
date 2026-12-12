@@ -32,3 +32,7 @@ Keep all research ineligible until staff verify a voice opt-in enquiry or explic
 ## frontend sdk
 
 Generate the SDK schemas from the registered route contracts offline. Keep credential exchange on the website server. Use fetch with bearer authentication for visitor streams. Limit each decoded event and fail safely on malformed or interrupted data. Cache the serialized specification per router and expose Retry-After to browsers.
+
+## cloud readiness
+
+Keep the container on Node and Express. Use database readiness for admission and separate liveness for restarts. Drain HTTP, mock polls and voice writes before disconnecting MongoDB, with a 35-second deadline. Serialize only parsed workforce response objects. Treat loopback metrics as smoke tests. Keep provider, carrier and infrastructure billing disabled in tests.

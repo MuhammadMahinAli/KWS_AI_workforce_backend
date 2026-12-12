@@ -80,7 +80,11 @@ export function registerSales(router: Router) {
   }, staff, ({ org, id }) => sales.listJobs(org, id));
   endpoint(router, {
     method: "get", path: "/campaigns/:id/events", name: "campaignEvents", stream: true,
-  }, staff, ({ org, id, who, res }) => statusStream(res, who, () => sales.getCampaign(org, id)));
+  }, staff, ({ org, id, who, res }) => statusStream(res, who, async () => {
+    const output = campaignResponse.safeParse(await sales.getCampaign(org, id));
+    if (!output.success) throw new Error("Unexpected campaign snapshot");
+    return output.data;
+  }));
   endpoint(router, {
     method: "post", path: "/callbacks", name: "scheduleCallback", status: 201,
     body: callbackSchema, response: jobResponse,

@@ -70,21 +70,26 @@ export async function simulationSweep(after?: string, signal?: AbortSignal) {
 }
 
 // Only the server's explicit opt-in starts polling. Never overlap sweeps.
-export function startSimulator(): () => void {
+export function startSimulator(): () => Promise<void> {
   const controller = new AbortController();
   let cursor: string | undefined;
+  let pending = Promise.resolve();
+  function schedule() {
+    return setTimeout(() => { pending = tick(); }, pollMs).unref();
+  }
   async function tick() {
     try {
       cursor = await simulationSweep(cursor, controller.signal);
     } catch {
       console.warn("Callback simulation sweep unavailable");
     } finally {
-      if (!controller.signal.aborted) timer = setTimeout(tick, pollMs).unref();
+      if (!controller.signal.aborted) timer = schedule();
     }
   }
-  let timer = setTimeout(tick, pollMs).unref();
+  let timer = schedule();
   return () => {
     controller.abort();
     clearTimeout(timer);
+    return pending;
   };
 }

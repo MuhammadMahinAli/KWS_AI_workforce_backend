@@ -25,6 +25,15 @@ jobs:
       - run: npm run check:sdk
       - run: node --experimental-strip-types --test migration/*.test.mts
       - run: npm audit --omit=dev --audit-level=high
+  container:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build the non-root runtime and run the offline import check
+        run: docker build --progress=plain .
   tenant-rls:
     runs-on: ubuntu-24.04
     timeout-minutes: 5

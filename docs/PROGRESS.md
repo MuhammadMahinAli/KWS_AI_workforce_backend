@@ -55,3 +55,11 @@ Published [website and mobile examples](FRONTEND.md), an OpenAPI 3.1 snapshot fo
 npm ci, npm run generate:sdk, npm run check:sdk, npm run check (151 tests), five mapping tests and npm audit passed. No vulnerabilities were reported.
 
 Next step is to verify process health, shutdown, data exposure, concurrent mock chat and container packaging.
+
+## 2026-12-12 UTC · codex/cloud-readiness
+
+Added a non-root [container and rollout guide](DEPLOYMENT.md), uncached health checks and bounded shutdown with voice receipt draining. Reproduced a response projection flaw with synthetic adapter metadata and verified the fix. Added concurrent streaming checks with two organizations and four visitors. The hosted checks on PRs #1–7 passed. These branches are pending owner review.
+
+Clean npm ci, SDK drift check, lint, strict type checks, build, 157 Vitest tests, five mapping tests and both full and production npm audits passed with zero reported vulnerabilities. Local PostgreSQL 17 verified tenant isolation and rollback. Docker BuildKit completed the image stages and offline import check without publishing. Separate compiled-process checks on disposable MongoDB preserved transcripts on SIGTERM and SIGINT. A 20-turn synthetic loopback run measured 83 ms p50 and 110 ms p95 at concurrency four. Host load affects these figures. No staging service, recovery from a real backup, live integration or production deployment was tested.
+
+Next step is to connect simulated inbound and permitted outbound calls to tenant-scoped conversation history. Use only synthetic records and approved knowledge. Keep live providers, paid services, destructive migrations and deployment subject to separate owner approval.
