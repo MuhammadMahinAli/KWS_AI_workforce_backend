@@ -10,12 +10,12 @@ export const operators = [...owners, "operator"] as const;
 export const staff = [...operators, "viewer"] as const;
 export const participants = [...operators, "visitor"] as const;
 
-type Context<T> = { who: Principal; org: string; id: string; body: T; res: Response };
-export function endpoint<T extends z.ZodType = z.ZodUndefined>(
+type Context<T, Q> = { who: Principal; org: string; id: string; body: T; query: Q; res: Response };
+export function endpoint<T extends z.ZodType = z.ZodUndefined, Q extends z.ZodObject = z.ZodObject>(
   router: Router,
-  spec: Omit<Contract, "body" | "public"> & { body?: T },
+  spec: Omit<Contract, "body" | "query" | "public"> & { body?: T; query?: Q },
   roles: readonly Role[],
-  run: (context: Context<z.output<T>>) => Promise<unknown>,
+  run: (context: Context<z.output<T>, z.output<Q>>) => Promise<unknown>,
 ) {
   registerContract(spec);
   router[spec.method](spec.path, asyncRoute(async (req, res) => {
@@ -23,10 +23,11 @@ export function endpoint<T extends z.ZodType = z.ZodUndefined>(
     if (!roles.includes(who.role)) throw new ApiError(403, "FORBIDDEN", "Access denied");
     const id = req.params.id === undefined ? "" : z.uuid().parse(req.params.id);
     const body = spec.body?.parse(req.body) as z.output<T>;
+    const query = spec.query?.parse(req.query) as z.output<Q>;
     if (spec.method !== "get") {
       await auditAttempt(who, spec.name, String(res.getHeader("X-Request-ID")));
     }
-    const result = await run({ who, org: who.organizationId, id, body, res });
+    const result = await run({ who, org: who.organizationId, id, body, query, res });
     if (!spec.stream) {
       // Always serialize the projection. Validation alone can leave internal fields on the original.
       const output = spec.response?.safeParse(result);

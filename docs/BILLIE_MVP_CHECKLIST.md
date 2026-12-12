@@ -15,8 +15,8 @@ KWS Flow should help the founder research a business, listen to its needs, verif
 | 6 | Integration-tested with mock callbacks. Strategy-linked drafts, schedule, dry run, owner approval, idempotent launch, pause, resume and emergency stop | Add campaign reporting, business-hour windows and live provider reconciliation |
 | 7 | Integration-tested. Versioned strategy drafts connect prospect-specific questions to reviewed research. The founder approves each revision. The call simulator has three fixed scenarios | Link approved KWS solutions, prior interactions, adaptive objections and exit handling. Bind the selected strategy revision to an authorized campaign |
 | 8 | Simulated. Browser socket, interruptions, one-time tickets, Gemini, Fish and SIP transport tests | Device microphone, English and Bahasa Melayu, real provider latency and lifecycle recovery pending. Live authorization blocked |
-| 9 | Simulated. Successful rehearsals link to closed transcripts and summaries | Persist unsuccessful attempts, timed speaker segments, search, recording permissions, exports and retention settings |
-| 10 | Pending. Final-message summary only | Evidence-backed call reports with uncertainty, intent, observable reaction, timeline and confirmed issues |
+| 9 | Integration-tested with mocks. Durable outbound attempts record success, failure, cancellation and lease expiry. Simulated transcripts include observed offsets | Add real carrier events, search, authorized recording access, exports and configurable retention |
+| 10 | Simulated. Calls and Billie chat show a structured report with the scripted topic, timed excerpts, safe failure states and unverified intent | Add live evidence-based intent, observable reactions, confirmed issues, uncertainty and timeline events |
 | 11 | Simulated. Explicit callback requests, one-use opt-in, slot checks, conflict-safe booking, handoffs and opt-out | Outcome-driven follow-up, cancellation, prior context and timezone changes. Real calendar blocked by approval |
 | 12 | Implemented in part. Review cards, usage, CRM totals and simulated campaign metrics | Today aggregates, meaningful outcomes, integration alerts, configurable limits and actual cost reporting |
 | 13 | Pending. Private memory proposals require review | Learn from a call with evidence and a reviewed publishing pipeline |
@@ -25,14 +25,14 @@ KWS Flow should help the founder research a business, listen to its needs, verif
 
 ## End-to-end gates
 
-1. **Chat campaign — partial.** Targeted chat, reviewed research, strategy approval, campaign authorization and execution pass with fixtures. Add verified sources and grounded call analysis.
+1. **Chat campaign — partial.** Targeted chat, reviewed research, strategy approval, campaign authorization, execution and transcript reports pass with fixtures. Add verified sources and live validation.
 2. **Training — partial.** Approved source retrieval during a simulated turn is covered. Add extraction, review and publication.
 3. **Memory — integration-tested.** The typed client teaches Billie a private preference, reviews it and retrieves it from a new conversation.
 4. **Complete call — partial.** Voice, transcript and tool authorization are tested separately. Add grounded analysis and a verified prospect update.
 5. **Interest — partial.** Synthetic demo reservation is tested. Add consented needs discovery and campaign outcome tracking.
 6. **Follow-up — partial.** Callback scheduling and recovery are simulated. Add previous-call context and strategy approval.
 7. **Rejection and suppression — partial.** Suppression and cancellation races pass. Exercise a spoken refusal through the entire flow.
-8. **Outage — partial.** Recovery after a mock failure is covered. Persist attempt history and expose actionable failures.
+8. **Outage — partial.** Attempt history records mock failure, retry, expiry and the successful recovery. Validate real provider behavior before launch.
 9. **Security — partial.** Tenant denial, owner-only tools, signed events and injected text are tested. Private recording access remains pending.
 10. **Spending — simulated.** Spending, concurrency and further-dispatch denial are covered. External billing limits remain blocked.
 

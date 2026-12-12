@@ -12,6 +12,7 @@ const channel = z.enum(["chat", "voice"]);
 const role = z.enum(["user", "assistant"]);
 const prompt = z.string().trim().min(1).max(4000);
 const receipt = z.object({ role, text: z.string().min(1).max(8192) });
+const transcriptReceipt = receipt.extend({ offsetMs: z.int().nonnegative().optional() });
 export const createConversationSchema = z.strictObject({ agentId: z.uuid(), channel });
 export const chatMessageSchema = z.strictObject({
   message: prompt, key: z.string().regex(/^[A-Za-z0-9:_-]{1,100}$/),
@@ -26,7 +27,7 @@ const simulation = z.strictObject({
 });
 export const transcriptView = conversationView.extend({
   simulation: simulation.optional(),
-  messages: z.array(receipt).max(maxMessages), summary: z.string(),
+  messages: z.array(transcriptReceipt).max(maxMessages), summary: z.string(),
 });
 
 const schema = new Schema({
@@ -42,6 +43,7 @@ const schema = new Schema({
     role: { type: String, enum: role.options, required: true },
     text: { type: String, required: true },
     keyHash: String,
+    offsetMs: Number,
   }],
   summary: { type: String, default: "" },
   simulation: new Schema({
@@ -60,13 +62,15 @@ schema.index({ organizationId: 1, "simulation.callId": 1 }, {
 });
 const Conversation = model("WorkforceConversation", schema);
 type Row = Pick<InferSchemaType<typeof schema>, "_id" | "organizationId" | "agentId" | "version" | "channel" | "status" | "summary" | "simulation">
-  & { messages: z.infer<typeof receipt>[] };
+  & { messages: (z.infer<typeof receipt> & { offsetMs?: number | null })[] };
 
 function view({ _id: id, agentId, version, channel, status }: Row) {
   return { id, agentId, version, channel, status };
 }
 function transcript(row: Row) {
-  const messages = row.messages.map(({ role, text }) => ({ role, text }));
+  const messages = row.messages.map(({ role, text, offsetMs }) => ({
+    role, text, ...(offsetMs != null && { offsetMs }),
+  }));
   return { ...view(row), messages, summary: row.summary,
     ...(row.simulation && { simulation: simulation.parse(row.simulation) }) };
 }
@@ -89,8 +93,8 @@ export async function saveSimulatedCall(
   turn: { version: number; messages: Row["messages"] },
   session?: ClientSession,
 ) {
-  const messages = z.tuple([receipt.extend({ role: z.literal("user") }),
-    receipt.extend({ role: z.literal("assistant") })]).parse(turn.messages);
+  const messages = z.tuple([transcriptReceipt.extend({ role: z.literal("user") }),
+    transcriptReceipt.extend({ role: z.literal("assistant") })]).parse(turn.messages);
   const saved = await new Conversation({
     organizationId: scope.organizationId, memberId: "mock-sip", agentId: scope.agentId,
     version: turn.version, channel: "voice", status: "closed", messages,

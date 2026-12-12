@@ -40,13 +40,13 @@ async function workspace() {
   const consent = (leadId: string, kind: "opt_out" | "requested_callback" | "opt_in_enquiry") =>
     sales.recordConsent(organizationId, leadId, { kind, channel: "voice", evidenceRef: randomUUID() });
   return {
-    organizationId, owner, api, agentId, input, draft, id: created.body.id as string,
+    organizationId, owner, api, agentId, input, draft, thread, id: created.body.id as string,
     leads: discovery.prospectIds as [string, string], review, approve, launch, consent,
   };
 }
 
 it("reviews consent, launches once and dispatches one approved mock callback on the pinned agent release", async () => {
-  const { api, owner, review, approve, launch, consent, organizationId, leads, input, agentId, id } = await workspace();
+  const { api, owner, review, approve, launch, consent, organizationId, leads, input, agentId, thread, id } = await workspace();
   const simulate = vi.spyOn(MockSipProvider.prototype, "dial");
   await consent(leads[0], "requested_callback");
   await consent(leads[1], "opt_out");
@@ -85,6 +85,15 @@ it("reviews consent, launches once and dispatches one approved mock callback on 
   const transcript = await api.get("/v1/conversations/" + result.body.conversationId).set(owner).expect(200);
   expect(transcript.body).toMatchObject({ version: 1, simulation: { direction: "outbound", scenario: "demo" } });
   expect(simulate).toHaveBeenCalledOnce();
+  const analysis = await api.post("/v1/billie/conversations/" + thread + "/messages").set(owner)
+    .send({ message: "Show the latest call report", key: randomUUID() }).expect(200);
+  expect(analysis.body.card).toMatchObject({
+    tool: "analyze_call",
+    report: {
+      attempt: { conversationId: result.body.conversationId, settledCents: 25 },
+      topic: "demo", transcriptStatus: "available", customerIntent: "unverified",
+    },
+  });
   await dispatch().expect(200, "null");
   expect((await sales.getLead(organizationId, leads[0])).permission).toBe("consumed");
   expect((await sales.getLead(organizationId, leads[1])).permission).toBe("opt_out");

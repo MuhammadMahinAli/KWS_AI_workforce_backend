@@ -99,6 +99,7 @@ The command matcher handles an optional Billie or please prefix. Unsupported com
 | Prepare a campaign strategy | `prepare_strategy`. Draft a reviewable strategy for the latest approved discovery in this chat |
 | Find prospects matching Studio | `search_prospects`. Latest 20 literal matches, including research records |
 | Show campaigns | `campaign_status`. Latest 20 campaigns with simulated spending |
+| Show the latest call report | `analyze_call`. Read the latest outbound attempt and its available transcript excerpts. Also accepts `Analyze call <id>` |
 | Show call history | `call_history`. Latest 20 unexpired voice sessions. Fetch an ID through the Calls API |
 | Check availability | `availability`. First 20 synthetic openings |
 | Show usage and costs | `usage`. UTC admission counters and caps. No provider invoice |
@@ -196,6 +197,21 @@ Launch accepts a future instant within 90 days. Display the per-prospect outcome
 
 Launch pins the agent release for the existing simulated scenarios and links the reviewed strategy for audit. Draft research budget is a planning value. No paid research provider is connected. Use the existing typed campaign job and event routes to display queue results.
 
+### Calls attempt history
+
+Use `GET /v1/call-attempts?limit=20`. Pass `campaignId` when viewing one campaign and pass the prior response's `next` as `after` to load the next page with the same filters. Each result includes the job, campaign and lead IDs, status, reservation time, eventual end time, estimated and settled simulation amounts and an optional conversation ID. The latest 90 days are available. Queued callbacks that never received a lease appear in job history.
+
+```ts
+const page = await api.GET("/v1/call-attempts", {
+  params: { query: { campaignId, limit: "20", after: next ?? undefined } },
+});
+const report = await api.GET("/v1/call-attempts/{id}/report", {
+  params: { path: { id: attemptId } },
+});
+```
+
+Report `evidence` contains up to two transcript excerpts and observed milliseconds measured from the start of the mock conversation. Attempt duration measures reservation to settlement. Show the transcript status and render evidence as plain text. Display customer intent as unverified in this simulated workflow. An old attempt can outlive its transcript. A report in that state displays `expired` with an empty evidence list.
+
 ## Other Stitch destinations
 
 These operations are implemented unless marked pending. For all JSON request and response schemas, select the corresponding method and path in [the generated contract](../sdk/openapi.json). The example names below correspond to the TypeScript `operations` keys. UUID path parameters use `params.path.id`. Lists without a request take no body. Never substitute a partial list length for a platform-wide metric.
@@ -210,7 +226,8 @@ These operations are implemented unless marked pending. For all JSON request and
 | Calls | POST /campaigns with `name,agentId,budgetCents,concurrency,simulationScenario?` | 201 campaign with status, counts and fictional spending | Owner. Legacy receipt simulation. Use the Billie draft workflow for reviewed, strategy-linked campaigns |
 | Calls | GET /campaigns/{id}, /campaigns/{id}/jobs and /campaigns/{id}/events | Snapshot, recent jobs or SSE snapshot events | Staff. See [live status example](FRONTEND.md). No carrier connection status |
 | Calls | POST /callbacks with `campaignId,leadId,scheduledAt,key`, POST /campaigns/{id}/dispatch or /stop without body | Job, simulated result or null, or permanently stopped campaign | Writers. 409 on permission, budget or state conflict. Stop cannot be undone |
-| Calls | GET /conversations and /conversations/{id} | Latest 20 conversations or one transcript with version, channel, status, summary, messages containing role and text, optional simulation metadata | Staff, originating visitor for own detail. Filter for voice. No timestamps, recording access, intent or analysis yet |
+| Calls | GET /call-attempts with optional `campaignId,after,limit`, GET /call-attempts/{id} and /call-attempts/{id}/report | Paginated outbound attempt history and structured report | Staff. Includes failures, cancellations, lease expiry and simulated receipts |
+| Calls | GET /conversations and /conversations/{id} | Latest 20 conversations or one transcript with version, channel, status, summary, messages containing role and text, optional simulation metadata | Staff, originating visitor for own detail. Filter for voice. New rehearsals include observed transcript offsets. Recording access and live analysis are pending |
 | Calls | POST /voice/simulations/inbound with `agentId,key,scenario` | Closed simulated voice transcript | Writers. Synthetic greeting and one question only |
 | Calls | GET /availability, POST /appointments with `slotId,leadId,key` | Future slots or 201 simulated reservation | Staff read, writers book. Conflict returns 409. A requested demo does not count as confirmed |
 | AI Employee | GET /templates and /agents, POST /agents with `name,instructions,tools?`, PATCH /agents/{id} with full draft, POST /agents/{id}/publish | Templates, draft or immutable published version | Staff read, owner writes. Draft changes do not affect a pinned conversation |

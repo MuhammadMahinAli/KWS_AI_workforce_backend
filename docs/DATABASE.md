@@ -53,3 +53,7 @@ BillieStrategy stores the reviewed plan, agent release, source discovery task, r
 ### Campaign drafts
 
 BillieCampaignDraft stores settings, the parent strategy revision, the review result and owner approvals. Review snapshots project prospect IDs, names and outcomes. The private digest binds the reviewed set to current permission revisions. The new campaign ID equals its originating draft ID. Launch updates the draft, creates the existing campaign and callback rows, and acquires write locks on selected leads in one transaction. Additive campaign fields pin the strategy and agent release.
+
+### Callback attempts
+
+SalesCallAttempt records the reservation ID, organization, job, campaign, prospect, attempt number and status. It stores an end time and safe terminal outcome when available. Unique organization, job and attempt number prevents replayed reservations from duplicating history. A TTL index purges records after 90 days. No raw phone, contact receipt, provider authorization or recording is stored here. Existing jobs have no reconstructed attempts. New mock transcripts can include an optional observed offset on each message.

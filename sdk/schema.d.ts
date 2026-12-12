@@ -452,6 +452,54 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/call-attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listCallAttempts"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/call-attempts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getCallAttempt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/call-attempts/{id}/report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["reportCallAttempt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/callbacks": {
         parameters: {
             query?: never;
@@ -2077,6 +2125,54 @@ export interface operations {
                             /** @constant */
                             tool: "prepare_strategy";
                         } | {
+                            report: {
+                                attempt: {
+                                    /** Format: uuid */
+                                    agentId: string;
+                                    /** Format: uuid */
+                                    campaignId: string;
+                                    /** Format: uuid */
+                                    conversationId?: string;
+                                    durationMs?: number;
+                                    /** Format: date-time */
+                                    endedAt?: string;
+                                    estimatedCents: number;
+                                    /** @enum {string} */
+                                    failureCode?: "PROVIDER_UNAVAILABLE" | "SCENARIO_UNAVAILABLE" | "LEASE_EXPIRED" | "CAMPAIGN_STOPPED" | "CONSENT_REVOKED" | "LEAD_CLOSED";
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    jobId: string;
+                                    /** Format: uuid */
+                                    leadId: string;
+                                    /** @constant */
+                                    mode: "simulation";
+                                    number: number;
+                                    settledCents: number;
+                                    /** Format: date-time */
+                                    startedAt: string;
+                                    /** @enum {string} */
+                                    status: "reserved" | "completed" | "failed" | "cancelled" | "expired";
+                                    /** Format: uuid */
+                                    strategyId?: string;
+                                };
+                                /** @constant */
+                                customerIntent: "unverified";
+                                evidence: {
+                                    excerpt: string;
+                                    offsetMs?: number;
+                                    /** @enum {string} */
+                                    role: "user" | "assistant";
+                                }[];
+                                /** @enum {string} */
+                                nextAction: "wait" | "inspect_attempt" | "review_sample";
+                                topic: ("services" | "pricing" | "demo") | null;
+                                /** @enum {string} */
+                                transcriptStatus: "available" | "awaiting_result" | "not_recorded" | "expired";
+                            };
+                            /** @constant */
+                            tool: "analyze_call";
+                        } | {
                             reports: {
                                 contact: {
                                     authorized: boolean;
@@ -2999,6 +3095,54 @@ export interface operations {
                                 /** @constant */
                                 tool: "prepare_strategy";
                             } | {
+                                report: {
+                                    attempt: {
+                                        /** Format: uuid */
+                                        agentId: string;
+                                        /** Format: uuid */
+                                        campaignId: string;
+                                        /** Format: uuid */
+                                        conversationId?: string;
+                                        durationMs?: number;
+                                        /** Format: date-time */
+                                        endedAt?: string;
+                                        estimatedCents: number;
+                                        /** @enum {string} */
+                                        failureCode?: "PROVIDER_UNAVAILABLE" | "SCENARIO_UNAVAILABLE" | "LEASE_EXPIRED" | "CAMPAIGN_STOPPED" | "CONSENT_REVOKED" | "LEAD_CLOSED";
+                                        /** Format: uuid */
+                                        id: string;
+                                        /** Format: uuid */
+                                        jobId: string;
+                                        /** Format: uuid */
+                                        leadId: string;
+                                        /** @constant */
+                                        mode: "simulation";
+                                        number: number;
+                                        settledCents: number;
+                                        /** Format: date-time */
+                                        startedAt: string;
+                                        /** @enum {string} */
+                                        status: "reserved" | "completed" | "failed" | "cancelled" | "expired";
+                                        /** Format: uuid */
+                                        strategyId?: string;
+                                    };
+                                    /** @constant */
+                                    customerIntent: "unverified";
+                                    evidence: {
+                                        excerpt: string;
+                                        offsetMs?: number;
+                                        /** @enum {string} */
+                                        role: "user" | "assistant";
+                                    }[];
+                                    /** @enum {string} */
+                                    nextAction: "wait" | "inspect_attempt" | "review_sample";
+                                    topic: ("services" | "pricing" | "demo") | null;
+                                    /** @enum {string} */
+                                    transcriptStatus: "available" | "awaiting_result" | "not_recorded" | "expired";
+                                };
+                                /** @constant */
+                                tool: "analyze_call";
+                            } | {
                                 reports: {
                                     contact: {
                                         authorized: boolean;
@@ -3355,6 +3499,54 @@ export interface operations {
                             };
                             /** @constant */
                             tool: "prepare_strategy";
+                        } | {
+                            report: {
+                                attempt: {
+                                    /** Format: uuid */
+                                    agentId: string;
+                                    /** Format: uuid */
+                                    campaignId: string;
+                                    /** Format: uuid */
+                                    conversationId?: string;
+                                    durationMs?: number;
+                                    /** Format: date-time */
+                                    endedAt?: string;
+                                    estimatedCents: number;
+                                    /** @enum {string} */
+                                    failureCode?: "PROVIDER_UNAVAILABLE" | "SCENARIO_UNAVAILABLE" | "LEASE_EXPIRED" | "CAMPAIGN_STOPPED" | "CONSENT_REVOKED" | "LEAD_CLOSED";
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    jobId: string;
+                                    /** Format: uuid */
+                                    leadId: string;
+                                    /** @constant */
+                                    mode: "simulation";
+                                    number: number;
+                                    settledCents: number;
+                                    /** Format: date-time */
+                                    startedAt: string;
+                                    /** @enum {string} */
+                                    status: "reserved" | "completed" | "failed" | "cancelled" | "expired";
+                                    /** Format: uuid */
+                                    strategyId?: string;
+                                };
+                                /** @constant */
+                                customerIntent: "unverified";
+                                evidence: {
+                                    excerpt: string;
+                                    offsetMs?: number;
+                                    /** @enum {string} */
+                                    role: "user" | "assistant";
+                                }[];
+                                /** @enum {string} */
+                                nextAction: "wait" | "inspect_attempt" | "review_sample";
+                                topic: ("services" | "pricing" | "demo") | null;
+                                /** @enum {string} */
+                                transcriptStatus: "available" | "awaiting_result" | "not_recorded" | "expired";
+                            };
+                            /** @constant */
+                            tool: "analyze_call";
                         } | {
                             reports: {
                                 contact: {
@@ -3778,6 +3970,54 @@ export interface operations {
                             /** @constant */
                             tool: "prepare_strategy";
                         } | {
+                            report: {
+                                attempt: {
+                                    /** Format: uuid */
+                                    agentId: string;
+                                    /** Format: uuid */
+                                    campaignId: string;
+                                    /** Format: uuid */
+                                    conversationId?: string;
+                                    durationMs?: number;
+                                    /** Format: date-time */
+                                    endedAt?: string;
+                                    estimatedCents: number;
+                                    /** @enum {string} */
+                                    failureCode?: "PROVIDER_UNAVAILABLE" | "SCENARIO_UNAVAILABLE" | "LEASE_EXPIRED" | "CAMPAIGN_STOPPED" | "CONSENT_REVOKED" | "LEAD_CLOSED";
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** Format: uuid */
+                                    jobId: string;
+                                    /** Format: uuid */
+                                    leadId: string;
+                                    /** @constant */
+                                    mode: "simulation";
+                                    number: number;
+                                    settledCents: number;
+                                    /** Format: date-time */
+                                    startedAt: string;
+                                    /** @enum {string} */
+                                    status: "reserved" | "completed" | "failed" | "cancelled" | "expired";
+                                    /** Format: uuid */
+                                    strategyId?: string;
+                                };
+                                /** @constant */
+                                customerIntent: "unverified";
+                                evidence: {
+                                    excerpt: string;
+                                    offsetMs?: number;
+                                    /** @enum {string} */
+                                    role: "user" | "assistant";
+                                }[];
+                                /** @enum {string} */
+                                nextAction: "wait" | "inspect_attempt" | "review_sample";
+                                topic: ("services" | "pricing" | "demo") | null;
+                                /** @enum {string} */
+                                transcriptStatus: "available" | "awaiting_result" | "not_recorded" | "expired";
+                            };
+                            /** @constant */
+                            tool: "analyze_call";
+                        } | {
                             reports: {
                                 contact: {
                                     authorized: boolean;
@@ -3938,6 +4178,206 @@ export interface operations {
                         sequence: number;
                         /** @enum {string} */
                         status: "draft" | "needs_information" | "awaiting_approval" | "scheduled" | "running" | "paused" | "completed" | "failed" | "cancelled";
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listCallAttempts: {
+        parameters: {
+            query?: {
+                after?: string;
+                campaignId?: string;
+                limit?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: {
+                            /** Format: uuid */
+                            agentId: string;
+                            /** Format: uuid */
+                            campaignId: string;
+                            /** Format: uuid */
+                            conversationId?: string;
+                            durationMs?: number;
+                            /** Format: date-time */
+                            endedAt?: string;
+                            estimatedCents: number;
+                            /** @enum {string} */
+                            failureCode?: "PROVIDER_UNAVAILABLE" | "SCENARIO_UNAVAILABLE" | "LEASE_EXPIRED" | "CAMPAIGN_STOPPED" | "CONSENT_REVOKED" | "LEAD_CLOSED";
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            jobId: string;
+                            /** Format: uuid */
+                            leadId: string;
+                            /** @constant */
+                            mode: "simulation";
+                            number: number;
+                            settledCents: number;
+                            /** Format: date-time */
+                            startedAt: string;
+                            /** @enum {string} */
+                            status: "reserved" | "completed" | "failed" | "cancelled" | "expired";
+                            /** Format: uuid */
+                            strategyId?: string;
+                        }[];
+                        next: string | null;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getCallAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agentId: string;
+                        /** Format: uuid */
+                        campaignId: string;
+                        /** Format: uuid */
+                        conversationId?: string;
+                        durationMs?: number;
+                        /** Format: date-time */
+                        endedAt?: string;
+                        estimatedCents: number;
+                        /** @enum {string} */
+                        failureCode?: "PROVIDER_UNAVAILABLE" | "SCENARIO_UNAVAILABLE" | "LEASE_EXPIRED" | "CAMPAIGN_STOPPED" | "CONSENT_REVOKED" | "LEAD_CLOSED";
+                        /** Format: uuid */
+                        id: string;
+                        /** Format: uuid */
+                        jobId: string;
+                        /** Format: uuid */
+                        leadId: string;
+                        /** @constant */
+                        mode: "simulation";
+                        number: number;
+                        settledCents: number;
+                        /** Format: date-time */
+                        startedAt: string;
+                        /** @enum {string} */
+                        status: "reserved" | "completed" | "failed" | "cancelled" | "expired";
+                        /** Format: uuid */
+                        strategyId?: string;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    reportCallAttempt: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        attempt: {
+                            /** Format: uuid */
+                            agentId: string;
+                            /** Format: uuid */
+                            campaignId: string;
+                            /** Format: uuid */
+                            conversationId?: string;
+                            durationMs?: number;
+                            /** Format: date-time */
+                            endedAt?: string;
+                            estimatedCents: number;
+                            /** @enum {string} */
+                            failureCode?: "PROVIDER_UNAVAILABLE" | "SCENARIO_UNAVAILABLE" | "LEASE_EXPIRED" | "CAMPAIGN_STOPPED" | "CONSENT_REVOKED" | "LEAD_CLOSED";
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            jobId: string;
+                            /** Format: uuid */
+                            leadId: string;
+                            /** @constant */
+                            mode: "simulation";
+                            number: number;
+                            settledCents: number;
+                            /** Format: date-time */
+                            startedAt: string;
+                            /** @enum {string} */
+                            status: "reserved" | "completed" | "failed" | "cancelled" | "expired";
+                            /** Format: uuid */
+                            strategyId?: string;
+                        };
+                        /** @constant */
+                        customerIntent: "unverified";
+                        evidence: {
+                            excerpt: string;
+                            offsetMs?: number;
+                            /** @enum {string} */
+                            role: "user" | "assistant";
+                        }[];
+                        /** @enum {string} */
+                        nextAction: "wait" | "inspect_attempt" | "review_sample";
+                        topic: ("services" | "pricing" | "demo") | null;
+                        /** @enum {string} */
+                        transcriptStatus: "available" | "awaiting_result" | "not_recorded" | "expired";
                     };
                 };
             };
@@ -4465,6 +4905,7 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         messages: {
+                            offsetMs?: number;
                             /** @enum {string} */
                             role: "user" | "assistant";
                             text: string;
@@ -4567,6 +5008,7 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         messages: {
+                            offsetMs?: number;
                             /** @enum {string} */
                             role: "user" | "assistant";
                             text: string;
@@ -4621,6 +5063,7 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         messages: {
+                            offsetMs?: number;
                             /** @enum {string} */
                             role: "user" | "assistant";
                             text: string;
@@ -5597,6 +6040,7 @@ export interface operations {
                         /** Format: uuid */
                         id: string;
                         messages: {
+                            offsetMs?: number;
                             /** @enum {string} */
                             role: "user" | "assistant";
                             text: string;

@@ -105,3 +105,11 @@ Owners can prepare a strategy-linked simulated campaign, review the selected and
 The clean install and SDK drift, lint, typecheck and build passed. All 192 application tests and five migration tests passed. Both npm audits reported zero known vulnerabilities. The added integration tests exercised a reviewed launch through a recorded simulation, budget and count caps, concurrent retries, tenant denial and opt-out after approval.
 
 Next persist each callback attempt, including failures and cancellation, and expose the results through Calls history.
+
+## 2026-12-12 UTC · codex/billie-call-attempts
+
+Recorded simulated outbound attempts as part of queue reservation and settlement. The Calls history API exposes paginated success, failure, expiry and cancellation records. Timed transcript excerpts appear in the report and through Billie's founder chat. An attempt's cost is a simulated estimate or settlement. Customer intent remains unverified.
+
+Clean install, SDK drift, lint, type checks, build, 194 application tests and five migration tests passed. Both npm audits reported zero known vulnerabilities. The new checks cover failed then successful dispatch, cursor and tenant isolation, cancellation, expired-worker races and the founder report. GitHub Actions passed PR #13.
+
+Next use saved call evidence to [draft and review a follow-up](NEXT_TASK.md) with separate callback consent and explicit scheduling.

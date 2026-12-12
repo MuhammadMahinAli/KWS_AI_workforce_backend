@@ -4,6 +4,9 @@ import { ChatService, OfflineChatAdapter } from "../chat";
 import type { Principal } from "../identity";
 import { SalesService } from "../sales";
 import { discoveryCard, previewDiscovery, readResearchBatch, targeting } from "../sales/discovery";
+import { reportAttempt } from "../sales/attempt-report";
+import { listAttempts } from "../sales/attempts";
+import { z } from "zod";
 import { usage } from "../usage";
 import { memoryValue, topicSchema, type Plan, type Upload } from "./contracts";
 import { previewImport } from "./import";
@@ -133,6 +136,19 @@ const tools: {
       const slots = (await calendar.availability(who.organizationId)).slice(0, 20);
       return { status: "completed", reply: "These are simulated openings. No appointment has been booked.",
         card: { tool: "availability", slots } };
+    },
+  },
+  {
+    match: /^(?:analy[sz]e (?:call )?([a-f0-9-]{36})|show (?:my |the )?latest call report)[.!?]?$/i,
+    async prepare({ who }, match) {
+      const id = match[1] ? z.uuid().parse(match[1])
+        : (await listAttempts(who.organizationId, { limit: "1" })).items[0]?.id;
+      if (!id) return clarify("There are no recorded call attempts yet.");
+      const report = await reportAttempt(who, id);
+      return {
+        status: "completed", card: { tool: "analyze_call", report },
+        reply: "Here is the recorded simulation outcome and the available transcript evidence.",
+      };
     },
   },
   {

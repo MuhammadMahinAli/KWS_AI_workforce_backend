@@ -7,6 +7,8 @@ import {
   SalesService, callbackSchema, campaignSchema, consentSchema, leadSchema, stageSchema,
 } from "./sales";
 import { readResearchBatch, researchView } from "./sales/discovery";
+import { attemptPage, attemptQuery, attemptView, getAttempt, listAttempts } from "./sales/attempts";
+import { attemptReport, reportAttempt } from "./sales/attempt-report";
 import { statusStream } from "./streams";
 
 const count = z.int().nonnegative();
@@ -38,6 +40,15 @@ const summary = z.strictObject({
 export function registerSales(router: Router) {
   const sales = new SalesService();
   const bookings = new BookingService();
+  endpoint(router, {
+    method: "get", path: "/call-attempts/:id/report", name: "reportCallAttempt", response: attemptReport,
+  }, staff, ({ who, id }) => reportAttempt(who, id));
+  endpoint(router, {
+    method: "get", path: "/call-attempts", name: "listCallAttempts", query: attemptQuery, response: attemptPage,
+  }, staff, ({ org, query }) => listAttempts(org, query));
+  endpoint(router, {
+    method: "get", path: "/call-attempts/:id", name: "getCallAttempt", response: attemptView,
+  }, staff, ({ org, id }) => getAttempt(org, id));
   endpoint(router, {
     method: "get", path: "/leads/:id/research", name: "getProspectResearch", response: researchView,
   }, staff, async ({ org, id }) => (await readResearchBatch(org, [id]))[0]);

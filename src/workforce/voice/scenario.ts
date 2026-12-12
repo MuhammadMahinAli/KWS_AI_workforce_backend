@@ -6,7 +6,7 @@ import { MockVoiceProvider } from "./provider";
 import type { scenarios } from "./sip";
 
 type Scenario = typeof scenarios[number];
-type Message = { role: "user" | "assistant"; text: string };
+type Message = { role: "user" | "assistant"; text: string; offsetMs: number };
 
 const questions: Record<Scenario, string> = {
   services: "What services do you offer?",
@@ -32,6 +32,7 @@ export async function runScenario({ organizationId, agentId, agentVersion, scena
     const agent = await Promise.race([resolveAgent(organizationId, agentId, agentVersion), deadline.promise]);
     const chat = new ChatService(new OfflineChatAdapter());
     const messages: Message[] = [];
+    const started = performance.now();
     const playback = Promise.withResolvers<void>();
     bridge = new VoiceBridge({
       provider: new MockVoiceProvider(),
@@ -44,7 +45,7 @@ export async function runScenario({ organizationId, agentId, agentVersion, scena
       emit(event) {
         if (event.type === "error" || event.type === "closed") playback.reject(unavailable());
         if (event.type !== "transcript") return;
-        messages.push({ role: event.role, text: event.text });
+        messages.push({ role: event.role, text: event.text, offsetMs: Math.floor(performance.now() - started) });
         if (event.role === "assistant") playback.resolve();
       },
     });
