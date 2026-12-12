@@ -20,3 +20,7 @@ Start with server-issued random bearer credentials and a fresh membership lookup
 ## streaming chat
 
 Pin each conversation to one published version. Scope knowledge to tenant and agent, transcripts to tenant and visitor. Cap history, stream time and daily requests. Count failed and replayed admission attempts for protection. The default adapter is deterministic. Gemini requires explicit server wiring and approval before paid tests.
+
+## voice sessions
+
+Authorize the first WebSocket frame with a short-lived one-time ticket. Bind membership and conversation before accepting audio. Store only transcript receipts for spoken output. Discard interrupted audio. Use mocks by default. Real providers require owner-approved evaluation, pricing and data handling controls.

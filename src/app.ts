@@ -1,3 +1,4 @@
+import { WorkforceRuntime } from "./workforce/runtime";
 import { createWorkforceRouter } from "./workforce/api";
 import { randomUUID } from "node:crypto";
 import express from "express";
@@ -10,7 +11,7 @@ import { createApiRateLimiter } from "./middleware/rateLimiter";
 import publicRouter from "./routes/public";
 import { createAdminRouter } from "./routes/admin";
 
-export function createApp(env: Env = loadEnv()): express.Express {
+export function createApp(env: Env = loadEnv(), runtime = new WorkforceRuntime()): express.Express {
   const app = express();
   app.set("trust proxy", env.TRUST_PROXY_HOPS || false);
   app.use(helmet());
@@ -31,7 +32,7 @@ export function createApp(env: Env = loadEnv()): express.Express {
   app.use("/api", createApiRateLimiter(), express.json({ limit: "10kb" }), cookieParser());
   app.use("/api", publicRouter);
   app.use("/api/admin", createAdminRouter(env));
-  app.use("/v1", createWorkforceRouter());
+  app.use("/v1", createWorkforceRouter(runtime));
 
   app.use((_req, res) => {
     res.status(404).json({ success: false, message: "Not found" });

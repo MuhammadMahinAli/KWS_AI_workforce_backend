@@ -1,6 +1,6 @@
 import { registerChat } from "./chat-api";
-import { ChatService } from "./chat";
-import { Conversations } from "./conversations";
+import { WorkforceRuntime } from "./runtime";
+import { reserve } from "./usage";
 import { json, Router } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
@@ -8,12 +8,12 @@ import { agentView, draftSchema, listAgents, publish, resolveAgent, saveAgent } 
 import { createWebhookRouter, provisionWebhook, webhookEventSchema } from "./webhooks";
 import { getSpecification, registerContract } from "./contract";
 import { ApiError } from "./errors";
-import { apiErrors, endpoint, owners, operators, staff } from "./http";
+import { apiErrors, endpoint, owners, operators, staff, participants } from "./http";
 import { issueCredential, revokeCredential } from "./identity";
 
 const credential = z.object({ memberId: z.uuid(), token: z.string(), expiresAt: z.iso.datetime() });
 
-export function createWorkforceRouter(chat = new ChatService()) {
+export function createWorkforceRouter(runtime = new WorkforceRuntime()) {
   const router = Router();
   router.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
@@ -63,8 +63,16 @@ export function createWorkforceRouter(chat = new ChatService()) {
     method: "post", path: "/agents/:id/publish", name: "publishAgent", response: agentView,
   }, owners, ({ org, id }) => publish(org, id));
 
-  const conversations = new Conversations(chat);
-  registerChat(router, chat, conversations);
+  registerChat(router, runtime.chat, runtime.conversations);
+  endpoint(router, {
+    name: "issueVoiceSession", method: "post", path: "/voice/sessions", status: 201,
+    body: z.strictObject({ conversationId: z.uuid() }),
+    response: z.object({ ticket: z.string(), expiresAt: z.iso.datetime() }),
+  }, participants, async ({ org, who, body }) => {
+    await runtime.conversations.get(who, body.conversationId);
+    await reserve(org, "voiceTickets");
+    return runtime.sessions.issue(who, body.conversationId);
+  });
 
   router.use((_req, _res, next) => next(new ApiError(404, "NOT_FOUND", "Resource not found")));
   router.use(apiErrors);

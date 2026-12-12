@@ -31,3 +31,11 @@ Added approved document revision control, hybrid retrieval, Gemini and offline a
 The staged build, lint, type checks and 70 tests passed, followed by two additional passing HTTP and quota tests and another successful lint and type check. No live model calls. GitHub Actions confirmed success on PRs #1–3.
 
 Next task. Integrate one-use voice sessions and mock telephony.
+
+## 2026-12-12 UTC · codex/voice-sessions
+
+Added [browser voice](VOICE.md), ticket issuance, mock and Fish Audio adapters, a mock SIP boundary and transcript receipts. The audio transport stays on Node. No real calls or provider charges.
+
+The staged snapshot passed npm run check with 110 tests and five additional migration checks. npm audit reported zero findings. Tests included an end-to-end REST ticket, loopback socket and stored mock transcript. GitHub Actions passed PRs #1–4.
+
+Next step is to verify synthetic sales discovery, consent, booking and spending controls.
