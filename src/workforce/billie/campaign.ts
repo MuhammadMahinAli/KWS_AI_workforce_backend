@@ -31,7 +31,8 @@ const schema = new Schema({
   campaignId: String,
 }, { timestamps: true });
 schema.index({ organizationId: 1, updatedAt: -1 });
-const Draft = model("BillieCampaignDraft", schema);
+schema.index({ organizationId: 1, stage: 1, updatedAt: -1 });
+export const Draft = model("BillieCampaignDraft", schema);
 
 type DraftRecord = InferSchemaType<typeof schema>;
 type Settings = z.infer<typeof campaignSettings>;

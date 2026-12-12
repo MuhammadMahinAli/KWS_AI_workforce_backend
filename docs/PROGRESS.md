@@ -121,3 +121,11 @@ Added owner-reviewed follow-up drafts that link a completed attempt to a propose
 A clean install passed SDK drift, lint, type checking, build, 198 application tests and five migration tests. Both npm audits reported zero known vulnerabilities. Four new follow-up tests cover stale consent, duplicate approvals, isolation, cancellation and parent emergency stop. GitHub Actions passed PR #14.
 
 Next expose bounded Today and Action Center data for the founder.
+
+## 2026-12-12 UTC · codex/billie-today
+
+Added owner-only Today and Action Center endpoints. Today derives UTC attempt and simulated settlement totals from stored records, reports queue and campaign counts, and links upcoming simulated demos and pending reviews. Action Center returns bounded task, campaign and follow-up links with the complete count. Private message content and callback receipts stay out of the projection.
+
+Clean install, SDK drift, lint, type checks, build, 200 application tests and five migration tests passed. Both npm audits reported zero known vulnerabilities. Two added checks cover UTC boundaries, expired history, review limits, tenant denial and duplicate follow-up replays. GitHub Actions passed PR #15.
+
+Next add [reviewed knowledge publishing in founder chat](NEXT_TASK.md).

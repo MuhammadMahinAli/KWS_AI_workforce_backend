@@ -48,6 +48,7 @@ const schema = new Schema({
 });
 schema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 schema.index({ organizationId: 1, startedAt: -1, _id: -1 });
+schema.index({ organizationId: 1, endedAt: -1 });
 schema.index({ organizationId: 1, campaignId: 1, startedAt: -1, _id: -1 });
 schema.index({ organizationId: 1, jobId: 1, number: 1 }, { unique: true });
 export const Attempt = model("SalesCallAttempt", schema);

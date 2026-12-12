@@ -40,3 +40,5 @@ Versioned campaign drafts, dry run, approval and launch, and pausing or resuming
 `GET /v1/call-attempts`, `GET /v1/call-attempts/{id}` and `GET /v1/call-attempts/{id}/report` provide scoped history for simulated outbound calls. See the [Calls history contract](FRONTEND_INTEGRATION.md#calls-attempt-history).
 
 Owner-only follow-up draft, list, approval and cancellation are described in the [Follow-up review contract](FRONTEND_INTEGRATION.md#follow-up-review). Approval requires a prior completed attempt plus independent, current callback request evidence.
+
+The founder's `GET /v1/billie/dashboard` and `GET /v1/billie/action-center` aggregate scoped simulation data and pending decisions. The [Stitch Today contract](FRONTEND_INTEGRATION.md#today-and-action-center) defines dates, counts and links.

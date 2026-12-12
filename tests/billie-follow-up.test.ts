@@ -113,3 +113,25 @@ it("cancels the dedicated follow-up idempotently and leaves permission untouched
   expect(await sales.getCampaign(organizationId, followUp.id)).toMatchObject({ status: "stopped" });
   expect(await sales.getLead(organizationId, lead.id)).toMatchObject({ permission: "requested_callback" });
 });
+
+it("shows pending follow-ups and server-side activity totals without exposing consent details", async () => {
+  const { api, owner, followUp, organizationId, campaign, consent, approve, lead } = await workspace();
+  const other = await workspace();
+  const pending = await api.get("/v1/billie/action-center").set(owner).expect(200);
+  expect(pending.body).toMatchObject({ total: 1, followUpReviews: [{ id: followUp.id }] });
+  const requested = receipt("requested_callback");
+  await consent(requested);
+  await approve(requested.evidenceRef).expect(200);
+  await approve(requested.evidenceRef).expect(200);
+  expect((await api.get("/v1/billie/action-center").set(owner)).body.total).toBe(0);
+  const snapshot = await api.get("/v1/billie/dashboard").set(owner).expect(200);
+  expect(snapshot.body).toMatchObject({
+    mode: "simulation", attempts: { started: 1, completed: 1, settledCents: 25 },
+    queue: { due: 0, reserved: 0 }, campaigns: { active: 2, paused: 0 },
+    recentAttempts: [{ campaignId: campaign.id, leadId: lead.id }],
+  });
+  expect(snapshot.text).not.toContain(requested.evidenceRef);
+  expect(snapshot.text).not.toContain(other.lead.id);
+  expect(snapshot.text).not.toContain("+12025550165");
+  expect(await Job.countDocuments({ organizationId })).toBe(2);
+});
