@@ -3676,6 +3676,177 @@
         }
       }
     },
+    "/v1/leads/{id}/research": {
+      "get": {
+        "operationId": "getProspectResearch",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "leadId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "finding": {
+                      "type": "object",
+                      "properties": {
+                        "sourceRef": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 100,
+                          "pattern": "^[a-zA-Z0-9:_-]+$"
+                        },
+                        "businessName": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 160
+                        },
+                        "industry": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 64,
+                          "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                        },
+                        "location": {
+                          "type": "string",
+                          "minLength": 2,
+                          "maxLength": 64,
+                          "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                        },
+                        "source": {
+                          "type": "string",
+                          "const": "synthetic"
+                        },
+                        "observedAt": {
+                          "type": "string",
+                          "format": "date-time",
+                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                        },
+                        "observation": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "evidence": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "possibleImpact": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "discoveryQuestion": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 300
+                        },
+                        "verification": {
+                          "type": "string",
+                          "const": "fixture_only"
+                        },
+                        "approvedSolution": {
+                          "type": "null"
+                        }
+                      },
+                      "required": [
+                        "sourceRef",
+                        "businessName",
+                        "industry",
+                        "location",
+                        "source",
+                        "observedAt",
+                        "observation",
+                        "evidence",
+                        "possibleImpact",
+                        "discoveryQuestion",
+                        "verification",
+                        "approvedSolution"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "contact": {
+                      "type": "object",
+                      "properties": {
+                        "formatValid": {
+                          "type": "boolean"
+                        },
+                        "officialMatch": {
+                          "type": "string",
+                          "const": "unverified"
+                        },
+                        "crossSource": {
+                          "type": "string",
+                          "const": "unverified"
+                        },
+                        "reachability": {
+                          "type": "string",
+                          "const": "unknown"
+                        },
+                        "suppressed": {
+                          "type": "boolean"
+                        },
+                        "authorized": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "formatValid",
+                        "officialMatch",
+                        "crossSource",
+                        "reachability",
+                        "suppressed",
+                        "authorized"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "required": [
+                    "leadId",
+                    "finding",
+                    "contact"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/leads": {
       "post": {
         "operationId": "createLead",
@@ -6588,6 +6759,301 @@
                                 "properties": {
                                   "tool": {
                                     "type": "string",
+                                    "const": "discover_businesses"
+                                  },
+                                  "target": {
+                                    "type": "object",
+                                    "properties": {
+                                      "industry": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 64,
+                                        "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                      },
+                                      "location": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 64,
+                                        "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                      },
+                                      "limit": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 50
+                                      }
+                                    },
+                                    "required": [
+                                      "industry",
+                                      "location",
+                                      "limit"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "const": "synthetic"
+                                  },
+                                  "matches": {
+                                    "maxItems": 50,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "sourceRef": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 100,
+                                          "pattern": "^[a-zA-Z0-9:_-]+$"
+                                        },
+                                        "businessName": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 160
+                                        },
+                                        "industry": {
+                                          "type": "string",
+                                          "minLength": 2,
+                                          "maxLength": 64,
+                                          "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                        },
+                                        "location": {
+                                          "type": "string",
+                                          "minLength": 2,
+                                          "maxLength": 64,
+                                          "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                        },
+                                        "source": {
+                                          "type": "string",
+                                          "const": "synthetic"
+                                        },
+                                        "observedAt": {
+                                          "type": "string",
+                                          "format": "date-time",
+                                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                        },
+                                        "observation": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 300
+                                        },
+                                        "evidence": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 300
+                                        },
+                                        "possibleImpact": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 300
+                                        },
+                                        "discoveryQuestion": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 300
+                                        },
+                                        "verification": {
+                                          "type": "string",
+                                          "const": "fixture_only"
+                                        },
+                                        "approvedSolution": {
+                                          "type": "null"
+                                        },
+                                        "status": {
+                                          "type": "string",
+                                          "enum": [
+                                            "new",
+                                            "existing"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "sourceRef",
+                                        "businessName",
+                                        "industry",
+                                        "location",
+                                        "source",
+                                        "observedAt",
+                                        "observation",
+                                        "evidence",
+                                        "possibleImpact",
+                                        "discoveryQuestion",
+                                        "verification",
+                                        "approvedSolution",
+                                        "status"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "prospectIds": {
+                                    "type": "array",
+                                    "items": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "tool",
+                                  "target",
+                                  "source",
+                                  "matches"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "tool": {
+                                    "type": "string",
+                                    "const": "research_businesses"
+                                  },
+                                  "reports": {
+                                    "maxItems": 50,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "leadId": {
+                                          "type": "string",
+                                          "format": "uuid",
+                                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                        },
+                                        "finding": {
+                                          "type": "object",
+                                          "properties": {
+                                            "sourceRef": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 100,
+                                              "pattern": "^[a-zA-Z0-9:_-]+$"
+                                            },
+                                            "businessName": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 160
+                                            },
+                                            "industry": {
+                                              "type": "string",
+                                              "minLength": 2,
+                                              "maxLength": 64,
+                                              "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                            },
+                                            "location": {
+                                              "type": "string",
+                                              "minLength": 2,
+                                              "maxLength": 64,
+                                              "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                            },
+                                            "source": {
+                                              "type": "string",
+                                              "const": "synthetic"
+                                            },
+                                            "observedAt": {
+                                              "type": "string",
+                                              "format": "date-time",
+                                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                            },
+                                            "observation": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 300
+                                            },
+                                            "evidence": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 300
+                                            },
+                                            "possibleImpact": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 300
+                                            },
+                                            "discoveryQuestion": {
+                                              "type": "string",
+                                              "minLength": 1,
+                                              "maxLength": 300
+                                            },
+                                            "verification": {
+                                              "type": "string",
+                                              "const": "fixture_only"
+                                            },
+                                            "approvedSolution": {
+                                              "type": "null"
+                                            }
+                                          },
+                                          "required": [
+                                            "sourceRef",
+                                            "businessName",
+                                            "industry",
+                                            "location",
+                                            "source",
+                                            "observedAt",
+                                            "observation",
+                                            "evidence",
+                                            "possibleImpact",
+                                            "discoveryQuestion",
+                                            "verification",
+                                            "approvedSolution"
+                                          ],
+                                          "additionalProperties": false
+                                        },
+                                        "contact": {
+                                          "type": "object",
+                                          "properties": {
+                                            "formatValid": {
+                                              "type": "boolean"
+                                            },
+                                            "officialMatch": {
+                                              "type": "string",
+                                              "const": "unverified"
+                                            },
+                                            "crossSource": {
+                                              "type": "string",
+                                              "const": "unverified"
+                                            },
+                                            "reachability": {
+                                              "type": "string",
+                                              "const": "unknown"
+                                            },
+                                            "suppressed": {
+                                              "type": "boolean"
+                                            },
+                                            "authorized": {
+                                              "type": "boolean"
+                                            }
+                                          },
+                                          "required": [
+                                            "formatValid",
+                                            "officialMatch",
+                                            "crossSource",
+                                            "reachability",
+                                            "suppressed",
+                                            "authorized"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "required": [
+                                        "leadId",
+                                        "finding",
+                                        "contact"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  }
+                                },
+                                "required": [
+                                  "tool",
+                                  "reports"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "tool": {
+                                    "type": "string",
                                     "const": "clarify"
                                   }
                                 },
@@ -7473,6 +7939,301 @@
                           "properties": {
                             "tool": {
                               "type": "string",
+                              "const": "discover_businesses"
+                            },
+                            "target": {
+                              "type": "object",
+                              "properties": {
+                                "industry": {
+                                  "type": "string",
+                                  "minLength": 2,
+                                  "maxLength": 64,
+                                  "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                },
+                                "location": {
+                                  "type": "string",
+                                  "minLength": 2,
+                                  "maxLength": 64,
+                                  "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                },
+                                "limit": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 50
+                                }
+                              },
+                              "required": [
+                                "industry",
+                                "location",
+                                "limit"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "source": {
+                              "type": "string",
+                              "const": "synthetic"
+                            },
+                            "matches": {
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "sourceRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 100,
+                                    "pattern": "^[a-zA-Z0-9:_-]+$"
+                                  },
+                                  "businessName": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "industry": {
+                                    "type": "string",
+                                    "minLength": 2,
+                                    "maxLength": 64,
+                                    "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                  },
+                                  "location": {
+                                    "type": "string",
+                                    "minLength": 2,
+                                    "maxLength": 64,
+                                    "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "const": "synthetic"
+                                  },
+                                  "observedAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                  },
+                                  "observation": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 300
+                                  },
+                                  "evidence": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 300
+                                  },
+                                  "possibleImpact": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 300
+                                  },
+                                  "discoveryQuestion": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 300
+                                  },
+                                  "verification": {
+                                    "type": "string",
+                                    "const": "fixture_only"
+                                  },
+                                  "approvedSolution": {
+                                    "type": "null"
+                                  },
+                                  "status": {
+                                    "type": "string",
+                                    "enum": [
+                                      "new",
+                                      "existing"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "sourceRef",
+                                  "businessName",
+                                  "industry",
+                                  "location",
+                                  "source",
+                                  "observedAt",
+                                  "observation",
+                                  "evidence",
+                                  "possibleImpact",
+                                  "discoveryQuestion",
+                                  "verification",
+                                  "approvedSolution",
+                                  "status"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "prospectIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "tool",
+                            "target",
+                            "source",
+                            "matches"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tool": {
+                              "type": "string",
+                              "const": "research_businesses"
+                            },
+                            "reports": {
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "leadId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "finding": {
+                                    "type": "object",
+                                    "properties": {
+                                      "sourceRef": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 100,
+                                        "pattern": "^[a-zA-Z0-9:_-]+$"
+                                      },
+                                      "businessName": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      },
+                                      "industry": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 64,
+                                        "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                      },
+                                      "location": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 64,
+                                        "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "const": "synthetic"
+                                      },
+                                      "observedAt": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                      },
+                                      "observation": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 300
+                                      },
+                                      "evidence": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 300
+                                      },
+                                      "possibleImpact": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 300
+                                      },
+                                      "discoveryQuestion": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 300
+                                      },
+                                      "verification": {
+                                        "type": "string",
+                                        "const": "fixture_only"
+                                      },
+                                      "approvedSolution": {
+                                        "type": "null"
+                                      }
+                                    },
+                                    "required": [
+                                      "sourceRef",
+                                      "businessName",
+                                      "industry",
+                                      "location",
+                                      "source",
+                                      "observedAt",
+                                      "observation",
+                                      "evidence",
+                                      "possibleImpact",
+                                      "discoveryQuestion",
+                                      "verification",
+                                      "approvedSolution"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "contact": {
+                                    "type": "object",
+                                    "properties": {
+                                      "formatValid": {
+                                        "type": "boolean"
+                                      },
+                                      "officialMatch": {
+                                        "type": "string",
+                                        "const": "unverified"
+                                      },
+                                      "crossSource": {
+                                        "type": "string",
+                                        "const": "unverified"
+                                      },
+                                      "reachability": {
+                                        "type": "string",
+                                        "const": "unknown"
+                                      },
+                                      "suppressed": {
+                                        "type": "boolean"
+                                      },
+                                      "authorized": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "formatValid",
+                                      "officialMatch",
+                                      "crossSource",
+                                      "reachability",
+                                      "suppressed",
+                                      "authorized"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "leadId",
+                                  "finding",
+                                  "contact"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "tool",
+                            "reports"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tool": {
+                              "type": "string",
                               "const": "clarify"
                             }
                           },
@@ -8219,6 +8980,301 @@
                             "properties": {
                               "tool": {
                                 "type": "string",
+                                "const": "discover_businesses"
+                              },
+                              "target": {
+                                "type": "object",
+                                "properties": {
+                                  "industry": {
+                                    "type": "string",
+                                    "minLength": 2,
+                                    "maxLength": 64,
+                                    "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                  },
+                                  "location": {
+                                    "type": "string",
+                                    "minLength": 2,
+                                    "maxLength": 64,
+                                    "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                  },
+                                  "limit": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 50
+                                  }
+                                },
+                                "required": [
+                                  "industry",
+                                  "location",
+                                  "limit"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "source": {
+                                "type": "string",
+                                "const": "synthetic"
+                              },
+                              "matches": {
+                                "maxItems": 50,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "sourceRef": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 100,
+                                      "pattern": "^[a-zA-Z0-9:_-]+$"
+                                    },
+                                    "businessName": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 160
+                                    },
+                                    "industry": {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 64,
+                                      "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                    },
+                                    "location": {
+                                      "type": "string",
+                                      "minLength": 2,
+                                      "maxLength": 64,
+                                      "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                    },
+                                    "source": {
+                                      "type": "string",
+                                      "const": "synthetic"
+                                    },
+                                    "observedAt": {
+                                      "type": "string",
+                                      "format": "date-time",
+                                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                    },
+                                    "observation": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 300
+                                    },
+                                    "evidence": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 300
+                                    },
+                                    "possibleImpact": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 300
+                                    },
+                                    "discoveryQuestion": {
+                                      "type": "string",
+                                      "minLength": 1,
+                                      "maxLength": 300
+                                    },
+                                    "verification": {
+                                      "type": "string",
+                                      "const": "fixture_only"
+                                    },
+                                    "approvedSolution": {
+                                      "type": "null"
+                                    },
+                                    "status": {
+                                      "type": "string",
+                                      "enum": [
+                                        "new",
+                                        "existing"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "sourceRef",
+                                    "businessName",
+                                    "industry",
+                                    "location",
+                                    "source",
+                                    "observedAt",
+                                    "observation",
+                                    "evidence",
+                                    "possibleImpact",
+                                    "discoveryQuestion",
+                                    "verification",
+                                    "approvedSolution",
+                                    "status"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              },
+                              "prospectIds": {
+                                "type": "array",
+                                "items": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                }
+                              }
+                            },
+                            "required": [
+                              "tool",
+                              "target",
+                              "source",
+                              "matches"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "tool": {
+                                "type": "string",
+                                "const": "research_businesses"
+                              },
+                              "reports": {
+                                "maxItems": 50,
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "leadId": {
+                                      "type": "string",
+                                      "format": "uuid",
+                                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                    },
+                                    "finding": {
+                                      "type": "object",
+                                      "properties": {
+                                        "sourceRef": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 100,
+                                          "pattern": "^[a-zA-Z0-9:_-]+$"
+                                        },
+                                        "businessName": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 160
+                                        },
+                                        "industry": {
+                                          "type": "string",
+                                          "minLength": 2,
+                                          "maxLength": 64,
+                                          "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                        },
+                                        "location": {
+                                          "type": "string",
+                                          "minLength": 2,
+                                          "maxLength": 64,
+                                          "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                        },
+                                        "source": {
+                                          "type": "string",
+                                          "const": "synthetic"
+                                        },
+                                        "observedAt": {
+                                          "type": "string",
+                                          "format": "date-time",
+                                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                        },
+                                        "observation": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 300
+                                        },
+                                        "evidence": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 300
+                                        },
+                                        "possibleImpact": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 300
+                                        },
+                                        "discoveryQuestion": {
+                                          "type": "string",
+                                          "minLength": 1,
+                                          "maxLength": 300
+                                        },
+                                        "verification": {
+                                          "type": "string",
+                                          "const": "fixture_only"
+                                        },
+                                        "approvedSolution": {
+                                          "type": "null"
+                                        }
+                                      },
+                                      "required": [
+                                        "sourceRef",
+                                        "businessName",
+                                        "industry",
+                                        "location",
+                                        "source",
+                                        "observedAt",
+                                        "observation",
+                                        "evidence",
+                                        "possibleImpact",
+                                        "discoveryQuestion",
+                                        "verification",
+                                        "approvedSolution"
+                                      ],
+                                      "additionalProperties": false
+                                    },
+                                    "contact": {
+                                      "type": "object",
+                                      "properties": {
+                                        "formatValid": {
+                                          "type": "boolean"
+                                        },
+                                        "officialMatch": {
+                                          "type": "string",
+                                          "const": "unverified"
+                                        },
+                                        "crossSource": {
+                                          "type": "string",
+                                          "const": "unverified"
+                                        },
+                                        "reachability": {
+                                          "type": "string",
+                                          "const": "unknown"
+                                        },
+                                        "suppressed": {
+                                          "type": "boolean"
+                                        },
+                                        "authorized": {
+                                          "type": "boolean"
+                                        }
+                                      },
+                                      "required": [
+                                        "formatValid",
+                                        "officialMatch",
+                                        "crossSource",
+                                        "reachability",
+                                        "suppressed",
+                                        "authorized"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "required": [
+                                    "leadId",
+                                    "finding",
+                                    "contact"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "tool",
+                              "reports"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "tool": {
+                                "type": "string",
                                 "const": "clarify"
                               }
                             },
@@ -8923,6 +9979,301 @@
                     },
                     "card": {
                       "oneOf": [
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tool": {
+                              "type": "string",
+                              "const": "discover_businesses"
+                            },
+                            "target": {
+                              "type": "object",
+                              "properties": {
+                                "industry": {
+                                  "type": "string",
+                                  "minLength": 2,
+                                  "maxLength": 64,
+                                  "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                },
+                                "location": {
+                                  "type": "string",
+                                  "minLength": 2,
+                                  "maxLength": 64,
+                                  "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                },
+                                "limit": {
+                                  "type": "integer",
+                                  "minimum": 1,
+                                  "maximum": 50
+                                }
+                              },
+                              "required": [
+                                "industry",
+                                "location",
+                                "limit"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "source": {
+                              "type": "string",
+                              "const": "synthetic"
+                            },
+                            "matches": {
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "sourceRef": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 100,
+                                    "pattern": "^[a-zA-Z0-9:_-]+$"
+                                  },
+                                  "businessName": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 160
+                                  },
+                                  "industry": {
+                                    "type": "string",
+                                    "minLength": 2,
+                                    "maxLength": 64,
+                                    "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                  },
+                                  "location": {
+                                    "type": "string",
+                                    "minLength": 2,
+                                    "maxLength": 64,
+                                    "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                  },
+                                  "source": {
+                                    "type": "string",
+                                    "const": "synthetic"
+                                  },
+                                  "observedAt": {
+                                    "type": "string",
+                                    "format": "date-time",
+                                    "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                  },
+                                  "observation": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 300
+                                  },
+                                  "evidence": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 300
+                                  },
+                                  "possibleImpact": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 300
+                                  },
+                                  "discoveryQuestion": {
+                                    "type": "string",
+                                    "minLength": 1,
+                                    "maxLength": 300
+                                  },
+                                  "verification": {
+                                    "type": "string",
+                                    "const": "fixture_only"
+                                  },
+                                  "approvedSolution": {
+                                    "type": "null"
+                                  },
+                                  "status": {
+                                    "type": "string",
+                                    "enum": [
+                                      "new",
+                                      "existing"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "sourceRef",
+                                  "businessName",
+                                  "industry",
+                                  "location",
+                                  "source",
+                                  "observedAt",
+                                  "observation",
+                                  "evidence",
+                                  "possibleImpact",
+                                  "discoveryQuestion",
+                                  "verification",
+                                  "approvedSolution",
+                                  "status"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "prospectIds": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              }
+                            }
+                          },
+                          "required": [
+                            "tool",
+                            "target",
+                            "source",
+                            "matches"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tool": {
+                              "type": "string",
+                              "const": "research_businesses"
+                            },
+                            "reports": {
+                              "maxItems": 50,
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "leadId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "finding": {
+                                    "type": "object",
+                                    "properties": {
+                                      "sourceRef": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 100,
+                                        "pattern": "^[a-zA-Z0-9:_-]+$"
+                                      },
+                                      "businessName": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 160
+                                      },
+                                      "industry": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 64,
+                                        "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                      },
+                                      "location": {
+                                        "type": "string",
+                                        "minLength": 2,
+                                        "maxLength": 64,
+                                        "pattern": "^[\\p{L}\\p{N}][\\p{L}\\p{N} &'’-]*$"
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "const": "synthetic"
+                                      },
+                                      "observedAt": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                      },
+                                      "observation": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 300
+                                      },
+                                      "evidence": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 300
+                                      },
+                                      "possibleImpact": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 300
+                                      },
+                                      "discoveryQuestion": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 300
+                                      },
+                                      "verification": {
+                                        "type": "string",
+                                        "const": "fixture_only"
+                                      },
+                                      "approvedSolution": {
+                                        "type": "null"
+                                      }
+                                    },
+                                    "required": [
+                                      "sourceRef",
+                                      "businessName",
+                                      "industry",
+                                      "location",
+                                      "source",
+                                      "observedAt",
+                                      "observation",
+                                      "evidence",
+                                      "possibleImpact",
+                                      "discoveryQuestion",
+                                      "verification",
+                                      "approvedSolution"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "contact": {
+                                    "type": "object",
+                                    "properties": {
+                                      "formatValid": {
+                                        "type": "boolean"
+                                      },
+                                      "officialMatch": {
+                                        "type": "string",
+                                        "const": "unverified"
+                                      },
+                                      "crossSource": {
+                                        "type": "string",
+                                        "const": "unverified"
+                                      },
+                                      "reachability": {
+                                        "type": "string",
+                                        "const": "unknown"
+                                      },
+                                      "suppressed": {
+                                        "type": "boolean"
+                                      },
+                                      "authorized": {
+                                        "type": "boolean"
+                                      }
+                                    },
+                                    "required": [
+                                      "formatValid",
+                                      "officialMatch",
+                                      "crossSource",
+                                      "reachability",
+                                      "suppressed",
+                                      "authorized"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "required": [
+                                  "leadId",
+                                  "finding",
+                                  "contact"
+                                ],
+                                "additionalProperties": false
+                              }
+                            }
+                          },
+                          "required": [
+                            "tool",
+                            "reports"
+                          ],
+                          "additionalProperties": false
+                        },
                         {
                           "type": "object",
                           "properties": {

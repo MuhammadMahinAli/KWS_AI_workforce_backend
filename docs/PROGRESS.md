@@ -81,3 +81,11 @@ Implemented founder-only conversation lifecycle, JSON and SSE tasks, a Billie te
 A clean staged install passed SDK drift, lint, strict type checking, build, 177 Vitest tests in 22 files and five migration tests. Both npm audits reported zero vulnerabilities. Nine new tests cover access denial, duplicate and stale approvals, retrieval injection, import validation, opt-out preservation and a typed client across two chats. No real provider, external campaign or production data was used.
 
 Next implement [targeted discovery through chat](NEXT_TASK.md). Production readiness, live testing and owner review remain open.
+
+## 2026-12-12 UTC · codex/billie-discovery
+
+Billie now previews a targeted fictional directory through founder chat. The Petaling Jaya example returns two fixtures. Owners approve the import before any lead is written. Each new record stays in research. The review saves source evidence and the lead together, detects stale previews and preserves prior opt-outs. “Research these businesses” shows the latest approved findings. Staff can also read saved evidence through `GET /v1/leads/{id}/research`.
+
+A clean install passed SDK drift, lint, strict type checks, build, 184 application tests and five migration tests. Both audits reported zero known vulnerabilities. Seven new tests cover tenant and role isolation, consent, audit scope, stale and concurrent approvals, bounded provider responses and timeout handling. PR #10 passed CI.
+
+Next implement [versioned strategy drafts from approved research](NEXT_TASK.md). External directories and live calling still require provider configuration and owner approval.

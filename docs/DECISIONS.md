@@ -46,3 +46,7 @@ Use the same voice bridge and transcript storage for simulated calls. Never impo
 The owner prioritizes the KWS Flow founder experience over other employees. Keep the existing public conversation endpoints intact. Use separate owner-only data for a founder thread and its task cards, including when rolling back to an older server. Select actions from bounded instructions and validate their parameters in the backend. Use read-only offline retrieval for questions and explicit decisions for private memory and CSV import. No new paid API is needed.
 
 The CSV preview stores a digest and review data. Requiring the exact file at approval avoids a permanent raw attachment store. Use the existing lead service with a transaction session to preserve duplicate and suppression rules. Review metadata survives deletion for 90 days. Limit a chat to 50 turns, a preview to 25 rows and read cards to 20 results. These are initial sandbox limits.
+
+## Targeted discovery and evidence
+
+Use a bounded provider contract and a fictional directory for the founder workflow. Validate industry, location, limit, returned fields and fixture numbers. Save the reviewed observation, possible impact and suggested question with the new research lead. Keep actual call permission in the existing consent service. Reject stale previews as a unit to preserve the reviewed set. Keep source verification and reachability open even when a number has valid formatting. Report unavailable sources without exposing provider errors.

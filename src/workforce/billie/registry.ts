@@ -3,6 +3,7 @@ import { BookingService } from "../booking";
 import { ChatService, OfflineChatAdapter } from "../chat";
 import type { Principal } from "../identity";
 import { SalesService } from "../sales";
+import { discoveryCard, previewDiscovery, readResearchBatch, targeting } from "../sales/discovery";
 import { usage } from "../usage";
 import { memoryValue, topicSchema, type Plan, type Upload } from "./contracts";
 import { previewImport } from "./import";
@@ -44,6 +45,30 @@ const tools: {
   match: RegExp;
   prepare: (input: Context, parts: RegExpExecArray) => Promise<Plan>;
 }[] = [
+  {
+    match: /^(?:research these businesses|show (?:the )?research)[.!?]?$/i,
+    async prepare({ who, conversationId, agentId }) {
+      const prior = await Task.findOne({
+        organizationId: who.organizationId, agentId, conversationId,
+        "card.tool": "discover_businesses", decision: "approve", status: "completed",
+      }).select("card").sort({ sequence: -1 }).lean();
+      const ids = prior && discoveryCard.parse(prior.card).prospectIds;
+      if (!ids?.length) return clarify("Approve a discovery preview in this chat first.");
+      const reports = await readResearchBatch(who.organizationId, ids);
+      return {
+        status: "completed", card: { tool: "research_businesses", reports },
+        reply: "Here is the saved evidence for your latest approved fictional leads. Validate possible impacts with the business.",
+      };
+    },
+  },
+  {
+    match: /^(?:find|discover) (\d{1,3}) (.{2,64}?) in (.{2,64}?)[.?!]?$/i,
+    async prepare({ who }, match) {
+      const parsed = targeting.safeParse({ limit: Number(match[1]), industry: match[2], location: match[3] });
+      if (!parsed.success) return clarify("Choose 1 to 50 businesses, an industry and a location.");
+      return previewDiscovery(who.organizationId, parsed.data);
+    },
+  },
   {
     match: /^(?:remember|update memory)\s+([^:\n]{1,80}?)\s*:\s*([\s\S]+)$/i,
     prepare: (input, match) => memory(input, match[1], memoryValue.parse(match[2])),

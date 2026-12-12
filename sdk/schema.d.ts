@@ -676,6 +676,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/leads/{id}/research": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProspectResearch"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/leads/{id}/stage": {
         parameters: {
             query?: never;
@@ -1869,6 +1885,71 @@ export interface operations {
                 content: {
                     "application/json": {
                         card: {
+                            matches: {
+                                approvedSolution: null;
+                                businessName: string;
+                                discoveryQuestion: string;
+                                evidence: string;
+                                industry: string;
+                                location: string;
+                                observation: string;
+                                /** Format: date-time */
+                                observedAt: string;
+                                possibleImpact: string;
+                                /** @constant */
+                                source: "synthetic";
+                                sourceRef: string;
+                                /** @enum {string} */
+                                status: "new" | "existing";
+                                /** @constant */
+                                verification: "fixture_only";
+                            }[];
+                            prospectIds?: string[];
+                            /** @constant */
+                            source: "synthetic";
+                            target: {
+                                industry: string;
+                                limit: number;
+                                location: string;
+                            };
+                            /** @constant */
+                            tool: "discover_businesses";
+                        } | {
+                            reports: {
+                                contact: {
+                                    authorized: boolean;
+                                    /** @constant */
+                                    crossSource: "unverified";
+                                    formatValid: boolean;
+                                    /** @constant */
+                                    officialMatch: "unverified";
+                                    /** @constant */
+                                    reachability: "unknown";
+                                    suppressed: boolean;
+                                };
+                                finding: {
+                                    approvedSolution: null;
+                                    businessName: string;
+                                    discoveryQuestion: string;
+                                    evidence: string;
+                                    industry: string;
+                                    location: string;
+                                    observation: string;
+                                    /** Format: date-time */
+                                    observedAt: string;
+                                    possibleImpact: string;
+                                    /** @constant */
+                                    source: "synthetic";
+                                    sourceRef: string;
+                                    /** @constant */
+                                    verification: "fixture_only";
+                                };
+                                /** Format: uuid */
+                                leadId: string;
+                            }[];
+                            /** @constant */
+                            tool: "research_businesses";
+                        } | {
                             /** @constant */
                             tool: "clarify";
                         } | {
@@ -2118,6 +2199,71 @@ export interface operations {
                         id: string;
                         tasks: {
                             card: {
+                                matches: {
+                                    approvedSolution: null;
+                                    businessName: string;
+                                    discoveryQuestion: string;
+                                    evidence: string;
+                                    industry: string;
+                                    location: string;
+                                    observation: string;
+                                    /** Format: date-time */
+                                    observedAt: string;
+                                    possibleImpact: string;
+                                    /** @constant */
+                                    source: "synthetic";
+                                    sourceRef: string;
+                                    /** @enum {string} */
+                                    status: "new" | "existing";
+                                    /** @constant */
+                                    verification: "fixture_only";
+                                }[];
+                                prospectIds?: string[];
+                                /** @constant */
+                                source: "synthetic";
+                                target: {
+                                    industry: string;
+                                    limit: number;
+                                    location: string;
+                                };
+                                /** @constant */
+                                tool: "discover_businesses";
+                            } | {
+                                reports: {
+                                    contact: {
+                                        authorized: boolean;
+                                        /** @constant */
+                                        crossSource: "unverified";
+                                        formatValid: boolean;
+                                        /** @constant */
+                                        officialMatch: "unverified";
+                                        /** @constant */
+                                        reachability: "unknown";
+                                        suppressed: boolean;
+                                    };
+                                    finding: {
+                                        approvedSolution: null;
+                                        businessName: string;
+                                        discoveryQuestion: string;
+                                        evidence: string;
+                                        industry: string;
+                                        location: string;
+                                        observation: string;
+                                        /** Format: date-time */
+                                        observedAt: string;
+                                        possibleImpact: string;
+                                        /** @constant */
+                                        source: "synthetic";
+                                        sourceRef: string;
+                                        /** @constant */
+                                        verification: "fixture_only";
+                                    };
+                                    /** Format: uuid */
+                                    leadId: string;
+                                }[];
+                                /** @constant */
+                                tool: "research_businesses";
+                            } | {
                                 /** @constant */
                                 tool: "clarify";
                             } | {
@@ -2373,6 +2519,71 @@ export interface operations {
                 content: {
                     "application/json": {
                         card: {
+                            matches: {
+                                approvedSolution: null;
+                                businessName: string;
+                                discoveryQuestion: string;
+                                evidence: string;
+                                industry: string;
+                                location: string;
+                                observation: string;
+                                /** Format: date-time */
+                                observedAt: string;
+                                possibleImpact: string;
+                                /** @constant */
+                                source: "synthetic";
+                                sourceRef: string;
+                                /** @enum {string} */
+                                status: "new" | "existing";
+                                /** @constant */
+                                verification: "fixture_only";
+                            }[];
+                            prospectIds?: string[];
+                            /** @constant */
+                            source: "synthetic";
+                            target: {
+                                industry: string;
+                                limit: number;
+                                location: string;
+                            };
+                            /** @constant */
+                            tool: "discover_businesses";
+                        } | {
+                            reports: {
+                                contact: {
+                                    authorized: boolean;
+                                    /** @constant */
+                                    crossSource: "unverified";
+                                    formatValid: boolean;
+                                    /** @constant */
+                                    officialMatch: "unverified";
+                                    /** @constant */
+                                    reachability: "unknown";
+                                    suppressed: boolean;
+                                };
+                                finding: {
+                                    approvedSolution: null;
+                                    businessName: string;
+                                    discoveryQuestion: string;
+                                    evidence: string;
+                                    industry: string;
+                                    location: string;
+                                    observation: string;
+                                    /** Format: date-time */
+                                    observedAt: string;
+                                    possibleImpact: string;
+                                    /** @constant */
+                                    source: "synthetic";
+                                    sourceRef: string;
+                                    /** @constant */
+                                    verification: "fixture_only";
+                                };
+                                /** Format: uuid */
+                                leadId: string;
+                            }[];
+                            /** @constant */
+                            tool: "research_businesses";
+                        } | {
                             /** @constant */
                             tool: "clarify";
                         } | {
@@ -2630,6 +2841,71 @@ export interface operations {
                 content: {
                     "application/json": {
                         card: {
+                            matches: {
+                                approvedSolution: null;
+                                businessName: string;
+                                discoveryQuestion: string;
+                                evidence: string;
+                                industry: string;
+                                location: string;
+                                observation: string;
+                                /** Format: date-time */
+                                observedAt: string;
+                                possibleImpact: string;
+                                /** @constant */
+                                source: "synthetic";
+                                sourceRef: string;
+                                /** @enum {string} */
+                                status: "new" | "existing";
+                                /** @constant */
+                                verification: "fixture_only";
+                            }[];
+                            prospectIds?: string[];
+                            /** @constant */
+                            source: "synthetic";
+                            target: {
+                                industry: string;
+                                limit: number;
+                                location: string;
+                            };
+                            /** @constant */
+                            tool: "discover_businesses";
+                        } | {
+                            reports: {
+                                contact: {
+                                    authorized: boolean;
+                                    /** @constant */
+                                    crossSource: "unverified";
+                                    formatValid: boolean;
+                                    /** @constant */
+                                    officialMatch: "unverified";
+                                    /** @constant */
+                                    reachability: "unknown";
+                                    suppressed: boolean;
+                                };
+                                finding: {
+                                    approvedSolution: null;
+                                    businessName: string;
+                                    discoveryQuestion: string;
+                                    evidence: string;
+                                    industry: string;
+                                    location: string;
+                                    observation: string;
+                                    /** Format: date-time */
+                                    observedAt: string;
+                                    possibleImpact: string;
+                                    /** @constant */
+                                    source: "synthetic";
+                                    sourceRef: string;
+                                    /** @constant */
+                                    verification: "fixture_only";
+                                };
+                                /** Format: uuid */
+                                leadId: string;
+                            }[];
+                            /** @constant */
+                            tool: "research_businesses";
+                        } | {
                             /** @constant */
                             tool: "clarify";
                         } | {
@@ -3862,6 +4138,68 @@ export interface operations {
                         /** @enum {string} */
                         source: "research" | "enquiry";
                         stage: ("qualified" | "contacted" | "won" | "lost") | ("research" | "open");
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getProspectResearch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        contact: {
+                            authorized: boolean;
+                            /** @constant */
+                            crossSource: "unverified";
+                            formatValid: boolean;
+                            /** @constant */
+                            officialMatch: "unverified";
+                            /** @constant */
+                            reachability: "unknown";
+                            suppressed: boolean;
+                        };
+                        finding: {
+                            approvedSolution: null;
+                            businessName: string;
+                            discoveryQuestion: string;
+                            evidence: string;
+                            industry: string;
+                            location: string;
+                            observation: string;
+                            /** Format: date-time */
+                            observedAt: string;
+                            possibleImpact: string;
+                            /** @constant */
+                            source: "synthetic";
+                            sourceRef: string;
+                            /** @constant */
+                            verification: "fixture_only";
+                        };
+                        /** Format: uuid */
+                        leadId: string;
                     };
                 };
             };

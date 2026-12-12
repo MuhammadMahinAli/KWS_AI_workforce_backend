@@ -20,6 +20,7 @@ export const Thread = model("BillieThread", thread);
 const task = new Schema({
   ...identity, conversationId: text, sequence: { type: Number, required: true },
   memberId: text, keyHash: text, attachmentHash: String, message: text, reply: text,
+  discoveryPhones: { type: [String], default: undefined, select: false },
   status: { ...text, enum: taskStates }, card: { type: Schema.Types.Mixed, required: true },
   decision: { type: String, enum: ["approve", "reject"] }, decidedAt: Date, decidedBy: String,
 }, { timestamps: true });

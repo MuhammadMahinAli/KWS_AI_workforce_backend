@@ -93,6 +93,8 @@ The command matcher handles an optional Billie or please prefix. Unsupported com
 | Recall demo format | `recall_memory`. Only approved, active values are returned |
 | Forget demo format | `propose_memory`. Review a disable request. Prior versions remain stored |
 | Import this CSV | `import_prospects`. Review row-level results before importing |
+| Find 30 aesthetic clinics in Petaling Jaya | `discover_businesses`. Match industry and location against the fictional directory and show the actual count. Review new findings before import |
+| Research these businesses | `research_businesses`. Show evidence and current contact status for the latest approved discovery in this chat |
 | Find prospects matching Studio | `search_prospects`. Latest 20 literal matches, including research records |
 | Show campaigns | `campaign_status`. Latest 20 campaigns with simulated spending |
 | Show call history | `call_history`. Latest 20 unexpired voice sessions. Fetch an ID through the Calls API |
@@ -100,6 +102,44 @@ The command matcher handles an optional Billie or please prefix. Unsupported com
 | Show usage and costs | `usage`. UTC admission counters and caps. No provider invoice |
 
 For a CSV preview, use `{"message":"Import this CSV","key":"test-upload","attachment":{"filename":"demo.csv","text":"businessName,phone\nSynthetic Studio,+12025550125"}}`. Use plain UTF-8, the two exact headers, at most 25 data rows and 12,000 bytes. No server file path or URL is accepted. Preview rows show the logical CSV record number, business name where valid, and `new`, `existing`, `duplicate` or `invalid`. Invalid rows block the entire import. Correct the input and preview under a new key. On approval include the identical attachment in the decision body. The server verifies its digest. After a refresh the user may need to reselect the file. Only newly offered rows are processed. A successful card includes `prospectIds`. E.164 formatting is not proof of identity, reachability or consent.
+
+### Review targeted discovery
+
+Send `{key: crypto.randomUUID(), message: "Find 30 aesthetic clinics in Petaling Jaya"}` through the JSON or streaming message endpoint. The fictional directory currently has two matches for that target. Each card includes the requested limit and the returned rows. Render the row's source reference, observation, evidence, possible impact and suggested question. A response with zero matches completes the task without a review. Requests accept 1 to 50 businesses.
+
+After explicit owner review, submit `{"decision":"approve"}` to the task decision endpoint. The resulting card includes `prospectIds`. If another import wins first, reload with a new preview after the 409. A completed import is idempotent. Use a new key to send `{"message":"Research these businesses"}` in the same chat, or retrieve a saved finding with `GET /v1/leads/{id}/research`. An unavailable source returns 503 `DIRECTORY_UNAVAILABLE` and a malformed source response returns 502 `INVALID_DIRECTORY`.
+
+A saved finding looks like this in the Prospects screen.
+
+```json
+{
+  "leadId": "261a5a6c-ec0b-4347-94f6-a05aa047eb28",
+  "finding": {
+    "source": "synthetic",
+    "sourceRef": "fixture-pj-a",
+    "businessName": "Synthetic Clinic A",
+    "industry": "aesthetic clinics",
+    "location": "Petaling Jaya",
+    "observedAt": "2026-12-12T00:00:00.000Z",
+    "observation": "The fixture lists telephone appointment requests.",
+    "evidence": "Synthetic listing A states “Call reception for appointments”.",
+    "possibleImpact": "Enquiries outside reception hours may wait for a reply.",
+    "discoveryQuestion": "How does your team handle appointment enquiries outside reception hours?",
+    "verification": "fixture_only",
+    "approvedSolution": null
+  },
+  "contact": {
+    "formatValid": true,
+    "officialMatch": "unverified",
+    "crossSource": "unverified",
+    "reachability": "unknown",
+    "suppressed": false,
+    "authorized": false
+  }
+}
+```
+
+The review grants research intake only. Read current permission through the lead or research endpoint before showing calling actions. Replayed chat cards preserve the original snapshot.
 
 ## Other Stitch destinations
 
@@ -109,7 +149,8 @@ These operations are implemented unless marked pending. For all JSON request and
 | --- | --- | --- | --- |
 | Today | GET /billie/approvals, GET /appointments, GET /campaigns | Pending cards, simulated calendar entries and campaign snapshots | Owner for approvals, staff for others. No aggregate Today API, presence, real demos or connected-call metrics |
 | Prospects | GET /leads and /leads/{id}, POST /leads with `businessName,phone,source,sourceRef` plus optional need and decisionMaker | Lead has id, name, score, source, stage, permission and eligibility | Staff read, writers create. List capped at 100. No raw phone returned |
-| Prospects | POST /research/import with `{"source":"synthetic"}` | Three fictional records on an empty tenant | Owner. External or targeted discovery and source verification pending |
+| Prospects | POST /research/import with `{"source":"synthetic"}` | Three fictional records on an empty tenant | Owner. For targeted discovery with review, use Billie chat |
+| Prospects | GET /leads/{id}/research | `{leadId,finding,contact}` with source, evidence, hypothesis and separate contact checks | Staff. 404 for unknown leads and leads without saved research |
 | Prospects | POST /leads/{id}/consent with `channel,kind,evidenceRef`, PATCH /leads/{id}/stage with `stage` | Updated lead or 409 for an unsafe transition | Writers. Check evidence manually. Public numbers never authorize calling |
 | Calls | POST /campaigns with `name,agentId,budgetCents,concurrency,simulationScenario?` | 201 campaign with status, counts and fictional spending | Owner. Current campaigns are simulations. Five-stage planning and launch approval pending |
 | Calls | GET /campaigns/{id}, /campaigns/{id}/jobs and /campaigns/{id}/events | Snapshot, recent jobs or SSE snapshot events | Staff. See [live status example](FRONTEND.md). No carrier connection status |
