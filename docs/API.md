@@ -38,3 +38,5 @@ The founder command “Prepare a campaign strategy” creates a review task base
 Versioned campaign drafts, dry run, approval and launch, and pausing or resuming an existing simulation are described in the [Calls campaign contract](FRONTEND_INTEGRATION.md#calls-campaign-draft-and-launch).
 
 `GET /v1/call-attempts`, `GET /v1/call-attempts/{id}` and `GET /v1/call-attempts/{id}/report` provide scoped history for simulated outbound calls. See the [Calls history contract](FRONTEND_INTEGRATION.md#calls-attempt-history).
+
+Owner-only follow-up draft, list, approval and cancellation are described in the [Follow-up review contract](FRONTEND_INTEGRATION.md#follow-up-review). Approval requires a prior completed attempt plus independent, current callback request evidence.

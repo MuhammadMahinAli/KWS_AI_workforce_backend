@@ -212,6 +212,33 @@ const report = await api.GET("/v1/call-attempts/{id}/report", {
 
 Report `evidence` contains up to two transcript excerpts and observed milliseconds measured from the start of the mock conversation. Attempt duration measures reservation to settlement. Show the transcript status and render evidence as plain text. Display customer intent as unverified in this simulated workflow. An old attempt can outlive its transcript. A report in that state displays `expired` with an empty evidence list.
 
+### Follow-up review
+
+In a completed attempt's report, the founder can propose a callback time. Choose the time from the confirmed request, then display the UTC instant in the founder's time zone. The draft response shows an attempt ID and any transcript link. It begins at `awaiting_approval`.
+
+| Action | Request relative to `/v1` | Result |
+| --- | --- | --- |
+| Draft | POST /billie/follow-ups with `{attemptId,key,scheduledAt}` | Saved draft. Use a UUID key for retries |
+| List | GET /billie/follow-ups | Latest 50 founder follow-ups with job status when scheduled |
+| Approve | POST /billie/follow-ups/{id}/approve with `{evidenceRef}` | Scheduled simulation with job and campaign IDs |
+| Cancel | POST /billie/follow-ups/{id}/cancel | Cancelled draft or simulation. A completed job returns 409 |
+
+These operations require an owner. An actual callback request must be recorded in the existing consent endpoint before approval. For local tests use a synthetic request. Supply the evidence reference to confirm the active request recorded after the source attempt ended. The API checks the receipt, consent, destination, parent campaign and future instant. The report is context for review. Use the returned `jobStatus` for operational status after approval. A parent emergency stop cancels its scheduled follow-ups too.
+
+```ts
+const draft = await api.POST("/v1/billie/follow-ups", {
+  body: { attemptId, key: crypto.randomUUID(), scheduledAt },
+});
+// After explicit owner review and verified request input, confirm that same draft.
+if (draft.data) {
+  const scheduled = await api.POST("/v1/billie/follow-ups/{id}/approve", {
+    params: { path: { id: draft.data.id } },
+    body: { evidenceRef },
+  });
+  showScheduleResult(scheduled);
+}
+```
+
 ## Other Stitch destinations
 
 These operations are implemented unless marked pending. For all JSON request and response schemas, select the corresponding method and path in [the generated contract](../sdk/openapi.json). The example names below correspond to the TypeScript `operations` keys. UUID path parameters use `params.path.id`. Lists without a request take no body. Never substitute a partial list length for a platform-wide metric.

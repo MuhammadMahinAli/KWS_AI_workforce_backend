@@ -25,6 +25,7 @@ const lead = new Schema({
     default: "none",
   },
   revision: counter,
+  permissionReceiptId: { type: String, select: false },
 }, { timestamps: true });
 lead.index({ organizationId: 1, phone: 1 }, { unique: true });
 lead.index({ organizationId: 1, createdAt: -1 });
@@ -52,6 +53,8 @@ const campaign = new Schema({
   agentVersion: Number,
   strategyId: String,
   approvedPlan: { type: Boolean, default: false, immutable: true },
+  parentCampaignId: String,
+  followUpRevision: counter,
   simulationScenario: { type: String, enum: scenarios },
   status: { ...text, enum: ["active", "paused", "stopped"], default: "active" },
   budgetCents: { type: Number, required: true, min: 1 },
@@ -61,6 +64,7 @@ const campaign = new Schema({
   simulated: counter,
   spentCents: counter,
 }, { timestamps: true });
+campaign.index({ organizationId: 1, parentCampaignId: 1 });
 campaign.index({ organizationId: 1, name: 1 }, { unique: true });
 campaign.index({ organizationId: 1, createdAt: -1 });
 export const Campaign = model("SalesCampaign", campaign);
@@ -71,6 +75,7 @@ const job = new Schema({
   campaignId: text,
   leadId: text,
   key: text,
+  consentId: { type: String, select: false },
   scheduledAt: { type: Date, required: true },
   status: { ...text, enum: ["queued", "reserved", "simulated", "cancelled"], default: "queued" },
   attempts: counter,

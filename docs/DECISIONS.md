@@ -62,3 +62,7 @@ Use a separate draft collection so owner edits and dry runs cannot send a job to
 ## Record simulation attempts with the lease
 
 Create the attempt as part of reservation and settle it in the same transaction as a successful charge and transcript link. Record safe failure codes and close outstanding records during expiry, opt-out or campaign stop. A terminal attempt remains immutable during later retries. Return a projected, paginated history and an on-demand transcript report so analysis expires when the underlying transcript does. A fictional conversation cannot establish buyer interest.
+
+## Require a fresh receipt for follow-up scheduling
+
+Use a completed attempt as the research and review context. Require a separate recorded callback request from after the original attempt. Match the proof against the active consent receipt during approval, reservation and settlement. Store the receipt ID privately, and keep one job and a fixed simulation budget under the owner decision. Use the original campaign's pinned agent release when available. An emergency stop cancels the original queue and its follow-up campaigns in the same transaction.

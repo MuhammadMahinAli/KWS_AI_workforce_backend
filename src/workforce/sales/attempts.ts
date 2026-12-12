@@ -70,8 +70,8 @@ export async function finishAttempt(organizationId: string, id: string | null | 
     { $set: { ...outcome, endedAt: new Date() } }, { session });
 }
 
-export async function stopAttempts(organizationId: string, campaignId: string, session: ClientSession) {
-  await Attempt.updateMany({ organizationId, campaignId, status: "reserved" },
+export async function stopAttempts(organizationId: string, campaignIds: string[], session: ClientSession) {
+  await Attempt.updateMany({ organizationId, campaignId: { $in: campaignIds }, status: "reserved" },
     { $set: { status: "cancelled", failureCode: "CAMPAIGN_STOPPED", endedAt: new Date() } }, { session });
 }
 
@@ -105,7 +105,7 @@ export async function listAttempts(organizationId: string, input: z.infer<typeof
   return { items: rows.slice(0, limit).map(view), next: rows.length > limit ? rows[limit - 1]._id : null };
 }
 
-export async function getAttempt(organizationId: string, id: string) {
-  const row = await Attempt.findOne({ ...scope(organizationId), _id: id }).lean() ?? missing();
+export async function getAttempt(organizationId: string, id: string, session?: ClientSession) {
+  const row = await Attempt.findOne({ ...scope(organizationId), _id: id }).session(session ?? null).lean() ?? missing();
   return view(row);
 }

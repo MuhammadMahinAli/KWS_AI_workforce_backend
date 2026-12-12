@@ -17,7 +17,7 @@ KWS Flow should help the founder research a business, listen to its needs, verif
 | 8 | Simulated. Browser socket, interruptions, one-time tickets, Gemini, Fish and SIP transport tests | Device microphone, English and Bahasa Melayu, real provider latency and lifecycle recovery pending. Live authorization blocked |
 | 9 | Integration-tested with mocks. Durable outbound attempts record success, failure, cancellation and lease expiry. Simulated transcripts include observed offsets | Add real carrier events, search, authorized recording access, exports and configurable retention |
 | 10 | Simulated. Calls and Billie chat show a structured report with the scripted topic, timed excerpts, safe failure states and unverified intent | Add live evidence-based intent, observable reactions, confirmed issues, uncertainty and timeline events |
-| 11 | Simulated. Explicit callback requests, one-use opt-in, slot checks, conflict-safe booking, handoffs and opt-out | Outcome-driven follow-up, cancellation, prior context and timezone changes. Real calendar blocked by approval |
+| 11 | Integration-tested with mocks. Follow-up drafts link to completed attempts and require a fresh callback receipt. Scheduling, cancellation, opt-out, slot checks and conflict-safe mock booking are covered | Add agreed live follow-ups, calendar availability and rescheduling. Real provider use requires approval |
 | 12 | Implemented in part. Review cards, usage, CRM totals and simulated campaign metrics | Today aggregates, meaningful outcomes, integration alerts, configurable limits and actual cost reporting |
 | 13 | Pending. Private memory proposals require review | Learn from a call with evidence and a reviewed publishing pipeline |
 | 14 | Integration-tested subsets below | Complete all ten journeys before declaring MVP readiness |
@@ -30,7 +30,7 @@ KWS Flow should help the founder research a business, listen to its needs, verif
 3. **Memory — integration-tested.** The typed client teaches Billie a private preference, reviews it and retrieves it from a new conversation.
 4. **Complete call — partial.** Voice, transcript and tool authorization are tested separately. Add grounded analysis and a verified prospect update.
 5. **Interest — partial.** Synthetic demo reservation is tested. Add consented needs discovery and campaign outcome tracking.
-6. **Follow-up — partial.** Callback scheduling and recovery are simulated. Add previous-call context and strategy approval.
+6. **Follow-up — partial.** Founder-reviewed follow-up from a prior attempt passes in the sandbox. The owner records a separate callback request, approves a time and can cancel the result. Live customer context and intent verification remain pending.
 7. **Rejection and suppression — partial.** Suppression and cancellation races pass. Exercise a spoken refusal through the entire flow.
 8. **Outage — partial.** Attempt history records mock failure, retry, expiry and the successful recovery. Validate real provider behavior before launch.
 9. **Security — partial.** Tenant denial, owner-only tools, signed events and injected text are tested. Private recording access remains pending.
