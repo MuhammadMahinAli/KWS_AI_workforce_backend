@@ -1,3 +1,4 @@
+import { configureRuntime } from "./workforce/runtime";
 import mongoose from "mongoose";
 import "dotenv/config";
 import { createApp } from "./app";
@@ -6,12 +7,14 @@ import { connectDB } from "./db/connect";
 
 async function start(): Promise<void> {
   const env = loadEnv();
-  const app = createApp(env);
+  const runtime = configureRuntime(process.env);
+  const app = createApp(env, runtime);
   await connectDB(env.MONGODB_URI);
   await Promise.all(Object.values(mongoose.models).map(model => model.init()));
-  app.listen(env.PORT, () => {
+  const server = app.listen(env.PORT, () => {
     console.log(`Server running on port ${env.PORT} [${env.NODE_ENV}]`);
   }).on("error", failStartup);
+  runtime.attach(server, env.FRONTEND_ORIGIN);
 }
 
 function failStartup(error: unknown): never {
