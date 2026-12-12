@@ -1,3 +1,6 @@
+import { registerTools } from "./tools";
+import { discoverSynthetic } from "./sales/simulation";
+import { registerSales, leadResponse } from "./sales-api";
 import { registerChat } from "./chat-api";
 import { WorkforceRuntime } from "./runtime";
 import { reserve } from "./usage";
@@ -73,6 +76,12 @@ export function createWorkforceRouter(runtime = new WorkforceRuntime()) {
     await reserve(org, "voiceTickets");
     return runtime.sessions.issue(who, body.conversationId);
   });
+  registerSales(router);
+  registerTools(router, runtime.conversations);
+  endpoint(router, {
+    method: "post", path: "/research/import", name: "discoverSynthetic",
+    body: z.strictObject({ source: z.literal("synthetic") }), response: z.array(leadResponse),
+  }, owners, ({ org }) => discoverSynthetic(org));
 
   router.use((_req, _res, next) => next(new ApiError(404, "NOT_FOUND", "Resource not found")));
   router.use(apiErrors);
