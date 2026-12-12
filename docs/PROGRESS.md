@@ -89,3 +89,11 @@ Billie now previews a targeted fictional directory through founder chat. The Pet
 A clean install passed SDK drift, lint, strict type checks, build, 184 application tests and five migration tests. Both audits reported zero known vulnerabilities. Seven new tests cover tenant and role isolation, consent, audit scope, stale and concurrent approvals, bounded provider responses and timeout handling. PR #10 passed CI.
 
 Next implement [versioned strategy drafts from approved research](NEXT_TASK.md). External directories and live calling still require provider configuration and owner approval.
+
+## 2026-12-12 UTC · codex/billie-strategy-review
+
+The founder can turn the latest approved discovery in a chat into a reviewable call strategy. Each prospect includes its fictional source and observation, possible impact and discovery question. The proposal includes AI disclosure, a response to claims or pricing questions and a respectful exit. Opted-out prospects are excluded. A change to suppression or eligibility can make a preview stale. Approving saves an immutable strategy revision and its review. The owner can retrieve it through `GET /v1/billie/strategies/{id}`.
+
+The clean install and final SDK, lint, typecheck, build and regression checks passed. All 187 application tests and five migration tests passed. Full and runtime npm audits reported zero known vulnerabilities. Three additional integration cases cover tenant and role checks, persistent revisions and review races. GitHub Actions passed PR #11. Discovery and strategy remain tested with fixtures. Strategy approval applies to planning only.
+
+Next connect the strategy revision to a [simulated campaign draft and launch review](NEXT_TASK.md) with current eligibility, opt-out, budget and queue checks.

@@ -11,6 +11,7 @@ import {
 } from "./contracts";
 import { applyImport } from "./import";
 import { Memory, Review, Task, Thread } from "./models";
+import { approveStrategy } from "./strategy";
 import { plan } from "./registry";
 
 type ThreadRow = InferSchemaType<typeof Thread.schema>;
@@ -157,6 +158,10 @@ export async function decide(who: Principal, id: string, input: z.infer<typeof d
           await new Memory({ ...topic, revision: data.baseRevision + 1, value: data.proposed,
             sourceTaskId: id, approvedBy: who.memberId }).save({ session });
           task.reply = data.proposed === null ? "Private memory disabled." : "Private memory approved.";
+        } else if (data.tool === "prepare_strategy") {
+          const approvedId = await approveStrategy(who, id, data.draft, session);
+          task.card = { ...data, approvedId };
+          task.reply = "The approved strategy revision is ready for campaign planning.";
         } else if (data.tool === "discover_businesses") {
           const prospectIds = await approveDiscovery(who.organizationId, id, data, task.discoveryPhones ?? [], session);
           task.card = { ...data, prospectIds };

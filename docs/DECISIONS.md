@@ -50,3 +50,7 @@ The CSV preview stores a digest and review data. Requiring the exact file at app
 ## Targeted discovery and evidence
 
 Use a bounded provider contract and a fictional directory for the founder workflow. Validate industry, location, limit, returned fields and fixture numbers. Save the reviewed observation, possible impact and suggested question with the new research lead. Keep actual call permission in the existing consent service. Reject stale previews as a unit to preserve the reviewed set. Keep source verification and reachability open even when a number has valid formatting. Report unavailable sources without exposing provider errors.
+
+## Review strategy before campaign setup
+
+Draft planning content from the latest reviewed discovery in the same founder chat. Use prospect-specific evidence and questions, a clear AI introduction and a graceful exit. Keep possible impacts provisional. The first strategy revision avoids product and pricing assertions and refers questions about claims to a person. Reuse task decisions for owner review. Persist approved revisions independently of the chat and reject changes to the draft's eligible set at review. Scheduling will need separate consent, budget and stop checks against current campaign and prospect state.

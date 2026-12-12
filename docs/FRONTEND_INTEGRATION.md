@@ -23,6 +23,7 @@ All routes in this table are implemented and require the organization's owner cr
 | Send command | POST /billie/conversations/{id}/messages | `{key,message,attachment?}` | Task. A changed request under an existing key returns 409 |
 | Stream | POST /billie/conversations/{id}/stream | Same command | SSE delta, task, done or error. Reuse the key to resume after disconnect |
 | Pending reviews | GET /billie/approvals | None | Latest 30 pending Tasks. Older proposals remain in their chat |
+| Read an approved strategy | GET /billie/strategies/{id} | Strategy UUID from the approved card | Immutable strategy revision and its approval time. Owner only |
 | Decide | POST /billie/tasks/{id}/decision | Task UUID and `{decision:"approve"\|"reject",attachment?}` | Current Task. Reject or approve once. A stale, changed or opposite decision returns 409 |
 
 Thread fields are `id`, `agentId`, `version`, `title`, `archived`, `turns` and `updatedAt`. Limit each conversation to 50 turns. A task contains `id`, `conversationId`, `sequence`, `message`, `reply`, `status`, `card`, `createdAt` and, after a decision, `decision` and `decidedAt`. Display the server result as plain text. Only enable a review button for `awaiting_approval`. The owner must see the stored proposal and explicitly decide. Never parse reply text to infer an action. A clarification needs a new message. Refresh on 409 and resolve the conflict before retrying. A new proposal is required after a conflicting memory update.
@@ -95,6 +96,7 @@ The command matcher handles an optional Billie or please prefix. Unsupported com
 | Import this CSV | `import_prospects`. Review row-level results before importing |
 | Find 30 aesthetic clinics in Petaling Jaya | `discover_businesses`. Match industry and location against the fictional directory and show the actual count. Review new findings before import |
 | Research these businesses | `research_businesses`. Show evidence and current contact status for the latest approved discovery in this chat |
+| Prepare a campaign strategy | `prepare_strategy`. Draft a reviewable strategy for the latest approved discovery in this chat |
 | Find prospects matching Studio | `search_prospects`. Latest 20 literal matches, including research records |
 | Show campaigns | `campaign_status`. Latest 20 campaigns with simulated spending |
 | Show call history | `call_history`. Latest 20 unexpired voice sessions. Fetch an ID through the Calls API |
@@ -141,6 +143,22 @@ A saved finding looks like this in the Prospects screen.
 
 The review grants research intake only. Read current permission through the lead or research endpoint before showing calling actions. Replayed chat cards preserve the original snapshot.
 
+### Strategy and review
+
+In a conversation with approved discovery, send “Prepare a campaign strategy” with a new message key. The `prepare_strategy` task card includes a `draft` containing `discoveryTaskId`, `agentId`, `agentVersion`, `revision`, `prospects`, `suppressedCount`, `opening`, `existingSolution`, `objection` and `close`. Each prospect has the synthetic source label, reference, observation time, quoted evidence, possible impact, proposed question and review-time contact status. Describe possible impacts as questions to validate. Render all source text as plain text.
+
+Reviewers approve or reject using the usual task decision operation. An approval returns `card.approvedId`. Read that revision from the server using an owner credential.
+
+```ts
+const saved = await api.GET("/v1/billie/strategies/{id}", {
+  params: { path: { id: approvedId } },
+});
+if (!saved.data) throw new Error("Strategy unavailable");
+renderStrategy(saved.data);
+```
+
+The response includes the draft fields, `id` and `approvedAt`. Show a planning status. Display the lead's current eligibility separately when opening it. Suppression or changed eligibility during review can return 409 `STALE_STRATEGY`. Prepare a fresh draft to refresh the review. Staying within the same discovery group advances revision by one on each successful review. Product claims and pricing require approved sources. Creating or scheduling a campaign remains a separate operation.
+
 ## Other Stitch destinations
 
 These operations are implemented unless marked pending. For all JSON request and response schemas, select the corresponding method and path in [the generated contract](../sdk/openapi.json). The example names below correspond to the TypeScript `operations` keys. UUID path parameters use `params.path.id`. Lists without a request take no body. Never substitute a partial list length for a platform-wide metric.
@@ -152,7 +170,7 @@ These operations are implemented unless marked pending. For all JSON request and
 | Prospects | POST /research/import with `{"source":"synthetic"}` | Three fictional records on an empty tenant | Owner. For targeted discovery with review, use Billie chat |
 | Prospects | GET /leads/{id}/research | `{leadId,finding,contact}` with source, evidence, hypothesis and separate contact checks | Staff. 404 for unknown leads and leads without saved research |
 | Prospects | POST /leads/{id}/consent with `channel,kind,evidenceRef`, PATCH /leads/{id}/stage with `stage` | Updated lead or 409 for an unsafe transition | Writers. Check evidence manually. Public numbers never authorize calling |
-| Calls | POST /campaigns with `name,agentId,budgetCents,concurrency,simulationScenario?` | 201 campaign with status, counts and fictional spending | Owner. Current campaigns are simulations. Five-stage planning and launch approval pending |
+| Calls | POST /campaigns with `name,agentId,budgetCents,concurrency,simulationScenario?` | 201 campaign with status, counts and fictional spending | Owner. Current campaigns are simulations. Strategy review is available through Billie. Campaign authorization and launch workflow pending |
 | Calls | GET /campaigns/{id}, /campaigns/{id}/jobs and /campaigns/{id}/events | Snapshot, recent jobs or SSE snapshot events | Staff. See [live status example](FRONTEND.md). No carrier connection status |
 | Calls | POST /callbacks with `campaignId,leadId,scheduledAt,key`, POST /campaigns/{id}/dispatch or /stop without body | Job, simulated result or null, or permanently stopped campaign | Writers. 409 on permission, budget or state conflict. Stop cannot be undone |
 | Calls | GET /conversations and /conversations/{id} | Latest 20 conversations or one transcript with version, channel, status, summary, messages containing role and text, optional simulation metadata | Staff, originating visitor for own detail. Filter for voice. No timestamps, recording access, intent or analysis yet |

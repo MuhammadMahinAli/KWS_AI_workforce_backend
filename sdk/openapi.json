@@ -6906,6 +6906,142 @@
                                 "properties": {
                                   "tool": {
                                     "type": "string",
+                                    "const": "prepare_strategy"
+                                  },
+                                  "draft": {
+                                    "type": "object",
+                                    "properties": {
+                                      "discoveryTaskId": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "agentId": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "agentVersion": {
+                                        "type": "integer",
+                                        "exclusiveMinimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "revision": {
+                                        "type": "integer",
+                                        "exclusiveMinimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "prospects": {
+                                        "minItems": 1,
+                                        "maxItems": 50,
+                                        "type": "array",
+                                        "items": {
+                                          "type": "object",
+                                          "properties": {
+                                            "leadId": {
+                                              "type": "string",
+                                              "format": "uuid",
+                                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                            },
+                                            "businessName": {
+                                              "type": "string"
+                                            },
+                                            "source": {
+                                              "type": "string",
+                                              "const": "synthetic"
+                                            },
+                                            "sourceRef": {
+                                              "type": "string"
+                                            },
+                                            "observedAt": {
+                                              "type": "string",
+                                              "format": "date-time",
+                                              "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                            },
+                                            "observation": {
+                                              "type": "string"
+                                            },
+                                            "evidence": {
+                                              "type": "string"
+                                            },
+                                            "possibleImpact": {
+                                              "type": "string"
+                                            },
+                                            "question": {
+                                              "type": "string"
+                                            },
+                                            "contactStatus": {
+                                              "type": "string",
+                                              "enum": [
+                                                "research_only",
+                                                "consent_recorded"
+                                              ]
+                                            }
+                                          },
+                                          "required": [
+                                            "leadId",
+                                            "businessName",
+                                            "source",
+                                            "sourceRef",
+                                            "observedAt",
+                                            "observation",
+                                            "evidence",
+                                            "possibleImpact",
+                                            "question",
+                                            "contactStatus"
+                                          ],
+                                          "additionalProperties": false
+                                        }
+                                      },
+                                      "suppressedCount": {
+                                        "type": "integer",
+                                        "minimum": 0,
+                                        "maximum": 9007199254740991
+                                      },
+                                      "opening": {
+                                        "type": "string"
+                                      },
+                                      "existingSolution": {
+                                        "type": "string"
+                                      },
+                                      "objection": {
+                                        "type": "string"
+                                      },
+                                      "close": {
+                                        "type": "string"
+                                      }
+                                    },
+                                    "required": [
+                                      "discoveryTaskId",
+                                      "agentId",
+                                      "agentVersion",
+                                      "revision",
+                                      "prospects",
+                                      "suppressedCount",
+                                      "opening",
+                                      "existingSolution",
+                                      "objection",
+                                      "close"
+                                    ],
+                                    "additionalProperties": false
+                                  },
+                                  "approvedId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  }
+                                },
+                                "required": [
+                                  "tool",
+                                  "draft"
+                                ],
+                                "additionalProperties": false
+                              },
+                              {
+                                "type": "object",
+                                "properties": {
+                                  "tool": {
+                                    "type": "string",
                                     "const": "research_businesses"
                                   },
                                   "reports": {
@@ -8086,6 +8222,142 @@
                           "properties": {
                             "tool": {
                               "type": "string",
+                              "const": "prepare_strategy"
+                            },
+                            "draft": {
+                              "type": "object",
+                              "properties": {
+                                "discoveryTaskId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "agentId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "agentVersion": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "revision": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "prospects": {
+                                  "minItems": 1,
+                                  "maxItems": 50,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "leadId": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "businessName": {
+                                        "type": "string"
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "const": "synthetic"
+                                      },
+                                      "sourceRef": {
+                                        "type": "string"
+                                      },
+                                      "observedAt": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                      },
+                                      "observation": {
+                                        "type": "string"
+                                      },
+                                      "evidence": {
+                                        "type": "string"
+                                      },
+                                      "possibleImpact": {
+                                        "type": "string"
+                                      },
+                                      "question": {
+                                        "type": "string"
+                                      },
+                                      "contactStatus": {
+                                        "type": "string",
+                                        "enum": [
+                                          "research_only",
+                                          "consent_recorded"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "leadId",
+                                      "businessName",
+                                      "source",
+                                      "sourceRef",
+                                      "observedAt",
+                                      "observation",
+                                      "evidence",
+                                      "possibleImpact",
+                                      "question",
+                                      "contactStatus"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "suppressedCount": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "opening": {
+                                  "type": "string"
+                                },
+                                "existingSolution": {
+                                  "type": "string"
+                                },
+                                "objection": {
+                                  "type": "string"
+                                },
+                                "close": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "discoveryTaskId",
+                                "agentId",
+                                "agentVersion",
+                                "revision",
+                                "prospects",
+                                "suppressedCount",
+                                "opening",
+                                "existingSolution",
+                                "objection",
+                                "close"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "approvedId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            }
+                          },
+                          "required": [
+                            "tool",
+                            "draft"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tool": {
+                              "type": "string",
                               "const": "research_businesses"
                             },
                             "reports": {
@@ -8916,6 +9188,176 @@
         }
       }
     },
+    "/v1/billie/strategies/{id}": {
+      "get": {
+        "operationId": "getBillieStrategy",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "discoveryTaskId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "agentId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "agentVersion": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "revision": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "prospects": {
+                      "minItems": 1,
+                      "maxItems": 50,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "leadId": {
+                            "type": "string",
+                            "format": "uuid",
+                            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                          },
+                          "businessName": {
+                            "type": "string"
+                          },
+                          "source": {
+                            "type": "string",
+                            "const": "synthetic"
+                          },
+                          "sourceRef": {
+                            "type": "string"
+                          },
+                          "observedAt": {
+                            "type": "string",
+                            "format": "date-time",
+                            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                          },
+                          "observation": {
+                            "type": "string"
+                          },
+                          "evidence": {
+                            "type": "string"
+                          },
+                          "possibleImpact": {
+                            "type": "string"
+                          },
+                          "question": {
+                            "type": "string"
+                          },
+                          "contactStatus": {
+                            "type": "string",
+                            "enum": [
+                              "research_only",
+                              "consent_recorded"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "leadId",
+                          "businessName",
+                          "source",
+                          "sourceRef",
+                          "observedAt",
+                          "observation",
+                          "evidence",
+                          "possibleImpact",
+                          "question",
+                          "contactStatus"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "suppressedCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "opening": {
+                      "type": "string"
+                    },
+                    "existingSolution": {
+                      "type": "string"
+                    },
+                    "objection": {
+                      "type": "string"
+                    },
+                    "close": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "approvedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                    }
+                  },
+                  "required": [
+                    "discoveryTaskId",
+                    "agentId",
+                    "agentVersion",
+                    "revision",
+                    "prospects",
+                    "suppressedCount",
+                    "opening",
+                    "existingSolution",
+                    "objection",
+                    "close",
+                    "id",
+                    "approvedAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/billie/approvals": {
       "get": {
         "operationId": "pendingBillieApprovals",
@@ -9119,6 +9561,142 @@
                               "target",
                               "source",
                               "matches"
+                            ],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "tool": {
+                                "type": "string",
+                                "const": "prepare_strategy"
+                              },
+                              "draft": {
+                                "type": "object",
+                                "properties": {
+                                  "discoveryTaskId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "agentId": {
+                                    "type": "string",
+                                    "format": "uuid",
+                                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                  },
+                                  "agentVersion": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "revision": {
+                                    "type": "integer",
+                                    "exclusiveMinimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "prospects": {
+                                    "minItems": 1,
+                                    "maxItems": 50,
+                                    "type": "array",
+                                    "items": {
+                                      "type": "object",
+                                      "properties": {
+                                        "leadId": {
+                                          "type": "string",
+                                          "format": "uuid",
+                                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                        },
+                                        "businessName": {
+                                          "type": "string"
+                                        },
+                                        "source": {
+                                          "type": "string",
+                                          "const": "synthetic"
+                                        },
+                                        "sourceRef": {
+                                          "type": "string"
+                                        },
+                                        "observedAt": {
+                                          "type": "string",
+                                          "format": "date-time",
+                                          "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                        },
+                                        "observation": {
+                                          "type": "string"
+                                        },
+                                        "evidence": {
+                                          "type": "string"
+                                        },
+                                        "possibleImpact": {
+                                          "type": "string"
+                                        },
+                                        "question": {
+                                          "type": "string"
+                                        },
+                                        "contactStatus": {
+                                          "type": "string",
+                                          "enum": [
+                                            "research_only",
+                                            "consent_recorded"
+                                          ]
+                                        }
+                                      },
+                                      "required": [
+                                        "leadId",
+                                        "businessName",
+                                        "source",
+                                        "sourceRef",
+                                        "observedAt",
+                                        "observation",
+                                        "evidence",
+                                        "possibleImpact",
+                                        "question",
+                                        "contactStatus"
+                                      ],
+                                      "additionalProperties": false
+                                    }
+                                  },
+                                  "suppressedCount": {
+                                    "type": "integer",
+                                    "minimum": 0,
+                                    "maximum": 9007199254740991
+                                  },
+                                  "opening": {
+                                    "type": "string"
+                                  },
+                                  "existingSolution": {
+                                    "type": "string"
+                                  },
+                                  "objection": {
+                                    "type": "string"
+                                  },
+                                  "close": {
+                                    "type": "string"
+                                  }
+                                },
+                                "required": [
+                                  "discoveryTaskId",
+                                  "agentId",
+                                  "agentVersion",
+                                  "revision",
+                                  "prospects",
+                                  "suppressedCount",
+                                  "opening",
+                                  "existingSolution",
+                                  "objection",
+                                  "close"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "approvedId": {
+                                "type": "string",
+                                "format": "uuid",
+                                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                              }
+                            },
+                            "required": [
+                              "tool",
+                              "draft"
                             ],
                             "additionalProperties": false
                           },
@@ -10123,6 +10701,142 @@
                             "target",
                             "source",
                             "matches"
+                          ],
+                          "additionalProperties": false
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "tool": {
+                              "type": "string",
+                              "const": "prepare_strategy"
+                            },
+                            "draft": {
+                              "type": "object",
+                              "properties": {
+                                "discoveryTaskId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "agentId": {
+                                  "type": "string",
+                                  "format": "uuid",
+                                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                },
+                                "agentVersion": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "revision": {
+                                  "type": "integer",
+                                  "exclusiveMinimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "prospects": {
+                                  "minItems": 1,
+                                  "maxItems": 50,
+                                  "type": "array",
+                                  "items": {
+                                    "type": "object",
+                                    "properties": {
+                                      "leadId": {
+                                        "type": "string",
+                                        "format": "uuid",
+                                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                                      },
+                                      "businessName": {
+                                        "type": "string"
+                                      },
+                                      "source": {
+                                        "type": "string",
+                                        "const": "synthetic"
+                                      },
+                                      "sourceRef": {
+                                        "type": "string"
+                                      },
+                                      "observedAt": {
+                                        "type": "string",
+                                        "format": "date-time",
+                                        "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d:[0-5]\\d(?:\\.\\d+)?(?:Z))$"
+                                      },
+                                      "observation": {
+                                        "type": "string"
+                                      },
+                                      "evidence": {
+                                        "type": "string"
+                                      },
+                                      "possibleImpact": {
+                                        "type": "string"
+                                      },
+                                      "question": {
+                                        "type": "string"
+                                      },
+                                      "contactStatus": {
+                                        "type": "string",
+                                        "enum": [
+                                          "research_only",
+                                          "consent_recorded"
+                                        ]
+                                      }
+                                    },
+                                    "required": [
+                                      "leadId",
+                                      "businessName",
+                                      "source",
+                                      "sourceRef",
+                                      "observedAt",
+                                      "observation",
+                                      "evidence",
+                                      "possibleImpact",
+                                      "question",
+                                      "contactStatus"
+                                    ],
+                                    "additionalProperties": false
+                                  }
+                                },
+                                "suppressedCount": {
+                                  "type": "integer",
+                                  "minimum": 0,
+                                  "maximum": 9007199254740991
+                                },
+                                "opening": {
+                                  "type": "string"
+                                },
+                                "existingSolution": {
+                                  "type": "string"
+                                },
+                                "objection": {
+                                  "type": "string"
+                                },
+                                "close": {
+                                  "type": "string"
+                                }
+                              },
+                              "required": [
+                                "discoveryTaskId",
+                                "agentId",
+                                "agentVersion",
+                                "revision",
+                                "prospects",
+                                "suppressedCount",
+                                "opening",
+                                "existingSolution",
+                                "objection",
+                                "close"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "approvedId": {
+                              "type": "string",
+                              "format": "uuid",
+                              "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                            }
+                          },
+                          "required": [
+                            "tool",
+                            "draft"
                           ],
                           "additionalProperties": false
                         },

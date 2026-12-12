@@ -181,3 +181,84 @@ it("accepts one review across distinct previews and releases rejected preview co
   expect(repeated.status).toBe("completed");
   expect(snapshot?.discoveryPhones).toBeUndefined();
 });
+
+it("drafts evidence-based call questions and records an approved version independently of the chat", async () => {
+  const { api, owner, send, approve, thread, agentId } = await workspace();
+  const other = await workspace();
+  expect((await send("Prepare a campaign strategy.")).body.status).toBe("needs_information");
+  const discovery = (await send(target)).body;
+  const intake = await approve(discovery.id).expect(200);
+  const [leadId] = intake.body.card.prospectIds;
+  const source = (await api.get(report(leadId)).set(owner).expect(200)).body.finding;
+
+  const proposed = await send("Prepare a campaign strategy.", "strategy").expect(200);
+  expect(proposed.body).toMatchObject({
+    status: "awaiting_approval",
+    card: {
+      tool: "prepare_strategy",
+      draft: { agentId, agentVersion: 1, discoveryTaskId: discovery.id, revision: 1, suppressedCount: 0 },
+    },
+  });
+  expect(proposed.body.card.draft.opening).toContain("AI business solution consultant representing KWS Technology");
+  expect(proposed.body.card.draft.prospects[0]).toEqual({
+    leadId, businessName: source.businessName, source: "synthetic", sourceRef: source.sourceRef,
+    observedAt: source.observedAt,
+    observation: source.observation, evidence: source.evidence, possibleImpact: source.possibleImpact,
+    question: source.discoveryQuestion, contactStatus: "research_only",
+  });
+  await other.approve(proposed.body.id).expect(404);
+  const [a, b] = await Promise.all([approve(proposed.body.id).expect(200), approve(proposed.body.id).expect(200)]);
+  expect(a.body).toEqual(b.body);
+  await send("Prepare a campaign strategy.", "strategy").expect(200, a.body);
+  const path = "/v1/billie/strategies/" + a.body.card.approvedId;
+  const saved = await api.get(path).set(owner).expect(200);
+  expect(saved.body).toMatchObject({ ...proposed.body.card.draft, approvedAt: expect.any(String) });
+  expect(saved.text).not.toContain("+1202555");
+  await api.get(path).set(other.owner).expect(404);
+  const operator = await api.post("/v1/members").set(owner).send({ role: "operator" }).expect(201);
+  await api.get(path).set(auth(operator.body.token)).expect(403);
+  await api.get("/v1/campaigns").set(owner).expect(200, []);
+  await api.get("/v1/leads").set(owner).expect(200).expect(response => {
+    expect(response.body).toHaveLength(2);
+    expect(response.body.every((lead: { eligible: boolean }) => !lead.eligible)).toBe(true);
+  });
+  await api.delete(thread).set(owner).expect(200);
+  await api.get(path).set(owner).expect(200, saved.body);
+});
+
+it("rejects an outdated review after opt-out and excludes suppressed prospects from new drafts", async () => {
+  const { api, owner, organizationId, send, approve } = await workspace();
+  const discovery = (await send(target)).body;
+  const { prospectIds } = (await approve(discovery.id).expect(200)).body.card;
+  const proposal = (await send("Prepare call strategies")).body;
+  expect(proposal.card.draft.prospects).toHaveLength(2);
+
+  await sales.recordConsent(organizationId, prospectIds[0], {
+    kind: "opt_out", channel: "voice", evidenceRef: "synthetic-optout",
+  });
+  const stale = await approve(proposal.id).expect(409);
+  expect(stale.body.error.code).toBe("STALE_STRATEGY");
+  const refreshed = (await send("Prepare call strategies")).body;
+  expect(refreshed.card.draft.suppressedCount).toBe(1);
+  expect(refreshed.card.draft.prospects).toMatchObject([{ leadId: prospectIds[1] }]);
+  await approve(refreshed.id).expect(200);
+  await api.get("/v1/campaigns").set(owner).expect(200, []);
+});
+
+it("allocates one new strategy revision when different reviews race", async () => {
+  const { api, owner, send, approve } = await workspace();
+  await approve((await send(target)).body.id).expect(200);
+  const first = (await send("Draft a campaign strategy")).body;
+  const second = (await send("Draft a campaign strategy")).body;
+  const decisions = await Promise.all([approve(first.id), approve(second.id)]);
+  expect(decisions.map(decision => decision.status).sort()).toEqual([200, 409]);
+  const winner = decisions.find(decision => decision.status === 200)?.body;
+  const previousUrl = "/v1/billie/strategies/" + winner.card.approvedId;
+  const previous = await api.get(previousUrl).set(owner).expect(200);
+  expect(previous.body.revision).toBe(1);
+  const third = (await send("Draft a campaign strategy")).body;
+  expect(third.card.draft.revision).toBe(2);
+  const next = await approve(third.id).expect(200);
+  await api.get("/v1/billie/strategies/" + next.body.card.approvedId).set(owner).expect(200);
+  await api.get(previousUrl).set(owner).expect(200, previous.body);
+});
