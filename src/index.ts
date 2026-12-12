@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import "dotenv/config";
 import { createApp } from "./app";
 import { InvalidEnvironmentError, loadEnv } from "./config/env";
@@ -7,6 +8,7 @@ async function start(): Promise<void> {
   const env = loadEnv();
   const app = createApp(env);
   await connectDB(env.MONGODB_URI);
+  await Promise.all(Object.values(mongoose.models).map(model => model.init()));
   app.listen(env.PORT, () => {
     console.log(`Server running on port ${env.PORT} [${env.NODE_ENV}]`);
   }).on("error", failStartup);

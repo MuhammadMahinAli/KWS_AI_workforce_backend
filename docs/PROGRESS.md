@@ -17,3 +17,9 @@ Read AGENTS.md and all relevant specifications. Fetch master and current open mi
 - Re-ran the staged build, lint, strict types, 42 regression tests and npm audit successfully. Five additional mapping and rollback tests passed with `node --experimental-strip-types --test migration/*.test.mts`. ESLint passed for the migration files.
 - Ran the SQL exercise in a disposable local PostgreSQL 17.12 cluster. Both non-owner roles passed read/write isolation checks. A separate connection confirmed fixture roles and schema were gone after rollback. No hosted service or actual customer records used.
 - Next implement tenant-scoped credentials and immutable agent versions on the current stack. Actual migration and production deployment require owner approval.
+
+## 2026-12-12 UTC · codex/tenant-foundation
+
+- Added expiring organization credentials, roles, scoped visitors, versioned agent publishing, audit metadata, signed webhook inbox and runtime OpenAPI. MongoDB must support transactions. The website API remains separate.
+- A staged snapshot passed `npm run check` including 52 tests on disposable MongoDB 7.0.50. Tests cover isolation, credential revocation, publication races and duplicate or malformed signed events. Real webhooks and provider credentials were not used.
+- Next connect knowledge, chat and conversation memory, then voice, opt-in sales and the generated SDK.

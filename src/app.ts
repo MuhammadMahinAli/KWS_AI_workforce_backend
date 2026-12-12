@@ -1,3 +1,4 @@
+import { createWorkforceRouter } from "./workforce/api";
 import { randomUUID } from "node:crypto";
 import express from "express";
 import helmet from "helmet";
@@ -21,8 +22,8 @@ export function createApp(env: Env = loadEnv()): express.Express {
     cors({
       origin: [env.FRONTEND_ORIGIN],
       credentials: true,
-      methods: ["GET", "POST", "PATCH", "OPTIONS"],
-      allowedHeaders: ["Content-Type"],
+      methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
+      allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
       exposedHeaders: ["X-Request-ID"],
     })
   );
@@ -30,6 +31,7 @@ export function createApp(env: Env = loadEnv()): express.Express {
   app.use("/api", createApiRateLimiter(), express.json({ limit: "10kb" }), cookieParser());
   app.use("/api", publicRouter);
   app.use("/api/admin", createAdminRouter(env));
+  app.use("/v1", createWorkforceRouter());
 
   app.use((_req, res) => {
     res.status(404).json({ success: false, message: "Not found" });
