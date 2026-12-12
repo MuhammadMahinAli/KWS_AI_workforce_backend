@@ -692,6 +692,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/voice/simulations/inbound": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["simulateInbound"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/webhooks/{provider}/{integrationId}": {
         parameters: {
             query?: never;
@@ -1756,6 +1772,8 @@ export interface operations {
                         /** Format: uuid */
                         campaignId: string;
                         /** Format: uuid */
+                        conversationId?: string;
+                        /** Format: uuid */
                         id: string;
                         /** Format: uuid */
                         leadId: string;
@@ -1804,6 +1822,8 @@ export interface operations {
                         queued: number;
                         reservedCents: number;
                         simulated: number;
+                        /** @enum {string} */
+                        simulationScenario?: "services" | "pricing" | "demo";
                         spentCents: number;
                         /** @enum {string} */
                         status: "active" | "stopped";
@@ -1836,6 +1856,8 @@ export interface operations {
                     budgetCents: number;
                     concurrency: number;
                     name: string;
+                    /** @enum {string} */
+                    simulationScenario?: "services" | "pricing" | "demo";
                 };
             };
         };
@@ -1858,6 +1880,8 @@ export interface operations {
                         queued: number;
                         reservedCents: number;
                         simulated: number;
+                        /** @enum {string} */
+                        simulationScenario?: "services" | "pricing" | "demo";
                         spentCents: number;
                         /** @enum {string} */
                         status: "active" | "stopped";
@@ -1904,6 +1928,8 @@ export interface operations {
                         queued: number;
                         reservedCents: number;
                         simulated: number;
+                        /** @enum {string} */
+                        simulationScenario?: "services" | "pricing" | "demo";
                         spentCents: number;
                         /** @enum {string} */
                         status: "active" | "stopped";
@@ -1942,6 +1968,8 @@ export interface operations {
                         callId: string | null;
                         /** Format: uuid */
                         campaignId: string;
+                        /** Format: uuid */
+                        conversationId?: string;
                         /** Format: uuid */
                         id: string;
                         /** Format: uuid */
@@ -2017,6 +2045,8 @@ export interface operations {
                         /** Format: uuid */
                         campaignId: string;
                         /** Format: uuid */
+                        conversationId?: string;
+                        /** Format: uuid */
                         id: string;
                         /** Format: uuid */
                         leadId: string;
@@ -2067,6 +2097,8 @@ export interface operations {
                         queued: number;
                         reservedCents: number;
                         simulated: number;
+                        /** @enum {string} */
+                        simulationScenario?: "services" | "pricing" | "demo";
                         spentCents: number;
                         /** @enum {string} */
                         status: "active" | "stopped";
@@ -2111,6 +2143,13 @@ export interface operations {
                             role: "user" | "assistant";
                             text: string;
                         }[];
+                        simulation?: {
+                            callId: string;
+                            /** @enum {string} */
+                            direction: "inbound" | "outbound";
+                            /** @enum {string} */
+                            scenario: "services" | "pricing" | "demo";
+                        };
                         /** @enum {string} */
                         status: "open" | "closed";
                         summary: string;
@@ -2206,6 +2245,13 @@ export interface operations {
                             role: "user" | "assistant";
                             text: string;
                         }[];
+                        simulation?: {
+                            callId: string;
+                            /** @enum {string} */
+                            direction: "inbound" | "outbound";
+                            /** @enum {string} */
+                            scenario: "services" | "pricing" | "demo";
+                        };
                         /** @enum {string} */
                         status: "open" | "closed";
                         summary: string;
@@ -2253,6 +2299,13 @@ export interface operations {
                             role: "user" | "assistant";
                             text: string;
                         }[];
+                        simulation?: {
+                            callId: string;
+                            /** @enum {string} */
+                            direction: "inbound" | "outbound";
+                            /** @enum {string} */
+                            scenario: "services" | "pricing" | "demo";
+                        };
                         /** @enum {string} */
                         status: "open" | "closed";
                         summary: string;
@@ -2435,6 +2488,8 @@ export interface operations {
                         callId: string | null;
                         /** Format: uuid */
                         campaignId: string;
+                        /** Format: uuid */
+                        conversationId?: string;
                         /** Format: uuid */
                         id: string;
                         /** Format: uuid */
@@ -3106,6 +3161,69 @@ export interface operations {
                         /** Format: date-time */
                         expiresAt: string;
                         ticket: string;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    simulateInbound: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    agentId: string;
+                    /** Format: uuid */
+                    key: string;
+                    /** @enum {string} */
+                    scenario: "services" | "pricing" | "demo";
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agentId: string;
+                        /** @enum {string} */
+                        channel: "chat" | "voice";
+                        /** Format: uuid */
+                        id: string;
+                        messages: {
+                            /** @enum {string} */
+                            role: "user" | "assistant";
+                            text: string;
+                        }[];
+                        simulation?: {
+                            callId: string;
+                            /** @enum {string} */
+                            direction: "inbound" | "outbound";
+                            /** @enum {string} */
+                            scenario: "services" | "pricing" | "demo";
+                        };
+                        /** @enum {string} */
+                        status: "open" | "closed";
+                        summary: string;
+                        version: number;
                     };
                 };
             };

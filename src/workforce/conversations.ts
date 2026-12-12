@@ -1,8 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { model, Schema, type InferSchemaType } from "mongoose";
+import { model, Schema, type ClientSession, type InferSchemaType } from "mongoose";
 import { z } from "zod";
 import { missing, resolveAgent } from "./agents";
 import { ChatService } from "./chat";
+import { scenarios } from "./voice/sip";
 import { ApiError } from "./errors";
 import { checkAgent, digest, type Principal } from "./identity";
 
@@ -18,7 +19,13 @@ export const chatMessageSchema = z.strictObject({
 export const conversationView = createConversationSchema.extend({
   id: z.uuid(), version: z.int().positive(), status: z.enum(["open", "closed"]),
 });
+const simulation = z.strictObject({
+  callId: z.string().regex(/^mock-[a-f0-9]{64}$/),
+  direction: z.enum(["inbound", "outbound"]),
+  scenario: z.enum(scenarios),
+});
 export const transcriptView = conversationView.extend({
+  simulation: simulation.optional(),
   messages: z.array(receipt).max(maxMessages), summary: z.string(),
 });
 
@@ -37,14 +44,22 @@ const schema = new Schema({
     keyHash: String,
   }],
   summary: { type: String, default: "" },
+  simulation: new Schema({
+    callId: { type: String, required: true },
+    direction: { type: String, enum: simulation.shape.direction.options, required: true },
+    scenario: { type: String, enum: scenarios, required: true },
+  }, { _id: false }),
   lease: String,
   leaseUntil: { type: Date, default: 0 },
   expiresAt: { type: Date, default: () => Date.now() + 30 * 86400_000, expires: 0 },
 }, { timestamps: true });
 schema.index({ organizationId: 1, updatedAt: -1 });
 schema.index({ organizationId: 1, memberId: 1, agentId: 1, updatedAt: -1 });
+schema.index({ organizationId: 1, "simulation.callId": 1 }, {
+  unique: true, partialFilterExpression: { "simulation.callId": { $exists: true } },
+});
 const Conversation = model("WorkforceConversation", schema);
-type Row = Pick<InferSchemaType<typeof schema>, "_id" | "organizationId" | "agentId" | "version" | "channel" | "status" | "summary">
+type Row = Pick<InferSchemaType<typeof schema>, "_id" | "organizationId" | "agentId" | "version" | "channel" | "status" | "summary" | "simulation">
   & { messages: z.infer<typeof receipt>[] };
 
 function view({ _id: id, agentId, version, channel, status }: Row) {
@@ -52,7 +67,36 @@ function view({ _id: id, agentId, version, channel, status }: Row) {
 }
 function transcript(row: Row) {
   const messages = row.messages.map(({ role, text }) => ({ role, text }));
-  return { ...view(row), messages, summary: row.summary };
+  return { ...view(row), messages, summary: row.summary,
+    ...(row.simulation && { simulation: simulation.parse(row.simulation) }) };
+}
+
+function summarize(messages: Row["messages"]) {
+  return messages.slice(-2).map(m => m.role + ": " + m.text.trim().slice(0, 200)).join("\n");
+}
+
+export async function findSimulatedCall(organizationId: string, callId: string) {
+  const row = await Conversation.findOne({
+    organizationId, "simulation.callId": callId, expiresAt: { $gt: new Date() },
+  }).lean();
+  return row && transcript(row);
+}
+
+// Only a completed offline rehearsal may be stored. Never attach it to a visitor credential.
+export async function saveSimulatedCall(
+  scope: { organizationId: string; agentId: string },
+  details: z.infer<typeof simulation>,
+  turn: { version: number; messages: Row["messages"] },
+  session?: ClientSession,
+) {
+  const messages = z.tuple([receipt.extend({ role: z.literal("user") }),
+    receipt.extend({ role: z.literal("assistant") })]).parse(turn.messages);
+  const saved = await new Conversation({
+    organizationId: scope.organizationId, memberId: "mock-sip", agentId: scope.agentId,
+    version: turn.version, channel: "voice", status: "closed", messages,
+    simulation: simulation.parse(details), summary: "[Simulated " + details.direction + "] " + summarize(messages),
+  }).save({ session });
+  return transcript(saved.toObject());
 }
 
 // MongoDB's TTL sweep is asynchronous. Expiry is checked on each operation too.
@@ -105,8 +149,7 @@ export class Conversations {
     requireWriter(who);
     const row = await this.read(who, id);
     if (row.status === "closed") return transcript(row);
-    const summary = row.messages.slice(-2)
-      .map(m => m.role + ": " + m.text.trim().slice(0, 200)).join("\n");
+    const summary = summarize(row.messages);
     // Only close if no new receipts were added while building the summary.
     const closed = await Conversation.findOneAndUpdate({
       ...scope(who, id), status: "open", leaseUntil: { $lte: new Date() },

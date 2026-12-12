@@ -119,7 +119,7 @@ export class SalesService {
       { upsert: true, returnDocument: "after" },
     );
     if (campaign.agentId !== data.agentId || campaign.budgetCents !== data.budgetCents ||
-      campaign.concurrency !== data.concurrency) conflict("CAMPAIGN_NAME_CONFLICT");
+      campaign.simulationScenario !== data.simulationScenario || campaign.concurrency !== data.concurrency) conflict("CAMPAIGN_NAME_CONFLICT");
     return campaignView(campaign);
   }
 

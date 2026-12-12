@@ -128,6 +128,21 @@ socket.onmessage = ({ data }) => {
 
 The offline provider emits a test tone. Live microphone capture requires explicit user permission and a verified provider. Stop playback on interruption, release media tracks and close the socket when the visitor ends the session.
 
+## Review a synthetic inbound call
+
+Use a trusted staff backend with a published agent and the mock knowledge index. Keep the same UUID when retrying a submission. The result is a training example. Exclude it from customer conversion and attendance metrics.
+
+```ts
+const key = crypto.randomUUID();
+const rehearsal = await server.POST("/v1/voice/simulations/inbound", {
+  body: { agentId, key, scenario: "pricing" },
+});
+if (!rehearsal.data?.simulation) throw new Error("Simulation unavailable");
+const { messages, summary, simulation } = rehearsal.data;
+```
+
+An outbound callback job can include a `conversationId` when the owner enabled a [campaign scenario](SALES.md). Use a staff credential to fetch that transcript. Show the direction and a clear simulation label. Do not display controls for booking, opt-out or other conversation tools on these records.
+
 ## Maintain the contract
 
 From the backend repository root, run `npm run generate:sdk` after updating registered schemas. Review and commit both generated files together. Check drift with `npm run generate:sdk -- --check` and run `npm test -- tests/sdk.test.ts`. The generator constructs the route descriptions offline. The SDK tests use synthetic fetch responses and run a full visitor chat turn against a loopback Express server and the [disposable test database](TESTING.md).

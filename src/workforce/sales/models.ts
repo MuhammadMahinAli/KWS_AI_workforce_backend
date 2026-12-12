@@ -1,3 +1,4 @@
+import { scenarios } from "../voice/sip";
 import { randomUUID } from "node:crypto";
 import { Schema, model, type InferSchemaType } from "mongoose";
 
@@ -48,6 +49,7 @@ const campaign = new Schema({
   ...identity,
   name: text,
   agentId: text,
+  simulationScenario: { type: String, enum: scenarios },
   status: { ...text, enum: ["active", "stopped"], default: "active" },
   budgetCents: { type: Number, required: true, min: 1 },
   concurrency: { type: Number, required: true, min: 1 },
@@ -72,6 +74,7 @@ const job = new Schema({
   leaseId: String,
   leaseUntil: Date,
   callId: String,
+  conversationId: String,
 }, { timestamps: true });
 job.index({ organizationId: 1, key: 1 }, { unique: true });
 job.index({ organizationId: 1, leadId: 1 }, {

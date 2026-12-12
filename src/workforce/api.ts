@@ -1,3 +1,5 @@
+import { inboundSchema, simulateInbound } from "./inbound";
+import { transcriptView } from "./conversations";
 import { registerTools } from "./tools";
 import { discoverSynthetic } from "./sales/simulation";
 import { registerSales, leadResponse } from "./sales-api";
@@ -81,6 +83,10 @@ export function createWorkforceRouter(runtime = new WorkforceRuntime()) {
     await reserve(org, "voiceTickets");
     return runtime.sessions.issue(who, body.conversationId);
   });
+  endpoint(router, {
+    name: "simulateInbound", method: "post", path: "/voice/simulations/inbound",
+    body: inboundSchema, response: transcriptView,
+  }, operators, ({ org, body }) => simulateInbound(org, body));
   registerSales(router);
   registerTools(router, runtime.conversations);
   endpoint(router, {

@@ -29,6 +29,12 @@ Manual dispatch is available by default. Setting `KWS_SIMULATE_CALLBACKS=true` e
 
 The summary reports lead count, currently qualified count, wins, wins divided by total leads, completed simulations and simulated spend. The list operations return up to 100 recent records. No external attribution or revenue calculation is implied.
 
+## Optional callback scenarios
+
+Owners may set `simulationScenario` to `services`, `pricing` or `demo` when creating a campaign. Omit the field for the original receipt-only behavior. The chosen scenario is fixed for that campaign name. A scenario never bypasses permission, spending, concurrency or stop checks. Both manual dispatch and the optional scheduler use the [offline call runner](VOICE.md).
+
+The worker runs one mock turn outside the database transaction. It then rechecks the lease, campaign and lead eligibility. The transaction saves a closed transcript, links its `conversationId` to the job, consumes the permission and records the single fictional charge together. A cancellation that wins this race discards the result. A failed turn leaves a recoverable lease without consuming permission. A job may retain the conversation ID after the transcript expires. A 404 for that ID must never trigger another callback.
+
 ## Verification and rollout
 
 Use a transaction-capable MongoDB replica set and initialize all unique and partial indexes before accepting traffic. Run `npm test -- tests/sales.test.ts tests/simulation.test.ts` with the disposable [test environment](TESTING.md). Verify research import, polling and cancellation, receipt reuse, opt-outs, closed leads, cross-tenant denial, callback races, budget and concurrency limits, stop and retry behavior.
@@ -65,4 +71,4 @@ See [booking](BOOKING.md) for reservation conflict handling. Creating an appoint
 
 Staff can use `GET /v1/templates` to start a sales agent with approved knowledge and a list of allowed tools. An operator or owner can call `POST /v1/conversations/{id}/tools` with the selected tool and its arguments. The server enforces the published release pinned to the conversation. Booking and callback requests require explicit confirmation, a stable key and the usual eligibility checks. Record consent separately. Opt-out remains available after the conversation closes. Operators can review requests for a person at `GET /v1/handoffs`. Requests expire after 30 days.
 
-Model output cannot invoke these operations. A staff member must match the lead to the conversation and verify any confirmation. The callback simulator records a receipt only. It does not run a personalized telephone conversation. Use `tests/tools.test.ts` to exercise the synthetic sales conversation, demo reservation and callback cancellation.
+Model output cannot invoke these operations. A staff member must match the lead to the conversation and verify any confirmation. By default the callback simulator records a receipt only. Scenario campaigns also save a synthetic transcript. Use `tests/tools.test.ts` to exercise the synthetic sales conversation, demo reservation and callback cancellation.

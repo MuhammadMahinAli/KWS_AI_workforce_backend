@@ -36,3 +36,7 @@ Generate the SDK schemas from the registered route contracts offline. Keep crede
 ## cloud readiness
 
 Keep the container on Node and Express. Use database readiness for admission and separate liveness for restarts. Drain HTTP, mock polls and voice writes before disconnecting MongoDB, with a 35-second deadline. Serialize only parsed workforce response objects. Treat loopback metrics as smoke tests. Keep provider, carrier and infrastructure billing disabled in tests.
+
+## simulated call history
+
+Use the same voice bridge and transcript storage for simulated calls. Never import caller details into the scenario. Cap a turn at nine seconds and leave receipt-only campaigns unchanged. Commit the optional outbound transcript and simulated spending together after checking the lease, consent and campaign status again. Forbid tool execution on rehearsal transcripts, even after closure. Mark simulation results explicitly so clients can exclude them from customer outcomes.

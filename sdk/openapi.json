@@ -2852,6 +2852,36 @@
                           "closed"
                         ]
                       },
+                      "simulation": {
+                        "type": "object",
+                        "properties": {
+                          "callId": {
+                            "type": "string",
+                            "pattern": "^mock-[a-f0-9]{64}$"
+                          },
+                          "direction": {
+                            "type": "string",
+                            "enum": [
+                              "inbound",
+                              "outbound"
+                            ]
+                          },
+                          "scenario": {
+                            "type": "string",
+                            "enum": [
+                              "services",
+                              "pricing",
+                              "demo"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "callId",
+                          "direction",
+                          "scenario"
+                        ],
+                        "additionalProperties": false
+                      },
                       "messages": {
                         "maxItems": 128,
                         "type": "array",
@@ -2967,6 +2997,36 @@
                         "closed"
                       ]
                     },
+                    "simulation": {
+                      "type": "object",
+                      "properties": {
+                        "callId": {
+                          "type": "string",
+                          "pattern": "^mock-[a-f0-9]{64}$"
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "inbound",
+                            "outbound"
+                          ]
+                        },
+                        "scenario": {
+                          "type": "string",
+                          "enum": [
+                            "services",
+                            "pricing",
+                            "demo"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "callId",
+                        "direction",
+                        "scenario"
+                      ],
+                      "additionalProperties": false
+                    },
                     "messages": {
                       "maxItems": 128,
                       "type": "array",
@@ -3080,6 +3140,36 @@
                         "open",
                         "closed"
                       ]
+                    },
+                    "simulation": {
+                      "type": "object",
+                      "properties": {
+                        "callId": {
+                          "type": "string",
+                          "pattern": "^mock-[a-f0-9]{64}$"
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "inbound",
+                            "outbound"
+                          ]
+                        },
+                        "scenario": {
+                          "type": "string",
+                          "enum": [
+                            "services",
+                            "pricing",
+                            "demo"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "callId",
+                        "direction",
+                        "scenario"
+                      ],
+                      "additionalProperties": false
                     },
                     "messages": {
                       "maxItems": 128,
@@ -3398,6 +3488,175 @@
                   "required": [
                     "ticket",
                     "expiresAt"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Request failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/voice/simulations/inbound": {
+      "post": {
+        "operationId": "simulateInbound",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "agentId": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "key": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                  },
+                  "scenario": {
+                    "type": "string",
+                    "enum": [
+                      "services",
+                      "pricing",
+                      "demo"
+                    ]
+                  }
+                },
+                "required": [
+                  "agentId",
+                  "key",
+                  "scenario"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "agentId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "channel": {
+                      "type": "string",
+                      "enum": [
+                        "chat",
+                        "voice"
+                      ]
+                    },
+                    "id": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0,
+                      "maximum": 9007199254740991
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "closed"
+                      ]
+                    },
+                    "simulation": {
+                      "type": "object",
+                      "properties": {
+                        "callId": {
+                          "type": "string",
+                          "pattern": "^mock-[a-f0-9]{64}$"
+                        },
+                        "direction": {
+                          "type": "string",
+                          "enum": [
+                            "inbound",
+                            "outbound"
+                          ]
+                        },
+                        "scenario": {
+                          "type": "string",
+                          "enum": [
+                            "services",
+                            "pricing",
+                            "demo"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "callId",
+                        "direction",
+                        "scenario"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "messages": {
+                      "maxItems": 128,
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "user",
+                              "assistant"
+                            ]
+                          },
+                          "text": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 8192
+                          }
+                        },
+                        "required": [
+                          "role",
+                          "text"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "summary": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "agentId",
+                    "channel",
+                    "id",
+                    "version",
+                    "status",
+                    "messages",
+                    "summary"
                   ],
                   "additionalProperties": false
                 }
@@ -4132,6 +4391,14 @@
                     "format": "uuid",
                     "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                   },
+                  "simulationScenario": {
+                    "type": "string",
+                    "enum": [
+                      "services",
+                      "pricing",
+                      "demo"
+                    ]
+                  },
                   "budgetCents": {
                     "type": "integer",
                     "exclusiveMinimum": 0,
@@ -4171,6 +4438,14 @@
                       "type": "string",
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "simulationScenario": {
+                      "type": "string",
+                      "enum": [
+                        "services",
+                        "pricing",
+                        "demo"
+                      ]
                     },
                     "budgetCents": {
                       "type": "integer",
@@ -4277,6 +4552,14 @@
                         "type": "string",
                         "format": "uuid",
                         "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "simulationScenario": {
+                        "type": "string",
+                        "enum": [
+                          "services",
+                          "pricing",
+                          "demo"
+                        ]
                       },
                       "budgetCents": {
                         "type": "integer",
@@ -4396,6 +4679,14 @@
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     },
+                    "simulationScenario": {
+                      "type": "string",
+                      "enum": [
+                        "services",
+                        "pricing",
+                        "demo"
+                      ]
+                    },
                     "budgetCents": {
                       "type": "integer",
                       "exclusiveMinimum": 0,
@@ -4512,6 +4803,14 @@
                       "type": "string",
                       "format": "uuid",
                       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                    },
+                    "simulationScenario": {
+                      "type": "string",
+                      "enum": [
+                        "services",
+                        "pricing",
+                        "demo"
+                      ]
                     },
                     "budgetCents": {
                       "type": "integer",
@@ -4656,6 +4955,11 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "conversationId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         }
                       },
                       "required": [
@@ -4753,6 +5057,11 @@
                           "string",
                           "null"
                         ]
+                      },
+                      "conversationId": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                       }
                     },
                     "required": [
@@ -4917,6 +5226,11 @@
                         "string",
                         "null"
                       ]
+                    },
+                    "conversationId": {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                     }
                   },
                   "required": [
@@ -5841,6 +6155,11 @@
                             "string",
                             "null"
                           ]
+                        },
+                        "conversationId": {
+                          "type": "string",
+                          "format": "uuid",
+                          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
                         }
                       },
                       "required": [

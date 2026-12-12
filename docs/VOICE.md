@@ -36,3 +36,13 @@ Run `npm test -- tests/voice*.test.ts`. The tests use loopback clients, a synthe
 ## Server configuration
 
 The default KWS_PROVIDER_MODE is mock. Only after an approved live evaluation, set KWS_PROVIDER_MODE to gemini-fish with both GEMINI_API_KEY and FISH_AUDIO_API_KEY in server secrets. Optional GEMINI_MODEL and FISH_VOICE_ID choose the tested provider configurations. This opt-in can incur charges and transmit audio and text to providers. It is rejected in the test environment. The carrier remains a simulator in both modes. Set external usage caps and obtain data-processing and consent approval before enabling any live provider.
+
+## Simulated telephone history
+
+An owner or operator can send `POST /v1/voice/simulations/inbound` with a published `agentId`, a fresh UUID `key` and one of three fixed scenarios. Use `services` for a service enquiry, `pricing` for a cost objection or `demo` for a booking question. The route accepts no telephone number, recording, free-form prompt or provider URL. A successful HTTP 200 response contains a closed voice transcript with the agent version, summary, messages and a `simulation` object containing `callId`, `direction` and `scenario`.
+
+The mock SIP adapter derives an inbound receipt from the organization and key. During the 30-day transcript lifetime, a matching retry returns the original transcript. Reusing the key with a different agent or scenario returns 409. Replays found before processing consume no quota. Concurrent attempts may each take one unit of the daily voice ticket allowance, but a unique index permits only one saved transcript. Always generate a new key for a new call.
+
+[Campaign callbacks](SALES.md) can opt into the same scenario runner. The runner uses the latest published agent at execution, the offline knowledge index, the voice bridge and a mock audio provider. Each run has a nine-second deadline. It asks one fixed question, discloses AI identity and returns a source excerpt or offers human help. It discards the tone audio. Lead records and phone numbers never enter the prompt. Live provider configuration does not change the simulator. Documents indexed only with a live embedding model cannot be retrieved in this offline mode.
+
+Staff can read the results through `GET /v1/conversations` or `GET /v1/conversations/{id}`. A simulated conversation is closed from creation. It cannot issue a voice ticket, authorize tools, initiate a booking or establish a real call outcome. Label it as a simulation wherever displayed. Run `npm test -- tests/scenario.test.ts tests/call-history.test.ts` to check timing, access, replay, scope, cancellation and retry behavior.

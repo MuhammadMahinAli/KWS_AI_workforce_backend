@@ -63,3 +63,11 @@ Added a non-root [container and rollout guide](DEPLOYMENT.md), uncached health c
 Clean npm ci, SDK drift check, lint, strict type checks, build, 157 Vitest tests, five mapping tests and both full and production npm audits passed with zero reported vulnerabilities. Local PostgreSQL 17 verified tenant isolation and rollback. Docker BuildKit completed the image stages and offline import check without publishing. Separate compiled-process checks on disposable MongoDB preserved transcripts on SIGTERM and SIGINT. A 20-turn synthetic loopback run measured 83 ms p50 and 110 ms p95 at concurrency four. Host load affects these figures. No staging service, recovery from a real backup, live integration or production deployment was tested.
 
 Next step is to connect simulated inbound and permitted outbound calls to tenant-scoped conversation history. Use only synthetic records and approved knowledge. Keep live providers, paid services, destructive migrations and deployment subject to separate owner approval.
+
+## 2026-12-12 UTC · codex/simulated-call-history
+
+Linked optional outbound callback scenarios and staff-only inbound rehearsals to [voice history](VOICE.md). Both paths use a published agent, the offline knowledge index, mock SIP and mock voice. Added closed transcript markers, read-only tool enforcement, one receipt per simulation, a stable job link and a generated client contract covering 53 HTTP operations. The three fixed questions cover a service enquiry, pricing concern and demo request. No live contact or automatic booking.
+
+Clean npm ci, contract drift check, lint, strict type checks, build, 168 Vitest tests in 21 files, five mapper tests and full and runtime audits passed. Both audits returned zero known vulnerabilities. The 11 new checks cover concurrent replays, revoked knowledge, access boundaries, cancellation and recovery after a failed voice turn. GitHub Actions passed PRs #1–8. No real telephone media, live model or external calendar was tested.
+
+Next step is to verify recovery of tenant data, opt-out receipts, queue leases and booking keys using a disposable synthetic backup and restore exercise. Keep real data and hosted services out of the exercise. Review the open milestone branches in order before any rollout.
