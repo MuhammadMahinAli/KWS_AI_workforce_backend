@@ -28,3 +28,14 @@ erDiagram
 ```
 Additional proposed tables: profiles, agent_tools, knowledge_sources, call_events, recordings, phone_numbers, campaigns, call_jobs, calendar_connections, workflows, workflow_runs, outbox_events, integrations, webhook_events, subscriptions, invoices, audit_logs.
 Use tenant-scoped foreign keys, UUIDs, timestamps, RLS, membership checks, indexes, private storage and unique idempotency constraints. Restrict service-role use. Migration: map legacy fields/statuses, test synthetic data, reconcile counts, preserve IDs and plan rollback; obtain approval before touching real data.
+
+## Billie collections and indexes
+
+All four models are scoped by organization. Only an authenticated owner can access the founder routes. Conversation history is shared by the owners of an organization, so key rotation does not orphan it.
+
+- BillieThread pins an agent release, title, archive flag and turn count. The organization, archive flag and modification time support recent chat lookup.
+- BillieTask stores a question, reply, validated card, author and optional decision. Unique indexes cover organization plus conversation with either key digest or sequence. The thread counter and accepted task commit together. The CSV file is discarded after each request. Its digest, display name and preview remain with the task.
+- BillieMemoryRevision appends an approved value or a disable marker. The unique key includes organization, agent, normalized topic and revision. Keep approval and source task references. A stale proposal cannot overwrite a newer revision.
+- BillieReview records task ID, action, decision, approver and time without importing the conversation text. One decision per organization and task survives chat deletion for 90 days, subject to MongoDB TTL cleanup.
+
+Initialize collections and indexes before routing requests. Existing records need no conversion. Deleting a thread removes its tasks transactionally. Memory revisions and CRM records persist independently. Disable is logical and preserves the older values. A production deletion policy remains open. Roll back by disabling founder routes and restoring the previous compatible image. Leave new collections intact.

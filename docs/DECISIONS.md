@@ -40,3 +40,9 @@ Keep the container on Node and Express. Use database readiness for admission and
 ## simulated call history
 
 Use the same voice bridge and transcript storage for simulated calls. Never import caller details into the scenario. Cap a turn at nine seconds and leave receipt-only campaigns unchanged. Commit the optional outbound transcript and simulated spending together after checking the lease, consent and campaign status again. Forbid tool execution on rehearsal transcripts, even after closure. Mark simulation results explicitly so clients can exclude them from customer outcomes.
+
+## Billie as the first product
+
+The owner prioritizes the KWS Flow founder experience over other employees. Keep the existing public conversation endpoints intact. Use separate owner-only data for a founder thread and its task cards, including when rolling back to an older server. Select actions from bounded instructions and validate their parameters in the backend. Use read-only offline retrieval for questions and explicit decisions for private memory and CSV import. No new paid API is needed.
+
+The CSV preview stores a digest and review data. Requiring the exact file at approval avoids a permanent raw attachment store. Use the existing lead service with a transaction session to preserve duplicate and suppression rules. Review metadata survives deletion for 90 days. Limit a chat to 50 turns, a preview to 25 rows and read cards to 20 results. These are initial sandbox limits.

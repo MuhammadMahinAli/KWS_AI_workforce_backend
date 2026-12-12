@@ -244,6 +244,118 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/billie/approvals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["pendingBillieApprovals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billie/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listBillieConversations"];
+        put?: never;
+        post: operations["createBillieConversation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billie/conversations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["billieHistory"];
+        put?: never;
+        post?: never;
+        delete: operations["deleteBillieConversation"];
+        options?: never;
+        head?: never;
+        patch: operations["editBillieConversation"];
+        trace?: never;
+    };
+    "/v1/billie/conversations/{id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["sendBillieMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billie/conversations/{id}/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["streamBillieMessage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billie/conversations/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["searchBillieConversations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billie/tasks/{id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["decideBillieTask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/callbacks": {
         parameters: {
             query?: never;
@@ -1726,6 +1838,920 @@ export interface operations {
                         simulated: true;
                         /** Format: date-time */
                         start: string;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    pendingBillieApprovals: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        card: {
+                            /** @constant */
+                            tool: "clarify";
+                        } | {
+                            /** @constant */
+                            tool: "search_knowledge";
+                        } | {
+                            /** @constant */
+                            tool: "usage";
+                            usage: {
+                                counts: {
+                                    chatRequests: number;
+                                    knowledgeWrites: number;
+                                    voiceTickets: number;
+                                };
+                                day: string;
+                                limits: {
+                                    chatRequests: number;
+                                    knowledgeWrites: number;
+                                    voiceTickets: number;
+                                };
+                            };
+                        } | {
+                            prospects: {
+                                businessName: string;
+                                eligible: boolean;
+                                /** Format: uuid */
+                                id: string;
+                                permission: ("opt_in_enquiry" | "requested_callback" | "opt_out") | ("none" | "consumed");
+                                score: number;
+                                /** @enum {string} */
+                                source: "research" | "enquiry";
+                                stage: ("qualified" | "contacted" | "won" | "lost") | ("research" | "open");
+                            }[];
+                            /** @constant */
+                            tool: "search_prospects";
+                        } | {
+                            campaigns: {
+                                active: number;
+                                /** Format: uuid */
+                                agentId: string;
+                                budgetCents: number;
+                                concurrency: number;
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                queued: number;
+                                reservedCents: number;
+                                simulated: number;
+                                /** @enum {string} */
+                                simulationScenario?: "services" | "pricing" | "demo";
+                                spentCents: number;
+                                /** @enum {string} */
+                                status: "active" | "stopped";
+                            }[];
+                            /** @constant */
+                            tool: "campaign_status";
+                        } | {
+                            slots: {
+                                /** Format: date-time */
+                                end: string;
+                                /** Format: uuid */
+                                id: string;
+                                /** @constant */
+                                simulated: true;
+                                /** Format: date-time */
+                                start: string;
+                            }[];
+                            /** @constant */
+                            tool: "availability";
+                        } | {
+                            calls: {
+                                /** Format: uuid */
+                                agentId: string;
+                                /** Format: uuid */
+                                id: string;
+                                simulated: boolean;
+                                /** @enum {string} */
+                                status: "open" | "closed";
+                            }[];
+                            /** @constant */
+                            tool: "call_history";
+                        } | {
+                            revision: number;
+                            /** @constant */
+                            tool: "recall_memory";
+                            topic: string;
+                            value: string | null;
+                        } | {
+                            baseRevision: number;
+                            previous: string | null;
+                            proposed: string | null;
+                            /** @constant */
+                            tool: "propose_memory";
+                            topic: string;
+                        } | {
+                            filename: string;
+                            prospectIds?: string[];
+                            rows: {
+                                businessName?: string;
+                                issue?: string;
+                                row: number;
+                                /** @enum {string} */
+                                status: "new" | "existing" | "duplicate" | "invalid";
+                            }[];
+                            /** @constant */
+                            tool: "import_prospects";
+                        };
+                        /** Format: uuid */
+                        conversationId: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        decidedAt?: string;
+                        /** @enum {string} */
+                        decision?: "approve" | "reject";
+                        /** Format: uuid */
+                        id: string;
+                        message: string;
+                        reply: string;
+                        sequence: number;
+                        /** @enum {string} */
+                        status: "draft" | "needs_information" | "awaiting_approval" | "scheduled" | "running" | "paused" | "completed" | "failed" | "cancelled";
+                    }[];
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listBillieConversations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agentId: string;
+                        archived: boolean;
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        turns: number;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        version: number;
+                    }[];
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    createBillieConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    agentId: string;
+                    title: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agentId: string;
+                        archived: boolean;
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        turns: number;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        version: number;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    billieHistory: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agentId: string;
+                        archived: boolean;
+                        /** Format: uuid */
+                        id: string;
+                        tasks: {
+                            card: {
+                                /** @constant */
+                                tool: "clarify";
+                            } | {
+                                /** @constant */
+                                tool: "search_knowledge";
+                            } | {
+                                /** @constant */
+                                tool: "usage";
+                                usage: {
+                                    counts: {
+                                        chatRequests: number;
+                                        knowledgeWrites: number;
+                                        voiceTickets: number;
+                                    };
+                                    day: string;
+                                    limits: {
+                                        chatRequests: number;
+                                        knowledgeWrites: number;
+                                        voiceTickets: number;
+                                    };
+                                };
+                            } | {
+                                prospects: {
+                                    businessName: string;
+                                    eligible: boolean;
+                                    /** Format: uuid */
+                                    id: string;
+                                    permission: ("opt_in_enquiry" | "requested_callback" | "opt_out") | ("none" | "consumed");
+                                    score: number;
+                                    /** @enum {string} */
+                                    source: "research" | "enquiry";
+                                    stage: ("qualified" | "contacted" | "won" | "lost") | ("research" | "open");
+                                }[];
+                                /** @constant */
+                                tool: "search_prospects";
+                            } | {
+                                campaigns: {
+                                    active: number;
+                                    /** Format: uuid */
+                                    agentId: string;
+                                    budgetCents: number;
+                                    concurrency: number;
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    queued: number;
+                                    reservedCents: number;
+                                    simulated: number;
+                                    /** @enum {string} */
+                                    simulationScenario?: "services" | "pricing" | "demo";
+                                    spentCents: number;
+                                    /** @enum {string} */
+                                    status: "active" | "stopped";
+                                }[];
+                                /** @constant */
+                                tool: "campaign_status";
+                            } | {
+                                slots: {
+                                    /** Format: date-time */
+                                    end: string;
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @constant */
+                                    simulated: true;
+                                    /** Format: date-time */
+                                    start: string;
+                                }[];
+                                /** @constant */
+                                tool: "availability";
+                            } | {
+                                calls: {
+                                    /** Format: uuid */
+                                    agentId: string;
+                                    /** Format: uuid */
+                                    id: string;
+                                    simulated: boolean;
+                                    /** @enum {string} */
+                                    status: "open" | "closed";
+                                }[];
+                                /** @constant */
+                                tool: "call_history";
+                            } | {
+                                revision: number;
+                                /** @constant */
+                                tool: "recall_memory";
+                                topic: string;
+                                value: string | null;
+                            } | {
+                                baseRevision: number;
+                                previous: string | null;
+                                proposed: string | null;
+                                /** @constant */
+                                tool: "propose_memory";
+                                topic: string;
+                            } | {
+                                filename: string;
+                                prospectIds?: string[];
+                                rows: {
+                                    businessName?: string;
+                                    issue?: string;
+                                    row: number;
+                                    /** @enum {string} */
+                                    status: "new" | "existing" | "duplicate" | "invalid";
+                                }[];
+                                /** @constant */
+                                tool: "import_prospects";
+                            };
+                            /** Format: uuid */
+                            conversationId: string;
+                            /** Format: date-time */
+                            createdAt: string;
+                            /** Format: date-time */
+                            decidedAt?: string;
+                            /** @enum {string} */
+                            decision?: "approve" | "reject";
+                            /** Format: uuid */
+                            id: string;
+                            message: string;
+                            reply: string;
+                            sequence: number;
+                            /** @enum {string} */
+                            status: "draft" | "needs_information" | "awaiting_approval" | "scheduled" | "running" | "paused" | "completed" | "failed" | "cancelled";
+                        }[];
+                        title: string;
+                        turns: number;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        version: number;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    deleteBillieConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        deleted: true;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    editBillieConversation: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    archived?: boolean;
+                    title?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agentId: string;
+                        archived: boolean;
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        turns: number;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        version: number;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    sendBillieMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    attachment?: {
+                        filename: string;
+                        text: string;
+                    };
+                    key: string;
+                    message: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        card: {
+                            /** @constant */
+                            tool: "clarify";
+                        } | {
+                            /** @constant */
+                            tool: "search_knowledge";
+                        } | {
+                            /** @constant */
+                            tool: "usage";
+                            usage: {
+                                counts: {
+                                    chatRequests: number;
+                                    knowledgeWrites: number;
+                                    voiceTickets: number;
+                                };
+                                day: string;
+                                limits: {
+                                    chatRequests: number;
+                                    knowledgeWrites: number;
+                                    voiceTickets: number;
+                                };
+                            };
+                        } | {
+                            prospects: {
+                                businessName: string;
+                                eligible: boolean;
+                                /** Format: uuid */
+                                id: string;
+                                permission: ("opt_in_enquiry" | "requested_callback" | "opt_out") | ("none" | "consumed");
+                                score: number;
+                                /** @enum {string} */
+                                source: "research" | "enquiry";
+                                stage: ("qualified" | "contacted" | "won" | "lost") | ("research" | "open");
+                            }[];
+                            /** @constant */
+                            tool: "search_prospects";
+                        } | {
+                            campaigns: {
+                                active: number;
+                                /** Format: uuid */
+                                agentId: string;
+                                budgetCents: number;
+                                concurrency: number;
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                queued: number;
+                                reservedCents: number;
+                                simulated: number;
+                                /** @enum {string} */
+                                simulationScenario?: "services" | "pricing" | "demo";
+                                spentCents: number;
+                                /** @enum {string} */
+                                status: "active" | "stopped";
+                            }[];
+                            /** @constant */
+                            tool: "campaign_status";
+                        } | {
+                            slots: {
+                                /** Format: date-time */
+                                end: string;
+                                /** Format: uuid */
+                                id: string;
+                                /** @constant */
+                                simulated: true;
+                                /** Format: date-time */
+                                start: string;
+                            }[];
+                            /** @constant */
+                            tool: "availability";
+                        } | {
+                            calls: {
+                                /** Format: uuid */
+                                agentId: string;
+                                /** Format: uuid */
+                                id: string;
+                                simulated: boolean;
+                                /** @enum {string} */
+                                status: "open" | "closed";
+                            }[];
+                            /** @constant */
+                            tool: "call_history";
+                        } | {
+                            revision: number;
+                            /** @constant */
+                            tool: "recall_memory";
+                            topic: string;
+                            value: string | null;
+                        } | {
+                            baseRevision: number;
+                            previous: string | null;
+                            proposed: string | null;
+                            /** @constant */
+                            tool: "propose_memory";
+                            topic: string;
+                        } | {
+                            filename: string;
+                            prospectIds?: string[];
+                            rows: {
+                                businessName?: string;
+                                issue?: string;
+                                row: number;
+                                /** @enum {string} */
+                                status: "new" | "existing" | "duplicate" | "invalid";
+                            }[];
+                            /** @constant */
+                            tool: "import_prospects";
+                        };
+                        /** Format: uuid */
+                        conversationId: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        decidedAt?: string;
+                        /** @enum {string} */
+                        decision?: "approve" | "reject";
+                        /** Format: uuid */
+                        id: string;
+                        message: string;
+                        reply: string;
+                        sequence: number;
+                        /** @enum {string} */
+                        status: "draft" | "needs_information" | "awaiting_approval" | "scheduled" | "running" | "paused" | "completed" | "failed" | "cancelled";
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    streamBillieMessage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    attachment?: {
+                        filename: string;
+                        text: string;
+                    };
+                    key: string;
+                    message: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    searchBillieConversations: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @default false */
+                    archived?: boolean;
+                    /** @default  */
+                    query?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agentId: string;
+                        archived: boolean;
+                        /** Format: uuid */
+                        id: string;
+                        title: string;
+                        turns: number;
+                        /** Format: date-time */
+                        updatedAt: string;
+                        version: number;
+                    }[];
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    decideBillieTask: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    attachment?: {
+                        filename: string;
+                        text: string;
+                    };
+                    /** @enum {string} */
+                    decision: "approve" | "reject";
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        card: {
+                            /** @constant */
+                            tool: "clarify";
+                        } | {
+                            /** @constant */
+                            tool: "search_knowledge";
+                        } | {
+                            /** @constant */
+                            tool: "usage";
+                            usage: {
+                                counts: {
+                                    chatRequests: number;
+                                    knowledgeWrites: number;
+                                    voiceTickets: number;
+                                };
+                                day: string;
+                                limits: {
+                                    chatRequests: number;
+                                    knowledgeWrites: number;
+                                    voiceTickets: number;
+                                };
+                            };
+                        } | {
+                            prospects: {
+                                businessName: string;
+                                eligible: boolean;
+                                /** Format: uuid */
+                                id: string;
+                                permission: ("opt_in_enquiry" | "requested_callback" | "opt_out") | ("none" | "consumed");
+                                score: number;
+                                /** @enum {string} */
+                                source: "research" | "enquiry";
+                                stage: ("qualified" | "contacted" | "won" | "lost") | ("research" | "open");
+                            }[];
+                            /** @constant */
+                            tool: "search_prospects";
+                        } | {
+                            campaigns: {
+                                active: number;
+                                /** Format: uuid */
+                                agentId: string;
+                                budgetCents: number;
+                                concurrency: number;
+                                /** Format: uuid */
+                                id: string;
+                                name: string;
+                                queued: number;
+                                reservedCents: number;
+                                simulated: number;
+                                /** @enum {string} */
+                                simulationScenario?: "services" | "pricing" | "demo";
+                                spentCents: number;
+                                /** @enum {string} */
+                                status: "active" | "stopped";
+                            }[];
+                            /** @constant */
+                            tool: "campaign_status";
+                        } | {
+                            slots: {
+                                /** Format: date-time */
+                                end: string;
+                                /** Format: uuid */
+                                id: string;
+                                /** @constant */
+                                simulated: true;
+                                /** Format: date-time */
+                                start: string;
+                            }[];
+                            /** @constant */
+                            tool: "availability";
+                        } | {
+                            calls: {
+                                /** Format: uuid */
+                                agentId: string;
+                                /** Format: uuid */
+                                id: string;
+                                simulated: boolean;
+                                /** @enum {string} */
+                                status: "open" | "closed";
+                            }[];
+                            /** @constant */
+                            tool: "call_history";
+                        } | {
+                            revision: number;
+                            /** @constant */
+                            tool: "recall_memory";
+                            topic: string;
+                            value: string | null;
+                        } | {
+                            baseRevision: number;
+                            previous: string | null;
+                            proposed: string | null;
+                            /** @constant */
+                            tool: "propose_memory";
+                            topic: string;
+                        } | {
+                            filename: string;
+                            prospectIds?: string[];
+                            rows: {
+                                businessName?: string;
+                                issue?: string;
+                                row: number;
+                                /** @enum {string} */
+                                status: "new" | "existing" | "duplicate" | "invalid";
+                            }[];
+                            /** @constant */
+                            tool: "import_prospects";
+                        };
+                        /** Format: uuid */
+                        conversationId: string;
+                        /** Format: date-time */
+                        createdAt: string;
+                        /** Format: date-time */
+                        decidedAt?: string;
+                        /** @enum {string} */
+                        decision?: "approve" | "reject";
+                        /** Format: uuid */
+                        id: string;
+                        message: string;
+                        reply: string;
+                        sequence: number;
+                        /** @enum {string} */
+                        status: "draft" | "needs_information" | "awaiting_approval" | "scheduled" | "running" | "paused" | "completed" | "failed" | "cancelled";
                     };
                 };
             };

@@ -1,4 +1,6 @@
 # Delivery order
+For current work, follow the [Billie MVP acceptance order](BILLIE_MVP_CHECKLIST.md) and [next task](NEXT_TASK.md). The list below records the original foundation sequence. Defer other employees and unrelated work until Billie passes all release gates.
+
 
 1. Preserve website and admin APIs, establish regression tests and CI. See PROGRESS.md for verification.
 2. Rehearse tenant isolation, data mapping and rollback. Keep Express and MongoDB until the owner approves migration.

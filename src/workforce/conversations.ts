@@ -110,6 +110,15 @@ function visibility(who: Principal) {
   return { ...tenant, memberId: who.memberId, agentId: who.agentId };
 }
 
+export async function recentVoice(who: Principal) {
+  if (who.role === "visitor") throw new ApiError(403, "FORBIDDEN", "Access denied");
+  const rows = await Conversation.find({ ...visibility(who), channel: "voice" })
+    .select("_id agentId status simulation").sort({ updatedAt: -1 }).limit(20).lean();
+  return rows.map(row => ({
+    id: row._id, agentId: row.agentId, simulated: Boolean(row.simulation), status: row.status,
+  }));
+}
+
 function scope(who: Principal, id: string) {
   return { ...visibility(who), _id: z.uuid().parse(id) };
 }

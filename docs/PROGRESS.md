@@ -71,3 +71,13 @@ Linked optional outbound callback scenarios and staff-only inbound rehearsals to
 Clean npm ci, contract drift check, lint, strict type checks, build, 168 Vitest tests in 21 files, five mapper tests and full and runtime audits passed. Both audits returned zero known vulnerabilities. The 11 new checks cover concurrent replays, revoked knowledge, access boundaries, cancellation and recovery after a failed voice turn. GitHub Actions passed PRs #1–8. No real telephone media, live model or external calendar was tested.
 
 Next step is to verify recovery of tenant data, opt-out receipts, queue leases and booking keys using a disposable synthetic backup and restore exercise. Keep real data and hosted services out of the exercise. Review the open milestone branches in order before any rollout.
+
+## 2026-12-12 · codex/billie-founder-chat
+
+KWS Flow and Billie now take precedence over other platform work. The nine prerequisite PRs are open. Baseline 7f958d6 passed lint, typecheck, build, SDK drift and 168 application tests.
+
+Implemented founder-only conversation lifecycle, JSON and SSE tasks, a Billie template, bounded read tools, approved private memory across chats, literal search, CSV previews and transactional research intake. Approval requires a separate owner action. The [Stitch integration guide](FRONTEND_INTEGRATION.md) and [checklist](BILLIE_MVP_CHECKLIST.md) distinguish the working sandbox from outstanding integration work.
+
+A clean staged install passed SDK drift, lint, strict type checking, build, 177 Vitest tests in 22 files and five migration tests. Both npm audits reported zero vulnerabilities. Nine new tests cover access denial, duplicate and stale approvals, retrieval injection, import validation, opt-out preservation and a typed client across two chats. No real provider, external campaign or production data was used.
+
+Next implement [targeted discovery through chat](NEXT_TASK.md). Production readiness, live testing and owner review remain open.
