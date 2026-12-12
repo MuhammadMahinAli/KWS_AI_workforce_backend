@@ -16,3 +16,7 @@ Keep Express and MongoDB active. [Evaluate PostgreSQL independently of a Workers
 ## Tenant identity and signed events
 
 Start with server-issued random bearer credentials and a fresh membership lookup on each request. Persist only credential digests. An organization comes from membership, never from a caller-supplied tenant field. Only the local operator CLI can bootstrap owners. Write attempts record action and request IDs without bodies for 90 days. Keep the original cookie separate. Require privileged membership for agent changes and publish immutable snapshots transactionally. Signed mock webhook events enter a deduplicated inbox and have no downstream side effects.
+
+## streaming chat
+
+Pin each conversation to one published version. Scope knowledge to tenant and agent, transcripts to tenant and visitor. Cap history, stream time and daily requests. Count failed and replayed admission attempts for protection. The default adapter is deterministic. Gemini requires explicit server wiring and approval before paid tests.
