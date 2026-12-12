@@ -49,6 +49,7 @@ export function campaignView(campaign: CampaignRecord) {
   return {
     id, name, agentId, status, budgetCents, concurrency, queued, active, simulated, spentCents,
     ...(campaign.simulationScenario && { simulationScenario: campaign.simulationScenario }),
+    ...(campaign.strategyId ? { strategyId: campaign.strategyId, agentVersion: campaign.agentVersion ?? undefined } : {}),
     reservedCents: active * simulationCents,
   };
 }

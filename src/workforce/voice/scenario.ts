@@ -19,16 +19,17 @@ function unavailable() {
 }
 
 // The caller authorizes the simulation and persists its result. No runtime provider or lead data enters this turn.
-export async function runScenario({ organizationId, agentId, scenario }: {
+export async function runScenario({ organizationId, agentId, agentVersion, scenario }: {
   organizationId: string;
   agentId: string;
+  agentVersion?: number;
   scenario: Scenario;
 }) {
   const deadline = Promise.withResolvers<never>();
   const timer = setTimeout(() => deadline.reject(unavailable()), 9_000).unref();
   let bridge: VoiceBridge | undefined;
   try {
-    const agent = await Promise.race([resolveAgent(organizationId, agentId), deadline.promise]);
+    const agent = await Promise.race([resolveAgent(organizationId, agentId, agentVersion), deadline.promise]);
     const chat = new ChatService(new OfflineChatAdapter());
     const messages: Message[] = [];
     const playback = Promise.withResolvers<void>();

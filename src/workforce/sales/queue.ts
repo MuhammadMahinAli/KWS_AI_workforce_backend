@@ -43,6 +43,7 @@ const sip = new MockSipProvider();
 async function reserve(organizationId: string, campaignId: string) {
   return connection.transaction(async session => {
     const campaign = await findCampaign(organizationId, campaignId, session);
+    if (campaign.status === "paused") return null;
     if (campaign.status !== "active") conflict("CAMPAIGN_STOPPED");
     const scope = { organizationId, campaignId };
     const now = new Date();
@@ -84,7 +85,7 @@ async function reserve(organizationId: string, campaignId: string) {
     await job.save({ session });
     return {
       id: job._id, leaseId: job.leaseId, phone: lead.phone,
-      agentId: campaign.agentId, scenario: campaign.simulationScenario,
+      agentId: campaign.agentId, agentVersion: campaign.agentVersion ?? undefined, scenario: campaign.simulationScenario,
     };
   });
 }
@@ -92,7 +93,7 @@ async function reserve(organizationId: string, campaignId: string) {
 export async function simulateNext(organizationId: string, campaignId: string): Promise<JobView | null> {
   const reservation = await reserve(organizationId, campaignId);
   if (!reservation) return null;
-  const { id, leaseId, phone, agentId, scenario } = reservation;
+  const { id, leaseId, phone, agentId, agentVersion, scenario } = reservation;
   // Failures leave a bounded lease. The next sweep retries only this mock job ID.
   let call;
   try {
@@ -102,7 +103,7 @@ export async function simulateNext(organizationId: string, campaignId: string): 
   }
   if (!call.simulated || call.direction !== "outbound") conflict("SIMULATION_REQUIRED");
   // No lead metadata goes to the offline model. Do not hold a write transaction during inference.
-  const turn = scenario ? await runScenario({ organizationId, agentId, scenario }) : undefined;
+  const turn = scenario ? await runScenario({ organizationId, agentId, agentVersion, scenario }) : undefined;
 
   return connection.transaction(async session => {
     const job = await Job.findOne({ organizationId, campaignId, _id: id, status: "reserved", leaseId })
@@ -110,7 +111,7 @@ export async function simulateNext(organizationId: string, campaignId: string): 
     if (!job || !job.leaseUntil || job.leaseUntil <= new Date()) return null;
     const campaign = await findCampaign(organizationId, campaignId, session);
     const lead = await findLead(organizationId, job.leadId, session);
-    if (campaign.status !== "active" || !eligible(lead)) {
+    if (campaign.status === "stopped" || !eligible(lead)) {
       await cancelPending(organizationId, lead._id, session);
       return null;
     }

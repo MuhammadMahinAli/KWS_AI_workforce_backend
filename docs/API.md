@@ -34,3 +34,5 @@ Owner-only conversation creation, list, search, resume, rename, archive, delete,
 The Billie message operations accept the founder instruction “Find 30 aesthetic clinics in Petaling Jaya.” The task card returns a bounded preview from the synthetic directory. An owner approves it via the ordinary Billie decision operation. The follow-up “Research these businesses” shows the saved findings. Staff can fetch one with `GET /v1/leads/{id}/research`. See the [review contract and response example](FRONTEND_INTEGRATION.md#review-targeted-discovery).
 
 The founder command “Prepare a campaign strategy” creates a review task based on the latest approved discovery in that chat. An accepted decision returns a strategy ID. `GET /v1/billie/strategies/{id}` returns one immutable revision to an organization owner. See the [Stitch Strategy and Review contract](FRONTEND_INTEGRATION.md#strategy-and-review).
+
+Versioned campaign drafts, dry run, approval and launch, and pausing or resuming an existing simulation are described in the [Calls campaign contract](FRONTEND_INTEGRATION.md#calls-campaign-draft-and-launch).

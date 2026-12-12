@@ -18,7 +18,8 @@ export const leadResponse = leadSchema.pick({ businessName: true, source: true }
 });
 const campaignInput = campaignSchema.extend({ agentId: z.uuid() });
 export const campaignResponse = campaignInput.extend({
-  id: z.uuid(), status: z.enum(["active", "stopped"]),
+  id: z.uuid(), status: z.enum(["active", "paused", "stopped"]),
+  strategyId: z.uuid().optional(), agentVersion: z.int().positive().optional(),
   queued: count, active: count, simulated: count, spentCents: count, reservedCents: count,
 });
 export const jobResponse = callbackSchema.omit({ key: true }).extend({
@@ -73,6 +74,12 @@ export function registerSales(router: Router) {
   endpoint(router, {
     method: "get", path: "/campaigns/:id", name: "getCampaign", response: campaignResponse,
   }, staff, ({ org, id }) => sales.getCampaign(org, id));
+  endpoint(router, {
+    method: "post", path: "/campaigns/:id/pause", name: "pauseCampaign", response: campaignResponse,
+  }, owners, ({ org, id }) => sales.pauseCampaign(org, id, true));
+  endpoint(router, {
+    method: "post", path: "/campaigns/:id/resume", name: "resumeCampaign", response: campaignResponse,
+  }, owners, ({ org, id }) => sales.pauseCampaign(org, id, false));
   endpoint(router, {
     method: "post", path: "/campaigns/:id/stop", name: "stopCampaign", response: campaignResponse,
   }, operators, ({ org, id }) => sales.stopCampaign(org, id));
