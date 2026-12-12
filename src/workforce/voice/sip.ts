@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 
+export const scenarios = ["services", "pricing", "demo"] as const;
+
 export interface SipCall {
   callId: string;
   direction: "inbound" | "outbound";

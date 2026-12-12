@@ -51,6 +51,7 @@ export function registerTools(router: Router, conversations: Conversations) {
     response: z.union([z.array(slotResponse), handoff, leadResponse, appointmentResponse, jobResponse]),
   }, operators, async ({ who, org, id, body }) => {
     const session = await conversations.get(who, id);
+    if (session.simulation) throw new ApiError(403, "SIMULATION_ONLY", "Rehearsals cannot authorize tools");
     const agent = await resolveAgent(org, session.agentId, session.version);
     if (!agent.tools.includes(body.tool)) throw new ApiError(403, "TOOL_DISABLED", "Tool disabled for this release");
     if (session.status !== "open" && body.tool !== "record_opt_out") {

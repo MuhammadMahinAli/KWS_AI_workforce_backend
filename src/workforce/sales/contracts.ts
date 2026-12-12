@@ -1,3 +1,4 @@
+import { scenarios } from "../voice/sip";
 import { z } from "zod";
 import type { CampaignRecord, LeadRecord, JobRecord } from "./models";
 
@@ -21,6 +22,7 @@ export const stageSchema = z.strictObject({
 export const campaignSchema = z.strictObject({
   name: z.string().trim().min(1).max(120),
   agentId: reference,
+  simulationScenario: z.enum(scenarios).optional(),
   budgetCents: z.number().int().positive().max(1_000_000),
   concurrency: z.number().int().positive().max(20),
 });
@@ -46,12 +48,16 @@ export function campaignView(campaign: CampaignRecord) {
   const { _id: id, name, agentId, status, budgetCents, concurrency, queued, active, simulated, spentCents } = campaign;
   return {
     id, name, agentId, status, budgetCents, concurrency, queued, active, simulated, spentCents,
+    ...(campaign.simulationScenario && { simulationScenario: campaign.simulationScenario }),
     reservedCents: active * simulationCents,
   };
 }
 export function jobView(job: JobRecord) {
   const { _id: id, campaignId, leadId, status, scheduledAt, callId } = job;
-  return { id, campaignId, leadId, status, scheduledAt: scheduledAt.toISOString(), callId: callId ?? null };
+  return {
+    id, campaignId, leadId, status, scheduledAt: scheduledAt.toISOString(), callId: callId ?? null,
+    ...(job.conversationId && { conversationId: job.conversationId }),
+  };
 }
 
 export type LeadView = ReturnType<typeof leadView>;

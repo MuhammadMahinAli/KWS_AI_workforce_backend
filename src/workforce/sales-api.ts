@@ -22,7 +22,7 @@ export const campaignResponse = campaignInput.extend({
 });
 export const jobResponse = callbackSchema.omit({ key: true }).extend({
   id: z.uuid(), status: z.enum(["queued", "reserved", "simulated", "cancelled"]),
-  callId: z.string().nullable(),
+  callId: z.string().nullable(), conversationId: z.uuid().optional(),
 });
 export const slotResponse = z.strictObject({
   id: z.uuid(), start: z.iso.datetime(), end: z.iso.datetime(), simulated: z.literal(true),

@@ -1,6 +1,8 @@
 import { randomUUID } from "node:crypto";
 import { connection, type ClientSession } from "mongoose";
 import { ApiError } from "../errors";
+import { saveSimulatedCall } from "../conversations";
+import { runScenario } from "../voice/scenario";
 import { MockSipProvider } from "../voice/sip";
 import { eligible, jobView, simulationCents, type JobView } from "./contracts";
 import { Campaign, Job, Lead } from "./models";
@@ -80,14 +82,17 @@ async function reserve(organizationId: string, campaignId: string) {
     // Concurrent workers must write the same campaign row to acquire a slot.
     await campaign.save({ session });
     await job.save({ session });
-    return { id: job._id, leaseId: job.leaseId, phone: lead.phone };
+    return {
+      id: job._id, leaseId: job.leaseId, phone: lead.phone,
+      agentId: campaign.agentId, scenario: campaign.simulationScenario,
+    };
   });
 }
 
 export async function simulateNext(organizationId: string, campaignId: string): Promise<JobView | null> {
   const reservation = await reserve(organizationId, campaignId);
   if (!reservation) return null;
-  const { id, leaseId, phone } = reservation;
+  const { id, leaseId, phone, agentId, scenario } = reservation;
   // Failures leave a bounded lease. The next sweep retries only this mock job ID.
   let call;
   try {
@@ -95,7 +100,9 @@ export async function simulateNext(organizationId: string, campaignId: string): 
   } catch {
     throw new ApiError(503, "SIMULATOR_UNAVAILABLE", "Simulation temporarily unavailable.");
   }
-  if (!call.simulated) conflict("SIMULATION_REQUIRED");
+  if (!call.simulated || call.direction !== "outbound") conflict("SIMULATION_REQUIRED");
+  // No lead metadata goes to the offline model. Do not hold a write transaction during inference.
+  const turn = scenario ? await runScenario({ organizationId, agentId, scenario }) : undefined;
 
   return connection.transaction(async session => {
     const job = await Job.findOne({ organizationId, campaignId, _id: id, status: "reserved", leaseId })
@@ -106,6 +113,11 @@ export async function simulateNext(organizationId: string, campaignId: string): 
     if (campaign.status !== "active" || !eligible(lead)) {
       await cancelPending(organizationId, lead._id, session);
       return null;
+    }
+    if (turn && scenario) {
+      const saved = await saveSimulatedCall({ organizationId, agentId },
+        { direction: "outbound", callId: call.callId, scenario }, turn, session);
+      job.conversationId = saved.id;
     }
     lead.permission = "consumed";
     campaign.active--;
