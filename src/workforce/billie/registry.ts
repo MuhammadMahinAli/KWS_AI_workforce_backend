@@ -1,14 +1,14 @@
 import { resolveAgent } from "../agents";
 import { BookingService } from "../booking";
-import { ChatService, OfflineChatAdapter } from "../chat";
+import { ChatService, knowledgeDocument, OfflineChatAdapter } from "../chat";
 import type { Principal } from "../identity";
 import { SalesService } from "../sales";
 import { discoveryCard, previewDiscovery, readResearchBatch, targeting } from "../sales/discovery";
 import { reportAttempt } from "../sales/attempt-report";
 import { listAttempts } from "../sales/attempts";
 import { z } from "zod";
-import { usage } from "../usage";
-import { memoryValue, topicSchema, type Plan, type Upload } from "./contracts";
+import { reserve, usage } from "../usage";
+import { card, memoryValue, topicSchema, type Plan, type Upload } from "./contracts";
 import { previewImport } from "./import";
 import { Memory, Task } from "./models";
 import { draftStrategy } from "./strategy";
@@ -95,6 +95,25 @@ const tools: {
     },
   },
   {
+    match: /^(?:propose public knowledge|teach billie)\s+([^:\n]{1,160})\s*:\s*([\s\S]+)$/i,
+    async prepare({ who, agentId }, parts) {
+      const parsed = knowledgeDocument.safeParse({ source: parts[1], text: parts[2] });
+      if (!parsed.success) return clarify("Provide a source title and the exact content to review.");
+      const organizationId = who.organizationId;
+      const current = await knowledge.sourceRevision({ organizationId, agentId }, parsed.data.source);
+      if (current && !current.compatible) return clarify("The source uses another embedding provider. Choose a new source title.");
+      await reserve(organizationId, "knowledgeWrites");
+      return {
+        status: "awaiting_approval",
+        card: {
+          tool: "propose_knowledge", agentId, visibility: "agent_answers", mode: "offline",
+          document: parsed.data, current,
+        },
+        reply: "Review this exact text before publishing it as a source for the selected agent’s offline answers.",
+      };
+    },
+  },
+  {
     match: /^(?:remember|update memory)\s+([^:\n]{1,80}?)\s*:\s*([\s\S]+)$/i,
     prepare: (input, match) => memory(input, match[1], memoryValue.parse(match[2])),
   },
@@ -136,6 +155,29 @@ const tools: {
       const slots = (await calendar.availability(who.organizationId)).slice(0, 20);
       return { status: "completed", reply: "These are simulated openings. No appointment has been booked.",
         card: { tool: "availability", slots } };
+    },
+  },
+  {
+    match: /^learn from this call[.!?]?$/i,
+    async prepare({ who, conversationId, agentId }) {
+      const prior = await Task.findOne({
+        organizationId: who.organizationId, agentId, conversationId, "card.tool": "analyze_call",
+      }).select("card").sort({ sequence: -1 }).lean();
+      const analysis = prior && card.parse(prior.card);
+      if (!analysis || analysis.tool !== "analyze_call") return clarify("Open a call report in this chat first.");
+      const report = await reportAttempt(who, analysis.report.attempt.id);
+      if (report.transcriptStatus !== "available" || report.attempt.agentId !== agentId) {
+        return clarify("Choose a call report for this agent that still has transcript evidence.");
+      }
+      return {
+        status: "completed",
+        card: {
+          tool: "suggest_learning", report, publicationRequired: true,
+          proposedChange: "Check the question and answer against the current service documentation. " +
+            "If a fact needs clarification, draft the exact approved wording with its source for owner review.",
+        },
+        reply: "I saved a review suggestion based on these transcript excerpts. Use Propose public knowledge to submit verified wording.",
+      };
     },
   },
   {

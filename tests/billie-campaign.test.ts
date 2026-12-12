@@ -94,6 +94,13 @@ it("reviews consent, launches once and dispatches one approved mock callback on 
       topic: "demo", transcriptStatus: "available", customerIntent: "unverified",
     },
   });
+  const learning = await api.post("/v1/billie/conversations/" + thread + "/messages").set(owner)
+    .send({ message: "Learn from this call", key: randomUUID() }).expect(200);
+  expect(learning.body.card).toMatchObject({
+    tool: "suggest_learning", publicationRequired: true,
+    report: { attempt: { conversationId: result.body.conversationId }, topic: "demo" },
+  });
+  await api.get("/v1/billie/approvals").set(owner).expect(200, []);
   await dispatch().expect(200, "null");
   expect((await sales.getLead(organizationId, leads[0])).permission).toBe("consumed");
   expect((await sales.getLead(organizationId, leads[1])).permission).toBe("opt_out");

@@ -42,3 +42,5 @@ Versioned campaign drafts, dry run, approval and launch, and pausing or resuming
 Owner-only follow-up draft, list, approval and cancellation are described in the [Follow-up review contract](FRONTEND_INTEGRATION.md#follow-up-review). Approval requires a prior completed attempt plus independent, current callback request evidence.
 
 The founder's `GET /v1/billie/dashboard` and `GET /v1/billie/action-center` aggregate scoped simulation data and pending decisions. The [Stitch Today contract](FRONTEND_INTEGRATION.md#today-and-action-center) defines dates, counts and links.
+
+Founder messages support plain-text knowledge proposals and learning suggestions based on an opened call report. Owners decide each publication through the existing task decision endpoint. See [Review public agent knowledge](FRONTEND_INTEGRATION.md#review-public-agent-knowledge).

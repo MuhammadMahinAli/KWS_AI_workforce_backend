@@ -89,6 +89,8 @@ The command matcher handles an optional Billie or please prefix. Unsupported com
 
 | Example | Card and behavior |
 | --- | --- |
+| Teach Billie service guide: Approved sample text | `propose_knowledge`. Review exact text and current source revision before offline publication |
+| Learn from this call | `suggest_learning`. Review evidence from a call report previously opened in this chat |
 | Ask what services are available? | `search_knowledge`. Search approved offline documents for the selected agent. “Ask tell me more” reuses the last knowledge question |
 | Remember demo format: remote | `propose_memory`. Review an owner-only, agent-scoped revision |
 | Recall demo format | `recall_memory`. Only approved, active values are returned |
@@ -105,6 +107,14 @@ The command matcher handles an optional Billie or please prefix. Unsupported com
 | Show usage and costs | `usage`. UTC admission counters and caps. No provider invoice |
 
 For a CSV preview, use `{"message":"Import this CSV","key":"test-upload","attachment":{"filename":"demo.csv","text":"businessName,phone\nSynthetic Studio,+12025550125"}}`. Use plain UTF-8, the two exact headers, at most 25 data rows and 12,000 bytes. No server file path or URL is accepted. Preview rows show the logical CSV record number, business name where valid, and `new`, `existing`, `duplicate` or `invalid`. Invalid rows block the entire import. Correct the input and preview under a new key. On approval include the identical attachment in the decision body. The server verifies its digest. After a refresh the user may need to reselect the file. Only newly offered rows are processed. A successful card includes `prospectIds`. E.164 formatting is not proof of identity, reachability or consent.
+
+### Review public agent knowledge
+
+Send `Teach Billie services: Our sample services include appointment reminders.` with a new message key. The card contains the agent, source title, text and current revision. Render the exact text for owner review. `visibility: "agent_answers"` indicates that approved content can be retrieved in the agent's website and rehearsal responses in offline mode. Submit `{"decision":"approve"}` to the existing task decision endpoint. A successful decision includes the published source ID and version. A changed or revoked source returns 409 `STALE_KNOWLEDGE`. Start a fresh proposal after refreshing the source. Rejection leaves the index unchanged. The normal `/knowledge/documents/{id}/revoke` operation disables retrieval.
+
+The command uses the existing 4,000-character message limit. It shares the daily knowledge admission limit. It supports plain text. Sources indexed with a different embedding provider require a separate approved workflow. Use private memory for information that should stay within founder chat.
+
+Open a rehearsal report in Billie and send “Learn from this call” to create a `suggest_learning` card. It links timed excerpts to a human review suggestion. A suggestion can inform a new public knowledge proposal after a person verifies the claims.
 
 ### Review targeted discovery
 

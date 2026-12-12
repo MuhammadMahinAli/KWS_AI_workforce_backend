@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { model, Schema } from "mongoose";
+import { model, Schema, type ClientSession } from "mongoose";
 import { z } from "zod";
 import { ApiError } from "../errors";
 import { ChatAdapter, ChatTurn, Evidence, OfflineChatAdapter, terms } from "./provider";
@@ -11,10 +11,15 @@ export { GeminiAdapter } from "./gemini";
 const identifier = z.string().min(1).max(128).regex(/^\S+$/);
 const scopeSchema = z.object({ organizationId: identifier, agentId: identifier });
 export type ChatScope = z.infer<typeof scopeSchema>;
-const documentSchema = z.object({
+export const knowledgeDocument = z.object({
   source: z.string().trim().min(1).max(160),
   text: z.string().trim().min(1).max(8000),
 });
+export const knowledgeRevision = z.strictObject({
+  id: z.uuid(), version: z.int().positive(), active: z.boolean(), compatible: z.boolean(),
+});
+type Revision = z.infer<typeof knowledgeRevision>;
+
 const turnSchema = z.object({
   instructions: z.string().max(8000),
   message: z.string().trim().min(1).max(4000),
@@ -78,14 +83,33 @@ function retrievalQuery({ message, history }: Pick<ChatTurn, "message" | "histor
 export class ChatService {
   constructor(private readonly adapter: ChatAdapter = new OfflineChatAdapter()) {}
 
+  async sourceRevision(scope: ChatScope, source: string): Promise<Revision | null> {
+    const key = { ...scopeSchema.parse(scope), source: knowledgeDocument.shape.source.parse(source) };
+    const row = await Knowledge.findOne(key).select("revision version active embeddingSpace").lean();
+    if (!row) return null;
+    return { id: row.revision, version: row.version, active: row.active,
+      compatible: row.embeddingSpace === this.adapter.embeddingSpace };
+  }
+
   /** The caller must authorize approval of this source for this exact agent. */
-  async putDocument(scope: ChatScope, doc: z.input<typeof documentSchema>) {
-    const { source, text } = documentSchema.parse(doc);
+  async putDocument(scope: ChatScope, doc: z.input<typeof knowledgeDocument>,
+    approval?: { expected: Revision | null; session: ClientSession }) {
+    const { source, text } = knowledgeDocument.parse(doc);
     const key = { ...scopeSchema.parse(scope), source };
     const embeddingSpace = this.adapter.embeddingSpace;
     const digest = createHash("sha256").update(text).digest("hex");
-    const current = await Knowledge.findOne(key).select("-chunks").lean();
-    if (current?.active && current.digest === digest && current.embeddingSpace === embeddingSpace) {
+    const session = approval?.session;
+    const current = await Knowledge.findOne(key).select("-chunks").session(session ?? null).lean();
+    if (approval) {
+      const { expected } = approval;
+      const changed = current
+        ? current.revision !== expected?.id || current.version !== expected.version || current.active !== expected.active
+        : expected !== null;
+      if (changed || (current && current.embeddingSpace !== embeddingSpace)) {
+        throw new ApiError(409, "STALE_KNOWLEDGE", "Review the current source revision again.");
+      }
+    }
+    if (!approval && current?.active && current.digest === digest && current.embeddingSpace === embeddingSpace) {
       return { id: current.revision, version: current.version };
     }
 
@@ -104,17 +128,18 @@ export class ChatService {
     if (current) {
       const result = await Knowledge.updateOne(
         { ...key, revision: current.revision, active: current.active },
-        { $set: fields },
+        { $set: fields }, { session },
       );
       if (result.matchedCount) return { id: revision, version };
     } else {
       try {
-        await Knowledge.create({ ...key, ...fields });
+        await new Knowledge({ ...key, ...fields }).save({ session });
         return { id: revision, version };
       } catch (error) {
-        if (!(error instanceof Error && "code" in error && error.code === 11000)) throw error;
+        if (session || !(error instanceof Error && "code" in error && error.code === 11000)) throw error;
       }
     }
+    if (session) throw new ApiError(409, "STALE_KNOWLEDGE", "Review the current source revision again.");
     const duplicate = await Knowledge.findOne({ ...key, active: true, digest, embeddingSpace })
       .select("revision version").lean();
     if (duplicate) return { id: duplicate.revision, version: duplicate.version };
