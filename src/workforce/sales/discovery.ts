@@ -141,12 +141,14 @@ export async function approveDiscovery(organizationId: string, taskId: string,
   return ids;
 }
 
-export async function readResearchBatch(organizationId: string, ids: string[]) {
+export async function readResearchBatch(organizationId: string, ids: string[], session?: ClientSession) {
   const leadIds = z.array(z.uuid()).min(1).max(50).parse(ids);
-  const [records, leads] = await Promise.all([
-    Evidence.find({ organizationId, leadId: { $in: leadIds } }).lean(),
-    Lead.find({ organizationId, _id: { $in: leadIds } }).select("+phone").lean(),
-  ]);
+  const evidenceQuery = Evidence.find({ organizationId, leadId: { $in: leadIds } }).lean();
+  const leadQuery = Lead.find({ organizationId, _id: { $in: leadIds } }).select("+phone").lean();
+  // MongoDB requires sequential reads on a transaction session.
+  const [records, leads] = session
+    ? [await evidenceQuery.session(session), await leadQuery.session(session)]
+    : await Promise.all([evidenceQuery, leadQuery]);
   const byId = new Map(leads.map(lead => [lead._id, lead]));
   const findings = new Map(records.map(record => [record.leadId, record.finding]));
   return leadIds.map(leadId => {

@@ -45,3 +45,7 @@ Initialize collections and indexes before routing requests. Existing records nee
 ProspectEvidence stores the organization, prospect, discovery task, source reference and validated finding. Unique indexes enforce one finding per prospect and one use of each fixture reference per organization. Approval inserts leads, findings and the review in one transaction. The finding survives chat deletion. No backfill is required.
 
 Pending previews hold reserved fictional numbers in a private task field. The server removes that field when approval or rejection commits. The original CRM phone remains protected by the lead projection. Evidence views recalculate current suppression and eligibility from the lead. Task cards show data as of the turn.
+
+### Approved strategy revisions
+
+BillieStrategy stores the reviewed plan, agent release, source discovery task, review task, approver and approval time. Unique indexes scope revisions to the organization and discovery task and enforce one strategy per review. Saving a revision commits in the owner decision transaction. Retrieving a version requires owner membership. Store review-time contact status for audit and fetch current eligibility before a future execution. The additive collection requires index initialization.

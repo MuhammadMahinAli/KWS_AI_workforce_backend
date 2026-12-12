@@ -7,6 +7,8 @@ import {
 } from "./contracts";
 import { approvals, decide, edit, history, list, remove, send, start } from "./service";
 
+import { getStrategy, strategyView } from "./strategy";
+
 const threads = "/billie/conversations";
 const thread = threads + "/:id";
 
@@ -37,6 +39,9 @@ export function registerBillie(router: Router) {
   endpoint(router, {
     method: "post", path: thread + "/stream", name: "streamBillieMessage", body: sendMessage, stream: true,
   }, owners, ({ who, id, body, res }) => replyStream(res, id, (signal, delta) => send(who, id, body, signal, delta)));
+  endpoint(router, {
+    method: "get", path: "/billie/strategies/:id", name: "getBillieStrategy", response: strategyView,
+  }, owners, ({ org, id }) => getStrategy(org, id));
   endpoint(router, {
     method: "get", path: "/billie/approvals", name: "pendingBillieApprovals", response: z.array(taskView),
   }, owners, ({ who }) => approvals(who));

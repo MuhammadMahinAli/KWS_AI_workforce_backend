@@ -8,6 +8,7 @@ import { usage } from "../usage";
 import { memoryValue, topicSchema, type Plan, type Upload } from "./contracts";
 import { previewImport } from "./import";
 import { Memory, Task } from "./models";
+import { draftStrategy } from "./strategy";
 import { recentVoice } from "../conversations";
 
 const calendar = new BookingService();
@@ -40,6 +41,16 @@ async function memory(input: Context, key: string, proposed?: string | null): Pr
   };
 }
 
+async function latestDiscovery({ who, agentId, conversationId }: Context) {
+  const prior = await Task.findOne({
+    organizationId: who.organizationId, agentId, conversationId,
+    "card.tool": "discover_businesses", decision: "approve", status: "completed",
+  }).select("card").sort({ sequence: -1 }).lean();
+  if (!prior) return null;
+  const leadIds = discoveryCard.parse(prior.card).prospectIds;
+  return leadIds?.length ? { discoveryTaskId: prior._id, leadIds } : null;
+}
+
 // Only a whole founder instruction selects an operation. No model, attachment or stored text enters this parser.
 const tools: {
   match: RegExp;
@@ -47,17 +58,28 @@ const tools: {
 }[] = [
   {
     match: /^(?:research these businesses|show (?:the )?research)[.!?]?$/i,
-    async prepare({ who, conversationId, agentId }) {
-      const prior = await Task.findOne({
-        organizationId: who.organizationId, agentId, conversationId,
-        "card.tool": "discover_businesses", decision: "approve", status: "completed",
-      }).select("card").sort({ sequence: -1 }).lean();
-      const ids = prior && discoveryCard.parse(prior.card).prospectIds;
-      if (!ids?.length) return clarify("Approve a discovery preview in this chat first.");
-      const reports = await readResearchBatch(who.organizationId, ids);
+    async prepare(input) {
+      const source = await latestDiscovery(input);
+      if (!source) return clarify("Approve a discovery preview in this chat first.");
+      const reports = await readResearchBatch(input.who.organizationId, source.leadIds);
       return {
         status: "completed", card: { tool: "research_businesses", reports },
         reply: "Here is the saved evidence for your latest approved fictional leads. Validate possible impacts with the business.",
+      };
+    },
+  },
+  {
+    match: /^(?:prepare|draft) (?:a |the )?(?:campaign strategy|call strategies)[.!?]?$/i,
+    async prepare(input) {
+      const source = await latestDiscovery(input);
+      if (!source) return clarify("Approve a discovery preview in this chat first.");
+      const draft = await draftStrategy(input.who.organizationId, {
+        ...source, agentId: input.agentId, agentVersion: input.version,
+      });
+      if (!draft) return clarify("All prospects in that discovery have opted out.");
+      return {
+        status: "awaiting_approval", card: { tool: "prepare_strategy", draft },
+        reply: "Review the possible business issues and proposed questions. This approval saves a strategy for planning.",
       };
     },
   },

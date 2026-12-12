@@ -340,6 +340,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/billie/strategies/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBillieStrategy"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/billie/tasks/{id}/decision": {
         parameters: {
             query?: never;
@@ -1915,6 +1931,40 @@ export interface operations {
                             /** @constant */
                             tool: "discover_businesses";
                         } | {
+                            /** Format: uuid */
+                            approvedId?: string;
+                            draft: {
+                                /** Format: uuid */
+                                agentId: string;
+                                agentVersion: number;
+                                close: string;
+                                /** Format: uuid */
+                                discoveryTaskId: string;
+                                existingSolution: string;
+                                objection: string;
+                                opening: string;
+                                prospects: {
+                                    businessName: string;
+                                    /** @enum {string} */
+                                    contactStatus: "research_only" | "consent_recorded";
+                                    evidence: string;
+                                    /** Format: uuid */
+                                    leadId: string;
+                                    observation: string;
+                                    /** Format: date-time */
+                                    observedAt: string;
+                                    possibleImpact: string;
+                                    question: string;
+                                    /** @constant */
+                                    source: "synthetic";
+                                    sourceRef: string;
+                                }[];
+                                revision: number;
+                                suppressedCount: number;
+                            };
+                            /** @constant */
+                            tool: "prepare_strategy";
+                        } | {
                             reports: {
                                 contact: {
                                     authorized: boolean;
@@ -2228,6 +2278,40 @@ export interface operations {
                                 };
                                 /** @constant */
                                 tool: "discover_businesses";
+                            } | {
+                                /** Format: uuid */
+                                approvedId?: string;
+                                draft: {
+                                    /** Format: uuid */
+                                    agentId: string;
+                                    agentVersion: number;
+                                    close: string;
+                                    /** Format: uuid */
+                                    discoveryTaskId: string;
+                                    existingSolution: string;
+                                    objection: string;
+                                    opening: string;
+                                    prospects: {
+                                        businessName: string;
+                                        /** @enum {string} */
+                                        contactStatus: "research_only" | "consent_recorded";
+                                        evidence: string;
+                                        /** Format: uuid */
+                                        leadId: string;
+                                        observation: string;
+                                        /** Format: date-time */
+                                        observedAt: string;
+                                        possibleImpact: string;
+                                        question: string;
+                                        /** @constant */
+                                        source: "synthetic";
+                                        sourceRef: string;
+                                    }[];
+                                    revision: number;
+                                    suppressedCount: number;
+                                };
+                                /** @constant */
+                                tool: "prepare_strategy";
                             } | {
                                 reports: {
                                     contact: {
@@ -2549,6 +2633,40 @@ export interface operations {
                             /** @constant */
                             tool: "discover_businesses";
                         } | {
+                            /** Format: uuid */
+                            approvedId?: string;
+                            draft: {
+                                /** Format: uuid */
+                                agentId: string;
+                                agentVersion: number;
+                                close: string;
+                                /** Format: uuid */
+                                discoveryTaskId: string;
+                                existingSolution: string;
+                                objection: string;
+                                opening: string;
+                                prospects: {
+                                    businessName: string;
+                                    /** @enum {string} */
+                                    contactStatus: "research_only" | "consent_recorded";
+                                    evidence: string;
+                                    /** Format: uuid */
+                                    leadId: string;
+                                    observation: string;
+                                    /** Format: date-time */
+                                    observedAt: string;
+                                    possibleImpact: string;
+                                    question: string;
+                                    /** @constant */
+                                    source: "synthetic";
+                                    sourceRef: string;
+                                }[];
+                                revision: number;
+                                suppressedCount: number;
+                            };
+                            /** @constant */
+                            tool: "prepare_strategy";
+                        } | {
                             reports: {
                                 contact: {
                                     authorized: boolean;
@@ -2811,6 +2929,69 @@ export interface operations {
             };
         };
     };
+    getBillieStrategy: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agentId: string;
+                        agentVersion: number;
+                        /** Format: date-time */
+                        approvedAt: string;
+                        close: string;
+                        /** Format: uuid */
+                        discoveryTaskId: string;
+                        existingSolution: string;
+                        /** Format: uuid */
+                        id: string;
+                        objection: string;
+                        opening: string;
+                        prospects: {
+                            businessName: string;
+                            /** @enum {string} */
+                            contactStatus: "research_only" | "consent_recorded";
+                            evidence: string;
+                            /** Format: uuid */
+                            leadId: string;
+                            observation: string;
+                            /** Format: date-time */
+                            observedAt: string;
+                            possibleImpact: string;
+                            question: string;
+                            /** @constant */
+                            source: "synthetic";
+                            sourceRef: string;
+                        }[];
+                        revision: number;
+                        suppressedCount: number;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     decideBillieTask: {
         parameters: {
             query?: never;
@@ -2870,6 +3051,40 @@ export interface operations {
                             };
                             /** @constant */
                             tool: "discover_businesses";
+                        } | {
+                            /** Format: uuid */
+                            approvedId?: string;
+                            draft: {
+                                /** Format: uuid */
+                                agentId: string;
+                                agentVersion: number;
+                                close: string;
+                                /** Format: uuid */
+                                discoveryTaskId: string;
+                                existingSolution: string;
+                                objection: string;
+                                opening: string;
+                                prospects: {
+                                    businessName: string;
+                                    /** @enum {string} */
+                                    contactStatus: "research_only" | "consent_recorded";
+                                    evidence: string;
+                                    /** Format: uuid */
+                                    leadId: string;
+                                    observation: string;
+                                    /** Format: date-time */
+                                    observedAt: string;
+                                    possibleImpact: string;
+                                    question: string;
+                                    /** @constant */
+                                    source: "synthetic";
+                                    sourceRef: string;
+                                }[];
+                                revision: number;
+                                suppressedCount: number;
+                            };
+                            /** @constant */
+                            tool: "prepare_strategy";
                         } | {
                             reports: {
                                 contact: {
