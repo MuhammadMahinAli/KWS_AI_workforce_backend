@@ -39,3 +39,9 @@ All four models are scoped by organization. Only an authenticated owner can acce
 - BillieReview records task ID, action, decision, approver and time without importing the conversation text. One decision per organization and task survives chat deletion for 90 days, subject to MongoDB TTL cleanup.
 
 Initialize collections and indexes before routing requests. Existing records need no conversion. Deleting a thread removes its tasks transactionally. Memory revisions and CRM records persist independently. Disable is logical and preserves the older values. A production deletion policy remains open. Roll back by disabling founder routes and restoring the previous compatible image. Leave new collections intact.
+
+### Reviewed discovery evidence
+
+ProspectEvidence stores the organization, prospect, discovery task, source reference and validated finding. Unique indexes enforce one finding per prospect and one use of each fixture reference per organization. Approval inserts leads, findings and the review in one transaction. The finding survives chat deletion. No backfill is required.
+
+Pending previews hold reserved fictional numbers in a private task field. The server removes that field when approval or rejection commits. The original CRM phone remains protected by the lead projection. Evidence views recalculate current suppression and eligibility from the lead. Task cards show data as of the turn.

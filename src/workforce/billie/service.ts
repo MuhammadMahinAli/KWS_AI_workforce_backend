@@ -3,6 +3,7 @@ import type { z } from "zod";
 import { missing, resolveAgent } from "../agents";
 import { ApiError } from "../errors";
 import { digest, stillActive, type Principal } from "../identity";
+import { approveDiscovery } from "../sales/discovery";
 import { literalPattern } from "../search";
 import { reserve } from "../usage";
 import {
@@ -137,7 +138,7 @@ export async function decide(who: Principal, id: string, input: z.infer<typeof d
   const filter = { ...scope, _id: id };
   try {
     return await connection.transaction(async session => {
-      const task = await Task.findOne(filter).session(session) ?? missing();
+      const task = await Task.findOne(filter).select("+discoveryPhones").session(session) ?? missing();
       const data = card.parse(task.card);
       const approve = input.decision === "approve";
       if (input.attachment && (!approve || data.tool !== "import_prospects" ||
@@ -156,6 +157,10 @@ export async function decide(who: Principal, id: string, input: z.infer<typeof d
           await new Memory({ ...topic, revision: data.baseRevision + 1, value: data.proposed,
             sourceTaskId: id, approvedBy: who.memberId }).save({ session });
           task.reply = data.proposed === null ? "Private memory disabled." : "Private memory approved.";
+        } else if (data.tool === "discover_businesses") {
+          const prospectIds = await approveDiscovery(who.organizationId, id, data, task.discoveryPhones ?? [], session);
+          task.card = { ...data, prospectIds };
+          task.reply = "Fictional prospects saved for research. No outreach is authorized.";
         } else if (data.tool === "import_prospects") {
           if (!input.attachment) conflict();
           const prospectIds = await applyImport(who.organizationId, id, input.attachment, data.rows, session);
@@ -163,6 +168,7 @@ export async function decide(who: Principal, id: string, input: z.infer<typeof d
           task.reply = "Prospect records saved. No calling permission was granted.";
         } else conflict();
       } else task.reply = "Proposal rejected. No changes were applied.";
+      task.discoveryPhones = undefined;
       task.status = approve ? "completed" : "cancelled";
       task.decision = input.decision;
       task.decidedAt = new Date();

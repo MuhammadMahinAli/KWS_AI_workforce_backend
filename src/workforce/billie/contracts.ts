@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { chatMessageSchema } from "../conversations";
 import { campaignResponse, leadResponse, slotResponse } from "../sales-api";
+import { discoveryCard, researchView } from "../sales/discovery";
 import { usageView } from "../usage";
 
 const title = z.string().trim().min(1).max(120);
@@ -29,6 +30,8 @@ export const prospectRow = z.strictObject({
 export const taskStates = ["draft", "needs_information", "awaiting_approval", "scheduled", "running",
   "paused", "completed", "failed", "cancelled"] as const;
 export const card = z.discriminatedUnion("tool", [
+  discoveryCard,
+  z.strictObject({ tool: z.literal("research_businesses"), reports: z.array(researchView).max(50) }),
   z.strictObject({ tool: z.literal("clarify") }),
   z.strictObject({ tool: z.literal("search_knowledge") }),
   z.strictObject({ tool: z.literal("usage"), usage: usageView }),
@@ -51,5 +54,6 @@ export const taskView = z.strictObject({
   decision: z.enum(["approve", "reject"]).optional(), decidedAt: z.iso.datetime().optional(),
 });
 export const historyView = threadView.extend({ tasks: z.array(taskView) });
-export type Plan = Pick<z.infer<typeof taskView>, "status" | "reply" | "card">;
+export type Plan = Pick<z.infer<typeof taskView>, "status" | "reply" | "card">
+  & { discoveryPhones?: string[] };
 export type Upload = z.infer<typeof attachment>;

@@ -4,14 +4,14 @@ import { leadSchema, SalesService, type LeadView } from "./index";
 import { Campaign, Job } from "./models";
 
 const sales = new SalesService();
-const candidate = leadSchema.omit({ source: true }).extend({
+export const syntheticCandidate = leadSchema.omit({ source: true }).extend({
   phone: z.string().regex(/^\+120255501\d{2}$/),
 });
 const importLimit = 10;
 
 // The caller selects a trusted source. No provider URL, consent or tenant comes from the feed.
 export interface ResearchSource {
-  candidates(limit: number): Promise<readonly z.input<typeof candidate>[]>;
+  candidates(limit: number): Promise<readonly z.input<typeof syntheticCandidate>[]>;
 }
 
 const synthetic: ResearchSource = {
@@ -25,7 +25,7 @@ const synthetic: ResearchSource = {
 };
 
 export async function importResearch(organizationId: string, source: ResearchSource): Promise<LeadView[]> {
-  const rows = z.array(candidate).max(importLimit).parse(await source.candidates(importLimit));
+  const rows = z.array(syntheticCandidate).max(importLimit).parse(await source.candidates(importLimit));
   const results: LeadView[] = [];
   for (const row of rows) {
     results.push(await sales.createLead(organizationId, { ...row, source: "research" }));

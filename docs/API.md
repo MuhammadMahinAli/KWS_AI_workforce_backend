@@ -28,3 +28,7 @@ The running API describes its routes at GET /v1/openapi.json. All protected /v1 
 ## Billie founder API
 
 Owner-only conversation creation, list, search, resume, rename, archive, delete, JSON turns, streaming turns, pending approvals and review decisions are documented with exact bodies in the [Stitch guide](FRONTEND_INTEGRATION.md). Use the same message key across JSON and stream retries for a conversation. A proposal changes nothing until an authenticated owner approves its task. The Billie template is available from GET /v1/templates.
+
+### Targeted research
+
+The Billie message operations accept the founder instruction “Find 30 aesthetic clinics in Petaling Jaya.” The task card returns a bounded preview from the synthetic directory. An owner approves it via the ordinary Billie decision operation. The follow-up “Research these businesses” shows the saved findings. Staff can fetch one with `GET /v1/leads/{id}/research`. See the [review contract and response example](FRONTEND_INTEGRATION.md#review-targeted-discovery).
