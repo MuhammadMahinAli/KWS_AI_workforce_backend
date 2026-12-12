@@ -39,3 +39,11 @@ Added [browser voice](VOICE.md), ticket issuance, mock and Fish Audio adapters, 
 The staged snapshot passed npm run check with 110 tests and five additional migration checks. npm audit reported zero findings. Tests included an end-to-end REST ticket, loopback socket and stored mock transcript. GitHub Actions passed PRs #1–4.
 
 Next step is to verify synthetic sales discovery, consent, booking and spending controls.
+
+## 2026-12-12 UTC · codex/sales-simulation
+
+Added [opt-in sales and CRM](SALES.md), synthetic research import, spending and concurrency caps, emergency stop, mock SIP dispatch, callback recovery, conversion totals, staff-authorized conversation tools and [verified synthetic reservations](BOOKING.md). Tested a conversation through demo booking and opt-out. No live outreach, calendar or payment integration.
+
+The staged implementation passed npm run check (141 tests), five mapping tests and npm audit (zero reported vulnerabilities).
+
+Next step is to publish the typed website client and enforce contract drift checks.

@@ -1,3 +1,4 @@
+import { startSimulator } from "./workforce/sales/simulation";
 import { configureRuntime } from "./workforce/runtime";
 import mongoose from "mongoose";
 import "dotenv/config";
@@ -15,6 +16,7 @@ async function start(): Promise<void> {
     console.log(`Server running on port ${env.PORT} [${env.NODE_ENV}]`);
   }).on("error", failStartup);
   runtime.attach(server, env.FRONTEND_ORIGIN);
+  if (process.env.KWS_SIMULATE_CALLBACKS === "true") server.once("close", startSimulator());
 }
 
 function failStartup(error: unknown): never {

@@ -24,3 +24,7 @@ Pin each conversation to one published version. Scope knowledge to tenant and ag
 ## voice sessions
 
 Authorize the first WebSocket frame with a short-lived one-time ticket. Bind membership and conversation before accepting audio. Store only transcript receipts for spoken output. Discard interrupted audio. Use mocks by default. Real providers require owner-approved evaluation, pricing and data handling controls.
+
+## sales simulation
+
+Keep all research ineligible until staff verify a voice opt-in enquiry or explicit callback request. Consume evidence once. Human authorization and a pinned tool allowlist are required for tool execution. The optional scheduler is off by default and only creates deterministic simulated receipts. Real provider retries need carrier reconciliation.
