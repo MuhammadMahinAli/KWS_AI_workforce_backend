@@ -36,3 +36,5 @@ The Billie message operations accept the founder instruction “Find 30 aestheti
 The founder command “Prepare a campaign strategy” creates a review task based on the latest approved discovery in that chat. An accepted decision returns a strategy ID. `GET /v1/billie/strategies/{id}` returns one immutable revision to an organization owner. See the [Stitch Strategy and Review contract](FRONTEND_INTEGRATION.md#strategy-and-review).
 
 Versioned campaign drafts, dry run, approval and launch, and pausing or resuming an existing simulation are described in the [Calls campaign contract](FRONTEND_INTEGRATION.md#calls-campaign-draft-and-launch).
+
+`GET /v1/call-attempts`, `GET /v1/call-attempts/{id}` and `GET /v1/call-attempts/{id}/report` provide scoped history for simulated outbound calls. See the [Calls history contract](FRONTEND_INTEGRATION.md#calls-attempt-history).

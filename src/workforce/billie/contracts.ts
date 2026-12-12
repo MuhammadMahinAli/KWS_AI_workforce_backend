@@ -3,6 +3,7 @@ import { chatMessageSchema } from "../conversations";
 import { campaignResponse, leadResponse, slotResponse } from "../sales-api";
 import { discoveryCard, researchView } from "../sales/discovery";
 import { strategyCard } from "./strategy";
+import { attemptReport } from "../sales/attempt-report";
 import { usageView } from "../usage";
 
 const title = z.string().trim().min(1).max(120);
@@ -33,6 +34,7 @@ export const taskStates = ["draft", "needs_information", "awaiting_approval", "s
 export const card = z.discriminatedUnion("tool", [
   discoveryCard,
   strategyCard,
+  z.strictObject({ tool: z.literal("analyze_call"), report: attemptReport }),
   z.strictObject({ tool: z.literal("research_businesses"), reports: z.array(researchView).max(50) }),
   z.strictObject({ tool: z.literal("clarify") }),
   z.strictObject({ tool: z.literal("search_knowledge") }),

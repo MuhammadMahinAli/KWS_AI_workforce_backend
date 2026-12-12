@@ -25,8 +25,8 @@ it("runs one disclosed mock turn against the latest published release and approv
   expect(result).toEqual({
     version: 2,
     messages: [
-      { role: "user", text: "What services do you offer?" },
-      { role: "assistant", text: "I'm an AI assistant. " + text + " [Services v1]" },
+      { role: "user", text: "What services do you offer?", offsetMs: expect.any(Number) },
+      { role: "assistant", text: "I'm an AI assistant. " + text + " [Services v1]", offsetMs: expect.any(Number) },
     ],
   });
   expect(close).toHaveBeenCalledOnce();

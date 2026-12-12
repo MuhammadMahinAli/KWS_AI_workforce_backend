@@ -5,6 +5,7 @@ import { saveSimulatedCall } from "../conversations";
 import { runScenario } from "../voice/scenario";
 import { MockSipProvider } from "../voice/sip";
 import { eligible, jobView, simulationCents, type JobView } from "./contracts";
+import { finishAttempt, startAttempt } from "./attempts";
 import { Campaign, Job, Lead } from "./models";
 
 export function conflict(code: string): never {
@@ -24,13 +25,15 @@ export async function findLead(organizationId: string, id: string, session?: Cli
 }
 
 // One pending job per lead across all campaigns, enforced by a partial unique index.
-export async function cancelPending(organizationId: string, leadId: string, session: ClientSession) {
+export async function cancelPending(organizationId: string, leadId: string, session: ClientSession,
+  failureCode: "LEAD_CLOSED" | "CONSENT_REVOKED" = "CONSENT_REVOKED") {
   const job = await Job.findOneAndUpdate(
     { organizationId, leadId, status: { $in: ["queued", "reserved"] } },
     { $set: { status: "cancelled" }, $unset: { leaseId: 1, leaseUntil: 1 } },
     { session, returnDocument: "before" },
   );
   if (!job) return;
+  await finishAttempt(organizationId, job.leaseId, { status: "cancelled", failureCode }, session);
   await Campaign.updateOne({ organizationId, _id: job.campaignId },
     { $inc: job.status === "reserved" ? { active: -1 } : { queued: -1 } }, { session });
 }
@@ -52,6 +55,7 @@ async function reserve(organizationId: string, campaignId: string) {
       // Crash recovery is safe only for deterministic simulated calls.
       const expired = await Job.find(stale).session(session);
       for (const old of expired) {
+        await finishAttempt(organizationId, old.leaseId, { status: "expired", failureCode: "LEASE_EXPIRED" }, session);
         old.status = old.attempts >= attemptLimit ? "cancelled" : "queued";
         old.leaseUntil = old.leaseId = undefined;
         await old.save({ session });
@@ -83,6 +87,11 @@ async function reserve(organizationId: string, campaignId: string) {
     // Concurrent workers must write the same campaign row to acquire a slot.
     await campaign.save({ session });
     await job.save({ session });
+    await startAttempt({
+      _id: job.leaseId, organizationId, campaignId, jobId: job._id, leadId: job.leadId,
+      agentId: campaign.agentId, strategyId: campaign.strategyId, number: job.attempts, startedAt: now,
+      estimatedCents: simulationCents,
+    }, session);
     return {
       id: job._id, leaseId: job.leaseId, phone: lead.phone,
       agentId: campaign.agentId, agentVersion: campaign.agentVersion ?? undefined, scenario: campaign.simulationScenario,
@@ -99,11 +108,18 @@ export async function simulateNext(organizationId: string, campaignId: string): 
   try {
     call = await sip.dial({ organizationId, idempotencyKey: id, to: phone });
   } catch {
+    await finishAttempt(organizationId, leaseId, { status: "failed", failureCode: "PROVIDER_UNAVAILABLE" });
     throw new ApiError(503, "SIMULATOR_UNAVAILABLE", "Simulation temporarily unavailable.");
   }
-  if (!call.simulated || call.direction !== "outbound") conflict("SIMULATION_REQUIRED");
+  if (!call.simulated || call.direction !== "outbound") {
+    await finishAttempt(organizationId, leaseId, { status: "failed", failureCode: "PROVIDER_UNAVAILABLE" });
+    conflict("SIMULATION_REQUIRED");
+  }
   // No lead metadata goes to the offline model. Do not hold a write transaction during inference.
-  const turn = scenario ? await runScenario({ organizationId, agentId, agentVersion, scenario }) : undefined;
+  const turn = scenario ? await runScenario({ organizationId, agentId, agentVersion, scenario }).catch(async error => {
+    await finishAttempt(organizationId, leaseId, { status: "failed", failureCode: "SCENARIO_UNAVAILABLE" });
+    throw error;
+  }) : undefined;
 
   return connection.transaction(async session => {
     const job = await Job.findOne({ organizationId, campaignId, _id: id, status: "reserved", leaseId })
@@ -130,6 +146,9 @@ export async function simulateNext(organizationId: string, campaignId: string): 
     await lead.save({ session });
     await campaign.save({ session });
     await job.save({ session });
+    await finishAttempt(organizationId, leaseId, {
+      status: "completed", settledCents: simulationCents, conversationId: job.conversationId,
+    }, session);
     return jobView(job);
   });
 }

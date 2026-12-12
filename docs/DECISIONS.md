@@ -58,3 +58,7 @@ Draft planning content from the latest reviewed discovery in the same founder ch
 ## Schedule only reviewed campaign callbacks
 
 Use a separate draft collection so owner edits and dry runs cannot send a job to the worker. Save a review fingerprint over the selected prospects, their consent revisions and the plan version. Recompute it before approval and launch. A changed result requires a fresh review. Launch creates a campaign and its job set atomically with idempotent replay. Seal that set against manual additions. Keep the existing spending, lease, concurrency and consent checks at dispatch and settlement.
+
+## Record simulation attempts with the lease
+
+Create the attempt as part of reservation and settle it in the same transaction as a successful charge and transcript link. Record safe failure codes and close outstanding records during expiry, opt-out or campaign stop. A terminal attempt remains immutable during later retries. Return a projected, paginated history and an on-demand transcript report so analysis expires when the underlying transcript does. A fictional conversation cannot establish buyer interest.

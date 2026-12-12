@@ -6,6 +6,7 @@ import {
   callbackSchema, campaignSchema, campaignView, consentSchema, eligible, jobView,
   leadSchema, leadView, simulationCents, stageSchema, type SalesSummary,
 } from "./contracts";
+import { stopAttempts } from "./attempts";
 import { Campaign, Consent, Job, Lead } from "./models";
 import { cancelPending, conflict, findCampaign, findLead, simulateNext } from "./queue";
 
@@ -76,7 +77,7 @@ export class SalesService {
       const lead = await findLead(organizationId, id, session);
       if (data.kind === "opt_out") {
         if (lead.permission === "opt_out") return leadView(lead);
-        await cancelPending(organizationId, id, session);
+        await cancelPending(organizationId, id, session, "CONSENT_REVOKED");
       } else {
         if (lead.permission === "opt_out") conflict("SUPPRESSED");
         const prior = await Consent.findOne({
@@ -109,7 +110,7 @@ export class SalesService {
         conflict("INVALID_STAGE_CHANGE");
       }
       if (stage === "qualified" && lead.score < qualificationThreshold) conflict("LOW_SCORE");
-      if (stage === "won" || stage === "lost") await cancelPending(organizationId, id, session);
+      if (stage === "won" || stage === "lost") await cancelPending(organizationId, id, session, "LEAD_CLOSED");
       lead.stage = stage;
       lead.revision++;
       await lead.save({ session });
@@ -161,6 +162,7 @@ export class SalesService {
       if (campaign.status === "stopped") return campaignView(campaign);
       campaign.status = "stopped";
       campaign.queued = campaign.active = 0;
+      await stopAttempts(organizationId, id, session);
       await campaign.save({ session });
       await Job.updateMany(
         { organizationId, campaignId: id, status: { $in: ["queued", "reserved"] } },

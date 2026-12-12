@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import request from "supertest";
-import { expect, it, vi } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { createApp } from "../src/app";
 import { createOrganization } from "../src/workforce/identity";
 import { Job } from "../src/workforce/sales/models";
@@ -8,7 +8,8 @@ import { simulationSweep } from "../src/workforce/sales/simulation";
 import { MockVoiceProvider } from "../src/workforce/voice/provider";
 import { MockSipProvider } from "../src/workforce/voice/sip";
 
-const api = request(createApp());
+let api: ReturnType<typeof request>;
+beforeEach(() => { api = request(createApp()); });
 const inbound = "/v1/voice/simulations/inbound";
 const history = "/v1/conversations";
 const auth = (token: string) => ({ Authorization: "Bearer " + token });
@@ -132,6 +133,10 @@ it.each(["opt_out", "stop"])("discards a pending simulation after %s without a t
   expect((await api.get(path).set(owner)).body).toMatchObject({
     spentCents: 0, reservedCents: 0, active: 0, simulated: 0,
   });
+  const attempts = await api.get("/v1/call-attempts").set(owner).expect(200);
+  expect(attempts.body.items).toMatchObject([{
+    status: "cancelled", failureCode: action === "stop" ? "CAMPAIGN_STOPPED" : "CONSENT_REVOKED", settledCents: 0,
+  }]);
 });
 
 it("recovers a failed offline turn on a later sweep without consuming consent or spending twice", async () => {
@@ -163,4 +168,81 @@ it("counts a new inbound simulation once and refuses a change to an existing cam
   const campaign = { agentId, name: "Fixed", concurrency: 1, budgetCents: 25 };
   await api.post("/v1/campaigns").set(owner).send(campaign).expect(201);
   await api.post("/v1/campaigns").set(owner).send({ ...campaign, simulationScenario: "pricing" }).expect(409);
+});
+
+it("lists paginated attempt history and exposes only grounded rehearsal excerpts", async () => {
+  const { owner, path, organizationId } = await queuedCallback();
+  const failed = vi.spyOn(MockSipProvider.prototype, "dial").mockRejectedValueOnce(new Error("sensitive transport detail"));
+  await api.post(path + "/dispatch").set(owner).expect(503);
+  expect(failed).toHaveBeenCalledOnce();
+  const listing = "/v1/call-attempts";
+  const first = await api.get(listing).set(owner).expect(200);
+  expect(first.body.items).toMatchObject([
+    { number: 1, status: "failed", failureCode: "PROVIDER_UNAVAILABLE", estimatedCents: 25, settledCents: 0 },
+  ]);
+  expect(first.text).not.toContain("sensitive transport detail");
+  expect(first.text).not.toContain(lead.phone);
+  expect(first.text).not.toContain(evidenceRef);
+  const retry = await Job.findOne({ organizationId }).orFail();
+  await Job.updateOne({ organizationId, _id: retry._id }, { $set: { leaseUntil: new Date(0) } });
+  const receipt = await api.post(path + "/dispatch").set(owner).expect(200);
+
+  const top = await api.get(listing).query({ campaignId: retry.campaignId, limit: "1" }).set(owner).expect(200);
+  const succeeded = top.body.items[0];
+  expect(succeeded).toMatchObject({
+    number: 2, status: "completed", conversationId: receipt.body.conversationId, settledCents: 25,
+    durationMs: expect.any(Number),
+  });
+  expect(top.body.next).toBe(succeeded.id);
+  const next = await api.get(listing).query({ after: top.body.next, limit: "1" }).set(owner).expect(200);
+  expect(next.body).toEqual({ items: first.body.items, next: null });
+  await api.get(listing).query({ limit: "51" }).set(owner).expect(400);
+  await api.get(listing).query({ organizationId }).set(owner).expect(400);
+  const details = listing + "/" + succeeded.id;
+  await api.get(details).set(owner).expect(200, succeeded);
+  const report = await api.get(details + "/report").set(owner).expect(200);
+  expect(report.body).toMatchObject({
+    transcriptStatus: "available", topic: "services", customerIntent: "unverified", nextAction: "review_sample",
+    evidence: [{ role: "user", excerpt: "What services do you offer?", offsetMs: expect.any(Number) },
+      { role: "assistant", excerpt: expect.stringContaining(offer), offsetMs: expect.any(Number) }],
+  });
+  expect(report.body.evidence[1].offsetMs).toBeGreaterThanOrEqual(report.body.evidence[0].offsetMs);
+  const missed = await api.get(listing + "/" + first.body.items[0].id + "/report").set(owner).expect(200);
+  expect(missed.body).toMatchObject({ transcriptStatus: "not_recorded", topic: null, evidence: [] });
+  const other = await workspace();
+  await api.get(details).set(other.owner).expect(404);
+  await api.get(details + "/report").set(other.owner).expect(404);
+  await api.get(listing).query({ after: top.body.next }).set(other.owner).expect(404);
+});
+
+it("keeps a timed-out attempt and prevents an expired worker from overwriting the next result", async () => {
+  const { owner, path, organizationId } = await queuedCallback();
+  const entered = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<void>();
+  const dial = MockSipProvider.prototype.dial;
+  vi.spyOn(MockSipProvider.prototype, "dial").mockImplementationOnce(async function (this: MockSipProvider, input) {
+    entered.resolve();
+    await release.promise;
+    return dial.call(this, input);
+  });
+  const pending = api.post(path + "/dispatch").set(owner).then(response => response);
+  try {
+    await Promise.race([entered.promise, pending.then(() => { throw new Error("Provider never entered"); })]);
+    const first = (await api.get("/v1/call-attempts").set(owner).expect(200)).body.items[0];
+    expect(first.status).toBe("reserved");
+    await api.get("/v1/call-attempts/" + first.id + "/report").set(owner).expect(200).expect(response => {
+      expect(response.body).toMatchObject({ transcriptStatus: "awaiting_result", nextAction: "wait" });
+    });
+    await Job.updateOne({ organizationId, status: "reserved" }, { $set: { leaseUntil: new Date(0) } });
+    await api.post(path + "/dispatch").set(owner).expect(200);
+  } finally {
+    release.resolve();
+    await pending;
+  }
+  expect(await pending).toMatchObject({ status: 200, body: null });
+  const attempts = (await api.get("/v1/call-attempts").set(owner).expect(200)).body.items;
+  expect(attempts).toMatchObject([
+    { number: 2, status: "completed", settledCents: 25 },
+    { number: 1, status: "expired", failureCode: "LEASE_EXPIRED", settledCents: 0 },
+  ]);
 });
