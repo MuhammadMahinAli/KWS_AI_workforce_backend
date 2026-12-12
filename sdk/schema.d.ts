@@ -2292,6 +2292,12 @@ export interface operations {
                             };
                             /** @constant */
                             mode: "offline";
+                            origin?: {
+                                bytes: number;
+                                filename: string;
+                                /** @enum {string} */
+                                format: "txt" | "docx";
+                            };
                             publication?: {
                                 /** Format: uuid */
                                 id: string;
@@ -3338,6 +3344,12 @@ export interface operations {
                                 };
                                 /** @constant */
                                 mode: "offline";
+                                origin?: {
+                                    bytes: number;
+                                    filename: string;
+                                    /** @enum {string} */
+                                    format: "txt" | "docx";
+                                };
                                 publication?: {
                                     /** Format: uuid */
                                     id: string;
@@ -3725,6 +3737,10 @@ export interface operations {
                     attachment?: {
                         filename: string;
                         text: string;
+                    } | {
+                        /** Format: base64 */
+                        contentBase64: string;
+                        filename: string;
                     };
                     key: string;
                     message: string;
@@ -3819,6 +3835,12 @@ export interface operations {
                             };
                             /** @constant */
                             mode: "offline";
+                            origin?: {
+                                bytes: number;
+                                filename: string;
+                                /** @enum {string} */
+                                format: "txt" | "docx";
+                            };
                             publication?: {
                                 /** Format: uuid */
                                 id: string;
@@ -4117,6 +4139,10 @@ export interface operations {
                     attachment?: {
                         filename: string;
                         text: string;
+                    } | {
+                        /** Format: base64 */
+                        contentBase64: string;
+                        filename: string;
                     };
                     key: string;
                     message: string;
@@ -4735,6 +4761,12 @@ export interface operations {
                             };
                             /** @constant */
                             mode: "offline";
+                            origin?: {
+                                bytes: number;
+                                filename: string;
+                                /** @enum {string} */
+                                format: "txt" | "docx";
+                            };
                             publication?: {
                                 /** Format: uuid */
                                 id: string;

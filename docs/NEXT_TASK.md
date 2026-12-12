@@ -1,9 +1,9 @@
 # Next development task
 
-Continue KWS Flow with Billie. Check the open review branches and the [MVP checklist](BILLIE_MVP_CHECKLIST.md).
+Continue KWS Flow with Billie. Review the open milestone PRs, current checks and [MVP checklist](BILLIE_MVP_CHECKLIST.md).
 
-## Prepare approved staging and permitted source integration
+## Add bounded PDF text extraction to Billie training
 
-Review the milestone PRs in order. Confirm the authorized staging environment, hosting, sign-in, secret handling, retention and provider configuration. Run the MVP acceptance checklist on the reviewed commit with synthetic data. Validate an independent cluster restore and monitored rollback. Complete permitted provider-backed discovery and source provenance checks. Keep manual observations and verified source evidence distinct from consent and reachability.
+Extend the existing attachment and owner review contract for small text-based PDFs. Verify the parser's current documentation and security advisories. Bound input bytes, pages, extracted text and runtime, keep external resources disabled and discard original bytes after extraction. Reject encrypted, image-only and unsupported documents with explicit errors. Verify tenant scope, request replay, approval, stale revisions and retrieval using synthetic fixtures. Keep OCR as a separate decision.
 
-Offline development can continue on attachment extraction, profile filters, retention and preparation for consented integrations. Real calls, messages, payments, paid providers and production release require owner approval.
+Staging acceptance still needs the authorized environment, founder sign-in, retention and provider configuration. Run the reviewed commit with synthetic data. Independent restore, permitted source provider validation and consented live integrations remain separate release gates.

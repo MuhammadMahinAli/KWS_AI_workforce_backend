@@ -5,6 +5,7 @@ import { campaignResponse, leadResponse, slotResponse } from "../sales-api";
 import { discoveryCard, researchView } from "../sales/discovery";
 import { strategyCard } from "./strategy";
 import { attemptReport } from "../sales/attempt-report";
+import { maxAttachmentBase64Length } from "./extract";
 import { usageView } from "../usage";
 
 const title = z.string().trim().min(1).max(120);
@@ -20,7 +21,13 @@ export const threadView = createThread.extend({
 export const attachment = z.strictObject({
   filename: z.string().regex(/^[\w -]{1,80}\.csv$/i), text: z.string().min(1).max(12000),
 });
-export const sendMessage = chatMessageSchema.extend({ attachment: attachment.optional() });
+const knowledgeAttachment = z.strictObject({
+  filename: z.string().regex(/^[\w -]{1,80}\.(txt|docx)$/i),
+  contentBase64: z.base64().min(4).max(maxAttachmentBase64Length),
+});
+export const sendMessage = chatMessageSchema.extend({
+  attachment: z.union([attachment, knowledgeAttachment]).optional(),
+});
 export const decision = z.strictObject({
   decision: z.enum(["approve", "reject"]), attachment: attachment.optional(),
 });
@@ -41,6 +48,9 @@ export const card = z.discriminatedUnion("tool", [
     visibility: z.literal("agent_answers"),
     mode: z.literal("offline"),
     document: knowledgeDocument,
+    origin: z.strictObject({
+      filename: knowledgeAttachment.shape.filename, format: z.enum(["txt", "docx"]), bytes: z.int().positive(),
+    }).optional(),
     current: knowledgeRevision.nullable(),
     publication: z.strictObject({ id: z.uuid(), version: z.int().positive() }).optional(),
   }),

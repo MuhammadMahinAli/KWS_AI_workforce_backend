@@ -82,3 +82,7 @@ Take a quiescent in-memory BSON image of the disposable test workspace. Restore 
 ## Record prospect source checks without inferring outreach permission
 
 Support staff-entered HTTPS source evidence and compare the observed number with the stored lead number. Expose an official-source match and a different-host staff cross-check as staff observations. Leave reachability unknown and derive authorization only from voice consent and lead state. The API stores citation metadata and does not retrieve the submitted URLs. Keep editing optimistic and tenant-scoped.
+
+## Extract reviewed training attachments in memory
+
+Extend the existing Billie message attachment contract with a bounded base64 variant for TXT and DOCX. Keep the CSV import and its decision contract. Validate the container and decode only the Word document body and content type. Bound file size, archive entries, inflated XML and nesting. Use the existing source-revision check and owner decision for publication. Persist the extracted draft, source metadata and request digest. Raw file bytes remain in memory during extraction. Exclude external resources and macro execution from the parser.
