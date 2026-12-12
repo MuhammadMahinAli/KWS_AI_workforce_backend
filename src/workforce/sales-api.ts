@@ -9,6 +9,7 @@ import {
 import { readResearchBatch, researchView } from "./sales/discovery";
 import { attemptPage, attemptQuery, attemptView, getAttempt, listAttempts } from "./sales/attempts";
 import { attemptReport, reportAttempt } from "./sales/attempt-report";
+import { getProfile, profileChange, profileView, replaceProfile } from "./sales/profile";
 import { statusStream } from "./streams";
 
 const count = z.int().nonnegative();
@@ -52,6 +53,13 @@ export function registerSales(router: Router) {
   endpoint(router, {
     method: "get", path: "/leads/:id/research", name: "getProspectResearch", response: researchView,
   }, staff, async ({ org, id }) => (await readResearchBatch(org, [id]))[0]);
+
+  endpoint(router, {
+    method: "get", path: "/leads/:id/profile", name: "getProspectProfile", response: profileView,
+  }, operators, ({ org, id }) => getProfile(org, id));
+  endpoint(router, {
+    method: "patch", path: "/leads/:id/profile", name: "editProspectProfile", body: profileChange, response: profileView,
+  }, operators, ({ org, id, body }) => replaceProfile(org, id, body));
 
   endpoint(router, {
     method: "post", path: "/leads", name: "createLead", status: 201,

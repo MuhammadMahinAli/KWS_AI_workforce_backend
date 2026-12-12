@@ -263,6 +263,23 @@ if (today.data) {
 }
 ```
 
+### Prospect profile
+
+Owners and operators can read a profile with `GET /v1/leads/{id}/profile` and replace its reviewed fields with `PATCH /v1/leads/{id}/profile`. Pass the current `revision`, the complete intended `details` and the `evidence` to keep. Revision zero represents a lead with no saved profile. A concurrent change returns 409 `STALE_PROFILE`. Reload before editing again.
+
+The details can include industry, description, address, two-letter country code, website, preferred language, operating status, opening hours, contact role, next action and private notes. Each evidence row includes the staff-selected source kind, credential-free HTTPS link, time observed and number the reviewer found. The saved API projection returns only the number comparison and source metadata. Distinct reviewed hosts can support a staff cross-check. Display that as a staff observation. Reachability stays unknown. Calling authorization and suppression are read from lead consent state.
+
+```ts
+const result = await api.PATCH("/v1/leads/{id}/profile", {
+  params: { path: { id: leadId } },
+  body: {
+    revision,
+    details: { industry: "Aesthetic clinics", country: "MY", preferredLanguage: "ms" },
+    evidence: [],
+  },
+});
+```
+
 ## Other Stitch destinations
 
 These operations are implemented unless marked pending. For all JSON request and response schemas, select the corresponding method and path in [the generated contract](../sdk/openapi.json). The example names below correspond to the TypeScript `operations` keys. UUID path parameters use `params.path.id`. Lists without a request take no body. Never substitute a partial list length for a platform-wide metric.
@@ -272,6 +289,7 @@ These operations are implemented unless marked pending. For all JSON request and
 | Today | GET /billie/dashboard | UTC activity and spend, queue and campaign counts, upcoming simulated demos and review links | Owner. Live employee presence and real outcomes remain pending |
 | Prospects | GET /leads and /leads/{id}, POST /leads with `businessName,phone,source,sourceRef` plus optional need and decisionMaker | Lead has id, name, score, source, stage, permission and eligibility | Staff read, writers create. List capped at 100. No raw phone returned |
 | Prospects | POST /research/import with `{"source":"synthetic"}` | Three fictional records on an empty tenant | Owner. For targeted discovery with review, use Billie chat |
+| Prospects | GET or PATCH /leads/{id}/profile | Revisioned prospect details, source records and distinct reachability and consent checks | Owners and operators. Private notes are scoped to tenant |
 | Prospects | GET /leads/{id}/research | `{leadId,finding,contact}` with source, evidence, hypothesis and separate contact checks | Staff. 404 for unknown leads and leads without saved research |
 | Prospects | POST /leads/{id}/consent with `channel,kind,evidenceRef`, PATCH /leads/{id}/stage with `stage` | Updated lead or 409 for an unsafe transition | Writers. Check evidence manually. Public numbers never authorize calling |
 | Calls | POST /campaigns with `name,agentId,budgetCents,concurrency,simulationScenario?` | 201 campaign with status, counts and fictional spending | Owner. Legacy receipt simulation. Use the Billie draft workflow for reviewed, strategy-linked campaigns |

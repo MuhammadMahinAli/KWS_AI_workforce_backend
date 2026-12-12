@@ -145,3 +145,11 @@ Verified a logical backup and restore of a synthetic Billie workspace into a fre
 Clean install, SDK drift, lint, type checking, build, 203 application tests and five migration tests passed. Both npm audits reported zero known vulnerabilities. The rehearsal uses the existing test replica set. An approved independent staging restore and hosted backup checks remain outstanding.
 
 Next add versioned prospect profiles with staff-reviewed contact evidence.
+
+## 2026-12-12 UTC · codex/billie-prospect-profile
+
+Added tenant-scoped, revisioned prospect profiles and staff-reviewed number observations. An HTTPS citation and observation date support each recorded comparison. Phone formatting, source matches, reachability and consent are independent. Profile writes preserve the original lead and its suppression state. Two tests cover foreign tenants, role restrictions, invalid evidence, concurrent edits and verified provider-free behavior.
+
+Clean install, SDK drift, lint, strict type checks, build, 205 application tests and five migration tests passed. Both npm audits reported zero known vulnerabilities. GitHub Actions passed PR #18. The revised prospect and Calls contracts are documented for Stitch.
+
+Next review the milestone stack and continue staging acceptance and permitted source integration. See NEXT_TASK.md and BILLIE_MVP_CHECKLIST.md for open gates.
