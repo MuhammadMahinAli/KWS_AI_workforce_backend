@@ -23,3 +23,11 @@ Read AGENTS.md and all relevant specifications. Fetch master and current open mi
 - Added expiring organization credentials, roles, scoped visitors, versioned agent publishing, audit metadata, signed webhook inbox and runtime OpenAPI. MongoDB must support transactions. The website API remains separate.
 - A staged snapshot passed `npm run check` including 52 tests on disposable MongoDB 7.0.50. Tests cover isolation, credential revocation, publication races and duplicate or malformed signed events. Real webhooks and provider credentials were not used.
 - Next connect knowledge, chat and conversation memory, then voice, opt-in sales and the generated SDK.
+
+## 2026-12-12 UTC · codex/streaming-chat
+
+Added approved document revision control, hybrid retrieval, Gemini and offline adapters, bounded persistent conversation memory, streaming chat, snapshots and daily usage.
+
+The staged build, lint, type checks and 70 tests passed, followed by two additional passing HTTP and quota tests and another successful lint and type check. No live model calls. GitHub Actions confirmed success on PRs #1–3.
+
+Next task. Integrate one-use voice sessions and mock telephony.

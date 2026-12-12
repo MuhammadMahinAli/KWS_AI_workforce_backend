@@ -1,3 +1,6 @@
+import { registerChat } from "./chat-api";
+import { ChatService } from "./chat";
+import { Conversations } from "./conversations";
 import { json, Router } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
@@ -10,7 +13,7 @@ import { issueCredential, revokeCredential } from "./identity";
 
 const credential = z.object({ memberId: z.uuid(), token: z.string(), expiresAt: z.iso.datetime() });
 
-export function createWorkforceRouter() {
+export function createWorkforceRouter(chat = new ChatService()) {
   const router = Router();
   router.use((_req, res, next) => {
     res.set("Cache-Control", "no-store");
@@ -59,6 +62,9 @@ export function createWorkforceRouter() {
   endpoint(router, {
     method: "post", path: "/agents/:id/publish", name: "publishAgent", response: agentView,
   }, owners, ({ org, id }) => publish(org, id));
+
+  const conversations = new Conversations(chat);
+  registerChat(router, chat, conversations);
 
   router.use((_req, _res, next) => next(new ApiError(404, "NOT_FOUND", "Resource not found")));
   router.use(apiErrors);
