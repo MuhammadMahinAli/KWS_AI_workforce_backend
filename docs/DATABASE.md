@@ -61,3 +61,7 @@ SalesCallAttempt records the reservation ID, organization, job, campaign, prospe
 ### Follow-up approval and queue binding
 
 BillieFollowUp stores the source attempt, requested instant, idempotency key, review state and resulting job. The organization and key form a unique index. Existing lead and callback collections gain optional private receipt IDs. Legacy callbacks continue using the existing consent check. For a reviewed follow-up the queue also matches the active receipt ID, with locator metadata withheld from responses. The separate simulation campaign reserves a fixed budget for one call. Its root campaign reference lets stop cancel all associated work.
+
+### Today query indexes
+
+The owner dashboard reads existing collections. Add tenant and time indexes for attempt settlement, queued callback dates, appointment inventory and pending decisions. Review snapshots use bounded projections. Counts are calculated separately from the display limit. No migration of existing records is required.

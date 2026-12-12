@@ -244,6 +244,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/billie/action-center": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["billieActionCenter"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/billie/approvals": {
         parameters: {
             query?: never;
@@ -414,6 +430,22 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["searchBillieConversations"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billie/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["billieDashboard"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2078,6 +2110,62 @@ export interface operations {
                         simulated: true;
                         /** Format: date-time */
                         start: string;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    billieActionCenter: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        campaignReviews: {
+                            /** Format: date-time */
+                            at: string;
+                            /** Format: uuid */
+                            id: string;
+                            /** @enum {string} */
+                            stage: "review" | "launch";
+                        }[];
+                        followUpReviews: {
+                            /** Format: date-time */
+                            at: string;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: date-time */
+                            scheduledAt: string;
+                        }[];
+                        taskReviews: {
+                            /** Format: date-time */
+                            at: string;
+                            /** Format: uuid */
+                            conversationId: string;
+                            /** Format: uuid */
+                            id: string;
+                            tool: string;
+                        }[];
+                        total: number;
                     };
                 };
             };
@@ -3848,6 +3936,147 @@ export interface operations {
                         updatedAt: string;
                         version: number;
                     }[];
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    billieDashboard: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        actions: {
+                            campaignReviews: {
+                                /** Format: date-time */
+                                at: string;
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                stage: "review" | "launch";
+                            }[];
+                            followUpReviews: {
+                                /** Format: date-time */
+                                at: string;
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: date-time */
+                                scheduledAt: string;
+                            }[];
+                            taskReviews: {
+                                /** Format: date-time */
+                                at: string;
+                                /** Format: uuid */
+                                conversationId: string;
+                                /** Format: uuid */
+                                id: string;
+                                tool: string;
+                            }[];
+                            total: number;
+                        };
+                        /** Format: date-time */
+                        asOf: string;
+                        attempts: {
+                            cancelled: number;
+                            completed: number;
+                            expired: number;
+                            failed: number;
+                            settledCents: number;
+                            started: number;
+                        };
+                        campaigns: {
+                            active: number;
+                            paused: number;
+                        };
+                        /** @constant */
+                        mode: "simulation";
+                        prospects: {
+                            qualified: number;
+                            research: number;
+                        };
+                        queue: {
+                            due: number;
+                            reserved: number;
+                        };
+                        recentAttempts: {
+                            /** Format: uuid */
+                            agentId: string;
+                            /** Format: uuid */
+                            campaignId: string;
+                            /** Format: uuid */
+                            conversationId?: string;
+                            durationMs?: number;
+                            /** Format: date-time */
+                            endedAt?: string;
+                            estimatedCents: number;
+                            /** @enum {string} */
+                            failureCode?: "PROVIDER_UNAVAILABLE" | "SCENARIO_UNAVAILABLE" | "LEASE_EXPIRED" | "CAMPAIGN_STOPPED" | "CONSENT_REVOKED" | "LEAD_CLOSED";
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            jobId: string;
+                            /** Format: uuid */
+                            leadId: string;
+                            /** @constant */
+                            mode: "simulation";
+                            number: number;
+                            settledCents: number;
+                            /** Format: date-time */
+                            startedAt: string;
+                            /** @enum {string} */
+                            status: "reserved" | "completed" | "failed" | "cancelled" | "expired";
+                            /** Format: uuid */
+                            strategyId?: string;
+                        }[];
+                        upcomingAppointments: {
+                            /** Format: date-time */
+                            end: string;
+                            /** Format: uuid */
+                            id: string;
+                            /** Format: uuid */
+                            leadId: string;
+                            /** @constant */
+                            simulated: true;
+                            /** Format: uuid */
+                            slotId: string;
+                            /** Format: date-time */
+                            start: string;
+                        }[];
+                        usage: {
+                            counts: {
+                                chatRequests: number;
+                                knowledgeWrites: number;
+                                voiceTickets: number;
+                            };
+                            day: string;
+                            limits: {
+                                chatRequests: number;
+                                knowledgeWrites: number;
+                                voiceTickets: number;
+                            };
+                        };
+                        /** Format: date */
+                        utcDay: string;
+                    };
                 };
             };
             /** @description Request failed */

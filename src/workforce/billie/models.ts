@@ -26,7 +26,7 @@ const task = new Schema({
 }, { timestamps: true });
 task.index({ organizationId: 1, conversationId: 1, keyHash: 1 }, { unique: true });
 task.index({ organizationId: 1, conversationId: 1, sequence: 1 }, { unique: true });
-task.index({ organizationId: 1, status: 1, createdAt: -1 });
+task.index({ organizationId: 1, status: 1, updatedAt: -1 });
 export const Task = model("BillieTask", task);
 
 const memory = new Schema({

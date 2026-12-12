@@ -66,3 +66,7 @@ Create the attempt as part of reservation and settle it in the same transaction 
 ## Require a fresh receipt for follow-up scheduling
 
 Use a completed attempt as the research and review context. Require a separate recorded callback request from after the original attempt. Match the proof against the active consent receipt during approval, reservation and settlement. Store the receipt ID privately, and keep one job and a fixed simulation budget under the owner decision. Use the original campaign's pinned agent release when available. An emergency stop cancels the original queue and its follow-up campaigns in the same transaction.
+
+## Derive Today from stored activity
+
+Aggregate attempts by UTC start and end times. Count only stored simulation settlements as spend and exclude expired attempt history. Reuse the synthetic calendar and current usage service. Present bounded review links in each Action Center category alongside the complete count. Keep prompts and consent evidence out of dashboard projections. The operation reads current state and may observe concurrent changes during a request.

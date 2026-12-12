@@ -44,7 +44,9 @@ const schema = new Schema({
 }, { timestamps: true });
 schema.index({ organizationId: 1, key: 1 }, { unique: true });
 schema.index({ organizationId: 1, updatedAt: -1 });
-const FollowUp = model("BillieFollowUp", schema);
+export const FollowUp = model("BillieFollowUp", schema);
+
+schema.index({ organizationId: 1, status: 1, scheduledAt: 1 });
 
 type Row = InferSchemaType<typeof schema>;
 type Attempt = z.infer<typeof attemptView>;

@@ -50,6 +50,13 @@ function duplicate(error: unknown) {
   return error instanceof mongoose.mongo.MongoServerError && error.code === 11000;
 }
 
+export async function upcomingSyntheticAppointments(organizationId: string, now: Date) {
+  const slots = await Inventory.find({
+    organizationId, start: { $gt: now }, "reservation.key": { $exists: true },
+  }).sort({ start: 1 }).limit(5).maxTimeMS(2000).lean();
+  return slots.map(appointment);
+}
+
 export class SyntheticCalendar implements CalendarAdapter {
   async addSlot(organizationId: string, { start }: SlotInput) {
     try {

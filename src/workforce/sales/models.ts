@@ -29,6 +29,7 @@ const lead = new Schema({
 }, { timestamps: true });
 lead.index({ organizationId: 1, phone: 1 }, { unique: true });
 lead.index({ organizationId: 1, createdAt: -1 });
+lead.index({ organizationId: 1, stage: 1 });
 export const Lead = model("SalesLead", lead);
 export type LeadRecord = InferSchemaType<typeof lead>;
 
@@ -67,6 +68,7 @@ const campaign = new Schema({
 campaign.index({ organizationId: 1, parentCampaignId: 1 });
 campaign.index({ organizationId: 1, name: 1 }, { unique: true });
 campaign.index({ organizationId: 1, createdAt: -1 });
+campaign.index({ organizationId: 1, status: 1 });
 export const Campaign = model("SalesCampaign", campaign);
 export type CampaignRecord = InferSchemaType<typeof campaign>;
 
@@ -89,6 +91,7 @@ job.index({ organizationId: 1, leadId: 1 }, {
   unique: true, partialFilterExpression: { status: { $in: ["queued", "reserved"] } },
 });
 job.index({ organizationId: 1, campaignId: 1, status: 1, scheduledAt: 1 });
+job.index({ organizationId: 1, status: 1, scheduledAt: 1 });
 job.index({ organizationId: 1, campaignId: 1, createdAt: -1 });
 export const Job = model("SalesCallback", job);
 export type JobRecord = InferSchemaType<typeof job>;

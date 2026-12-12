@@ -239,13 +239,27 @@ if (draft.data) {
 }
 ```
 
+### Today and Action Center
+
+Use an owner credential for `GET /v1/billie/dashboard` and `GET /v1/billie/action-center`. Today counts starts by reservation date and completed, failed, cancelled and expired attempts by outcome date. Spending counts the actual **simulated** settlement for the current UTC day. A retry can add an attempt. An idempotent receipt replay adds no spending. Queue due counts jobs whose scheduled instant has arrived, including jobs held by a pause. Upcoming appointments are confirmed reservations of synthetic calendar slots.
+
+The dashboard returns the latest five attempts, five upcoming appointments, usage counters and Action Center. The Action Center independently returns the total and up to ten items per category. Link `taskReviews` to the relevant founder conversation and task, `campaignReviews` to the draft's review or launch screen and `followUpReviews` to its scheduled time and decision screen. Use the same action-specific authorization flows. Expired unscheduled follow-ups are omitted. The dashboard reads current records and can change while a campaign is active.
+
+```ts
+const today = await api.GET("/v1/billie/dashboard");
+if (today.data) {
+  renderAttempts(today.data.attempts, { timeZone: "UTC", mode: today.data.mode });
+  renderActionCenter(today.data.actions);
+}
+```
+
 ## Other Stitch destinations
 
 These operations are implemented unless marked pending. For all JSON request and response schemas, select the corresponding method and path in [the generated contract](../sdk/openapi.json). The example names below correspond to the TypeScript `operations` keys. UUID path parameters use `params.path.id`. Lists without a request take no body. Never substitute a partial list length for a platform-wide metric.
 
 | Screen | Request and method | Result | Access and limitations |
 | --- | --- | --- | --- |
-| Today | GET /billie/approvals, GET /appointments, GET /campaigns | Pending cards, simulated calendar entries and campaign snapshots | Owner for approvals, staff for others. No aggregate Today API, presence, real demos or connected-call metrics |
+| Today | GET /billie/dashboard | UTC activity and spend, queue and campaign counts, upcoming simulated demos and review links | Owner. Live employee presence and real outcomes remain pending |
 | Prospects | GET /leads and /leads/{id}, POST /leads with `businessName,phone,source,sourceRef` plus optional need and decisionMaker | Lead has id, name, score, source, stage, permission and eligibility | Staff read, writers create. List capped at 100. No raw phone returned |
 | Prospects | POST /research/import with `{"source":"synthetic"}` | Three fictional records on an empty tenant | Owner. For targeted discovery with review, use Billie chat |
 | Prospects | GET /leads/{id}/research | `{leadId,finding,contact}` with source, evidence, hypothesis and separate contact checks | Staff. 404 for unknown leads and leads without saved research |
@@ -261,7 +275,7 @@ These operations are implemented unless marked pending. For all JSON request and
 | AI Employee | POST /knowledge/documents with `agentId,source,text` or POST /knowledge/documents/{id}/revoke with `agentId` | Active revision ID and version, or revoked flag | Owner direct publication only. Use reviewed synthetic text. Founder memory decisions do not publish to customers |
 | AI Employee | POST /conversations with `agentId,channel:"voice"`, POST /voice/sessions with `conversationId` | Conversation then short-lived ticket and expiry | Writer or scoped visitor. [WebSocket frames](VOICE.md) use a one-time ticket. Device and language validation pending |
 | Settings | POST /members with `role`, DELETE /members/{id}, POST /integrations/webhooks with `provider:"mock"` | Credential, revocation or integration secret | Owner only, server-side secret store. Use [signed webhook delivery](WEBHOOKS.md). No live connection wizard |
-| Action Center | GET /handoffs, GET /billie/approvals | Requested conversation IDs, pending review cards | Writers for handoffs, owners for approvals. No failure inbox or budget alerts yet |
+| Action Center | GET /billie/action-center, /handoffs, /billie/approvals | Pending Billie task, campaign and follow-up links, and separate human handoff requests | Owner for Billie, writers for handoffs. Failure inbox and budget alerts remain pending |
 | Reports | GET /analytics and /usage | Counts, wins divided by total leads, simulated spend, UTC usage and caps | Staff. No billing, attribution or conversion claims from simulations |
 
 ### Error and retry behavior

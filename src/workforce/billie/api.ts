@@ -7,6 +7,7 @@ import {
 } from "./contracts";
 import { approvals, decide, edit, history, list, remove, send, start } from "./service";
 
+import { actionCenter, actionCenterView, dashboard, dashboardView } from "./dashboard";
 import { getStrategy, strategyView } from "./strategy";
 import {
   authorizeCampaignDraft, campaignDraftView, checkCampaignDraft, createCampaignDraft, editCampaignDraft,
@@ -19,6 +20,12 @@ const threads = "/billie/conversations";
 const thread = threads + "/:id";
 
 export function registerBillie(router: Router) {
+  endpoint(router, {
+    method: "get", path: "/billie/dashboard", name: "billieDashboard", response: dashboardView,
+  }, owners, ({ org }) => dashboard(org));
+  endpoint(router, {
+    method: "get", path: "/billie/action-center", name: "billieActionCenter", response: actionCenterView,
+  }, owners, ({ org }) => actionCenter(org));
   endpoint(router, {
     method: "post", path: threads, name: "createBillieConversation", status: 201,
     body: createThread, response: threadView,
