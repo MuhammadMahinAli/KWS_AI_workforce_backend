@@ -2,6 +2,7 @@ import { WorkforceRuntime } from "./workforce/runtime";
 import { createWorkforceRouter } from "./workforce/api";
 import { randomUUID } from "node:crypto";
 import express from "express";
+import mongoose from "mongoose";
 import helmet from "helmet";
 import cors from "cors";
 import cookieParser from "cookie-parser";
@@ -18,6 +19,14 @@ export function createApp(env: Env = loadEnv(), runtime = new WorkforceRuntime()
   app.use((_req, res, next) => {
     res.set("X-Request-ID", randomUUID());
     next();
+  });
+  app.get("/health/live", (_req, res) => {
+    res.set("Cache-Control", "no-store").json({ status: "live" });
+  });
+  app.get("/health/ready", (_req, res) => {
+    const ready = !app.locals.draining && mongoose.connection.readyState === 1;
+    res.set("Cache-Control", "no-store").status(ready ? 200 : 503)
+      .json({ status: ready ? "ready" : "unavailable" });
   });
   app.use(
     cors({

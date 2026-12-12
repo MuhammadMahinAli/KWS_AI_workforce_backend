@@ -7,3 +7,9 @@ Controls: JWT verification, RBAC, tenant RLS and storage policies, validated que
 The configured admin belongs to the original KWS website only. Its cookie grants no authority over other organizations. Admin mutations reject a mismatched browser origin. Clients without an Origin header must still authenticate on protected routes. Logout clears the cookie, but a copied token remains valid until expiry or key rotation. Use short durations and TLS. Keep the signing key separate from external provider credentials.
 
 Request bodies and driver errors must not appear in logs. Public and login rate limits are per process. Use a shared store or upstream limits before scaling replicas. Set trusted proxy hops only for a verified network topology. Route logs by request ID, avoiding identifiers and personal data in metrics.
+
+## Workforce response boundaries
+
+Return only the parsed Zod result from JSON operations. Parsing a copy while sending the original object can leak internal fields added by an adapter. A malformed response fails with a generic server error. Strict campaign snapshots validate before streaming. Conversation status events explicitly select the conversation ID, state and count. Test projections using synthetic storage metadata in `tests/response.test.ts`.
+
+The application enforces organization filters and role checks in MongoDB. The PostgreSQL policies are a rehearsal. Live credentials, paid usage caps, regional calling rules, provider privacy settings, backup recovery and retention sign-off remain release gates. See [deployment](DEPLOYMENT.md) and [sales](SALES.md).
