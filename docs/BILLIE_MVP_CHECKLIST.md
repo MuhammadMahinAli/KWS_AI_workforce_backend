@@ -7,7 +7,7 @@ KWS Flow should help the founder research a business, listen to its needs, verif
 | Phase | Requirement and evidence | Remaining acceptance work |
 | --- | --- | --- |
 | 0 | Integration-tested. Legacy forms and admin, CI, strict build, SDK and [synthetic mapping](MIGRATION.md) | Keep regression checks green on the reviewed branch |
-| 1 | Integration-tested. Organization membership, roles, request validation, audit, signed mock inbox, quota and tenant denial | Founder browser sign-in, private document and recording storage, recovery exercise and retention configuration pending |
+| 1 | Integration-tested. Organization membership, roles, request validation, audit, signed mock inbox, quota and tenant denial | Founder browser sign-in, private document and recording storage, and production retention configuration pending |
 | 2 | Integration-tested. Owner chat lifecycle, SSE, task cards, commands and explicit review in [Billie tests](../tests/billie.test.ts) | More tool intents, attachment types, long-running tasks, progress and resumable task events pending |
 | 3 | Integration-tested. Founder review and publication of plain text into the offline agent index, plus private cross-chat memory | Add expiry, other memory scopes, PDF, Office, website and voice training |
 | 4 | Integration-tested. Prospect intake, search, deduplication, CSV preview and approved import, eligibility and suppression | Full profiles, activities, Excel import, notes, contacts, filters and selection pending |
@@ -21,7 +21,7 @@ KWS Flow should help the founder research a business, listen to its needs, verif
 | 12 | Integration-tested. Owner Today counts simulated spend, attempts, queue, campaigns and demo reservations. Action Center links pending task, campaign and follow-up decisions | Add integration alerts, live employee presence, meaningful commercial outcomes and real costs |
 | 13 | Simulated. A founder can request a transcript-grounded learning suggestion and review exact proposed public knowledge before publication | Add live quality review and evaluation on an approved dataset |
 | 14 | Integration-tested subsets below | Complete all ten journeys before declaring MVP readiness |
-| 15 | Implemented. [Stitch contract](FRONTEND_INTEGRATION.md), container, probes and [runbook](DEPLOYMENT.md) | Staging acceptance, backup restore and monitoring pending. Production blocked by owner approval |
+| 15 | Integration-tested. The Stitch contract, container, probes and a disposable logical backup and restore rehearsal are documented | Staging acceptance, hosted backup and restore, and monitoring pending. Production requires owner approval |
 
 ## End-to-end gates
 
