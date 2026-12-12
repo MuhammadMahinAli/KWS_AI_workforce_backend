@@ -12,7 +12,7 @@ KWS Flow should help the founder research a business, listen to its needs, verif
 | 3 | Integration-tested. Approved text retrieval, private cross-chat memory, version checks, rejection and disabling | Review and publish knowledge imports, expiry, other memory scopes, PDF, Office, website and voice training pending |
 | 4 | Integration-tested. Prospect intake, search, deduplication, CSV preview and approved import, eligibility and suppression | Full profiles, activities, Excel import, notes, contacts, filters and selection pending |
 | 5 | Integration-tested with a fictional directory. Founder targeting, reviewed intake, source evidence, possible impacts and suppression are covered | Add permitted source integration, official and independent verification, background research and caching. Live sources require approval and configuration |
-| 6 | Simulated. Callback jobs, leases, concurrency, spending, retries and emergency stop | Target, Research, Strategy, Review and Launch state machine, approval, scheduling, pause and reporting pending |
+| 6 | Integration-tested with mock callbacks. Strategy-linked drafts, schedule, dry run, owner approval, idempotent launch, pause, resume and emergency stop | Add campaign reporting, business-hour windows and live provider reconciliation |
 | 7 | Integration-tested. Versioned strategy drafts connect prospect-specific questions to reviewed research. The founder approves each revision. The call simulator has three fixed scenarios | Link approved KWS solutions, prior interactions, adaptive objections and exit handling. Bind the selected strategy revision to an authorized campaign |
 | 8 | Simulated. Browser socket, interruptions, one-time tickets, Gemini, Fish and SIP transport tests | Device microphone, English and Bahasa Melayu, real provider latency and lifecycle recovery pending. Live authorization blocked |
 | 9 | Simulated. Successful rehearsals link to closed transcripts and summaries | Persist unsuccessful attempts, timed speaker segments, search, recording permissions, exports and retention settings |
@@ -25,7 +25,7 @@ KWS Flow should help the founder research a business, listen to its needs, verif
 
 ## End-to-end gates
 
-1. **Chat campaign — partial.** Targeted chat, reviewed discovery, evidence lookup and strategy approval pass with fixtures. Add verified sources, campaign authorization and simulated execution with analysis.
+1. **Chat campaign — partial.** Targeted chat, reviewed research, strategy approval, campaign authorization and execution pass with fixtures. Add verified sources and grounded call analysis.
 2. **Training — partial.** Approved source retrieval during a simulated turn is covered. Add extraction, review and publication.
 3. **Memory — integration-tested.** The typed client teaches Billie a private preference, reviews it and retrieves it from a new conversation.
 4. **Complete call — partial.** Voice, transcript and tool authorization are tested separately. Add grounded analysis and a verified prospect update.

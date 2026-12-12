@@ -49,3 +49,7 @@ Pending previews hold reserved fictional numbers in a private task field. The se
 ### Approved strategy revisions
 
 BillieStrategy stores the reviewed plan, agent release, source discovery task, review task, approver and approval time. Unique indexes scope revisions to the organization and discovery task and enforce one strategy per review. Saving a revision commits in the owner decision transaction. Retrieving a version requires owner membership. Store review-time contact status for audit and fetch current eligibility before a future execution. The additive collection requires index initialization.
+
+### Campaign drafts
+
+BillieCampaignDraft stores settings, the parent strategy revision, the review result and owner approvals. Review snapshots project prospect IDs, names and outcomes. The private digest binds the reviewed set to current permission revisions. The new campaign ID equals its originating draft ID. Launch updates the draft, creates the existing campaign and callback rows, and acquires write locks on selected leads in one transaction. Additive campaign fields pin the strategy and agent release.

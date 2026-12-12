@@ -101,7 +101,7 @@ export async function approveStrategy(scope: { organizationId: string; memberId:
   return saved._id;
 }
 
-export async function getStrategy(organizationId: string, id: string) {
-  const row = await ApprovedStrategy.findOne({ organizationId, _id: id }).lean() ?? missing();
+export async function getStrategy(organizationId: string, id: string, session?: ClientSession) {
+  const row = await ApprovedStrategy.findOne({ organizationId, _id: id }).session(session ?? null).lean() ?? missing();
   return strategyView.parse({ ...content.parse(row.draft), id: row._id, approvedAt: row.approvedAt.toISOString() });
 }

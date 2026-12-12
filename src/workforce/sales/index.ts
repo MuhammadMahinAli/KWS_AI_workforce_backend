@@ -93,6 +93,7 @@ export class SalesService {
       }
       await new Consent({ organizationId, leadId: id, ...data }).save({ session });
       lead.permission = data.kind;
+      lead.revision++;
       await lead.save({ session });
       return leadView(lead);
     });
@@ -110,6 +111,7 @@ export class SalesService {
       if (stage === "qualified" && lead.score < qualificationThreshold) conflict("LOW_SCORE");
       if (stage === "won" || stage === "lost") await cancelPending(organizationId, id, session);
       lead.stage = stage;
+      lead.revision++;
       await lead.save({ session });
       return leadView(lead);
     });
@@ -122,7 +124,7 @@ export class SalesService {
       { organizationId, name: data.name }, { $setOnInsert: data },
       { upsert: true, returnDocument: "after" },
     );
-    if (campaign.agentId !== data.agentId || campaign.budgetCents !== data.budgetCents ||
+    if (campaign.approvedPlan || campaign.agentId !== data.agentId || campaign.budgetCents !== data.budgetCents ||
       campaign.simulationScenario !== data.simulationScenario || campaign.concurrency !== data.concurrency) conflict("CAMPAIGN_NAME_CONFLICT");
     return campaignView(campaign);
   }
@@ -136,6 +138,20 @@ export class SalesService {
   async getCampaign(organizationId: string, id: string) {
     checkScope(organizationId, id);
     return campaignView(await findCampaign(organizationId, id));
+  }
+
+  async pauseCampaign(organizationId: string, id: string, paused: boolean) {
+    checkScope(organizationId, id);
+    return transaction(async session => {
+      const campaign = await findCampaign(organizationId, id, session);
+      if (campaign.status === "stopped") conflict("CAMPAIGN_STOPPED");
+      const status = paused ? "paused" : "active";
+      if (campaign.status !== status) {
+        campaign.status = status;
+        await campaign.save({ session });
+      }
+      return campaignView(campaign);
+    });
   }
 
   async stopCampaign(organizationId: string, id: string) {
@@ -167,6 +183,8 @@ export class SalesService {
       }
 
       const campaign = await findCampaign(organizationId, campaignId, session);
+      if (campaign.approvedPlan) conflict("APPROVED_PLAN_ONLY");
+      if (campaign.status === "paused") conflict("CAMPAIGN_PAUSED");
       if (campaign.status !== "active") conflict("CAMPAIGN_STOPPED");
       if (campaign.spentCents + simulationCents > campaign.budgetCents) conflict("BUDGET_EXHAUSTED");
       if (campaign.queued + campaign.active >= 1000) conflict("QUEUE_FULL");

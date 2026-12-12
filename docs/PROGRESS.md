@@ -97,3 +97,11 @@ The founder can turn the latest approved discovery in a chat into a reviewable c
 The clean install and final SDK, lint, typecheck, build and regression checks passed. All 187 application tests and five migration tests passed. Full and runtime npm audits reported zero known vulnerabilities. Three additional integration cases cover tenant and role checks, persistent revisions and review races. GitHub Actions passed PR #11. Discovery and strategy remain tested with fixtures. Strategy approval applies to planning only.
 
 Next connect the strategy revision to a [simulated campaign draft and launch review](NEXT_TASK.md) with current eligibility, opt-out, budget and queue checks.
+
+## 2026-12-12 UTC · codex/billie-campaign-launch
+
+Owners can prepare a strategy-linked simulated campaign, review the selected and blocked prospects, approve a specific review and launch the reviewed set. Launch commits the campaign and callback jobs together. It uses the pinned agent release and rejects changes in eligibility and queue state. The existing queue enforces concurrency and spending. Owners can pause and resume. Emergency stop cancels pending work.
+
+The clean install and SDK drift, lint, typecheck and build passed. All 192 application tests and five migration tests passed. Both npm audits reported zero known vulnerabilities. The added integration tests exercised a reviewed launch through a recorded simulation, budget and count caps, concurrent retries, tenant denial and opt-out after approval.
+
+Next persist each callback attempt, including failures and cancellation, and expose the results through Calls history.

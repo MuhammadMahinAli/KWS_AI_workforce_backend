@@ -159,6 +159,43 @@ renderStrategy(saved.data);
 
 The response includes the draft fields, `id` and `approvedAt`. Show a planning status. Display the lead's current eligibility separately when opening it. Suppression or changed eligibility during review can return 409 `STALE_STRATEGY`. Prepare a fresh draft to refresh the review. Staying within the same discovery group advances revision by one on each successful review. Product claims and pricing require approved sources. Creating or scheduling a campaign remains a separate operation.
 
+### Calls campaign draft and launch
+
+Start with the approved strategy ID from Billie. Target and Research come from the approved discovery. Strategy settings, Review and Launch use the draft routes. Each scheduled callback uses the submitted ISO instant. The selected time zone controls how the UI displays it.
+
+| Step | Request relative to `/v1` | Response |
+| --- | --- | --- |
+| Save settings | POST /billie/campaign-drafts with `{strategyId,settings}` | Draft at stage `strategy` |
+| List and resume | GET /billie/campaign-drafts or /billie/campaign-drafts/{id} | Latest 30 drafts or one draft |
+| Update configuration | PATCH /billie/campaign-drafts/{id} with `{revision,settings}` | Updated draft with a new revision. Review and approval reset |
+| Review | POST /billie/campaign-drafts/{id}/review with `{revision}` | Stage `review` and a snapshot of selected and blocked prospects, reasons and estimated simulated cost |
+| Approve | POST /billie/campaign-drafts/{id}/approve with `{reviewId}` | Stage `launch` |
+| Launch simulation | POST /billie/campaign-drafts/{id}/launch with the same `{reviewId}` | Stage `launched` and `campaignId` |
+| Pause or resume | POST /campaigns/{id}/pause or /resume | Campaign status `paused` or `active` |
+| Emergency stop | POST /campaigns/{id}/stop | Irreversible `stopped` status. Pending callbacks cancel |
+
+Draft routes and pause and resume require the owner role. Stop remains available to an operator. The body below uses a synthetic campaign and a future time. Substitute an approved strategy UUID and validate the time before sending.
+
+```json
+{
+  "strategyId": "261a5a6c-ec0b-4347-94f6-a05aa047eb28",
+  "settings": {
+    "name": "Clinic pilot",
+    "scheduledAt": "2027-01-05T10:00:00+08:00",
+    "timeZone": "Asia/Kuala_Lumpur",
+    "callLimit": 10,
+    "budgetCents": 250,
+    "researchBudgetCents": 0,
+    "concurrency": 2,
+    "simulationScenario": "demo"
+  }
+}
+```
+
+Launch accepts a future instant within 90 days. Display the per-prospect outcome from the review and the simulated total. Review evaluates current phone consent, suppression, queue conflicts, call count and budget in strategy order. A 409 `STALE_REVIEW` means the founder must refresh the preview. `NO_ELIGIBLE_PROSPECTS` requires resolving eligibility or adjusting the budget before approval. Repeat a launch request with the same review ID after network interruption. If it committed earlier, it returns the original campaign. A paused campaign takes no new work and lets already reserved simulations settle. Stop cancels reservations too.
+
+Launch pins the agent release for the existing simulated scenarios and links the reviewed strategy for audit. Draft research budget is a planning value. No paid research provider is connected. Use the existing typed campaign job and event routes to display queue results.
+
 ## Other Stitch destinations
 
 These operations are implemented unless marked pending. For all JSON request and response schemas, select the corresponding method and path in [the generated contract](../sdk/openapi.json). The example names below correspond to the TypeScript `operations` keys. UUID path parameters use `params.path.id`. Lists without a request take no body. Never substitute a partial list length for a platform-wide metric.
@@ -170,7 +207,7 @@ These operations are implemented unless marked pending. For all JSON request and
 | Prospects | POST /research/import with `{"source":"synthetic"}` | Three fictional records on an empty tenant | Owner. For targeted discovery with review, use Billie chat |
 | Prospects | GET /leads/{id}/research | `{leadId,finding,contact}` with source, evidence, hypothesis and separate contact checks | Staff. 404 for unknown leads and leads without saved research |
 | Prospects | POST /leads/{id}/consent with `channel,kind,evidenceRef`, PATCH /leads/{id}/stage with `stage` | Updated lead or 409 for an unsafe transition | Writers. Check evidence manually. Public numbers never authorize calling |
-| Calls | POST /campaigns with `name,agentId,budgetCents,concurrency,simulationScenario?` | 201 campaign with status, counts and fictional spending | Owner. Current campaigns are simulations. Strategy review is available through Billie. Campaign authorization and launch workflow pending |
+| Calls | POST /campaigns with `name,agentId,budgetCents,concurrency,simulationScenario?` | 201 campaign with status, counts and fictional spending | Owner. Legacy receipt simulation. Use the Billie draft workflow for reviewed, strategy-linked campaigns |
 | Calls | GET /campaigns/{id}, /campaigns/{id}/jobs and /campaigns/{id}/events | Snapshot, recent jobs or SSE snapshot events | Staff. See [live status example](FRONTEND.md). No carrier connection status |
 | Calls | POST /callbacks with `campaignId,leadId,scheduledAt,key`, POST /campaigns/{id}/dispatch or /stop without body | Job, simulated result or null, or permanently stopped campaign | Writers. 409 on permission, budget or state conflict. Stop cannot be undone |
 | Calls | GET /conversations and /conversations/{id} | Latest 20 conversations or one transcript with version, channel, status, summary, messages containing role and text, optional simulation metadata | Staff, originating visitor for own detail. Filter for voice. No timestamps, recording access, intent or analysis yet |

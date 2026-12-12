@@ -8,6 +8,10 @@ import {
 import { approvals, decide, edit, history, list, remove, send, start } from "./service";
 
 import { getStrategy, strategyView } from "./strategy";
+import {
+  authorizeCampaignDraft, campaignDraftView, checkCampaignDraft, createCampaignDraft, editCampaignDraft,
+} from "./campaign-contract";
+import { approveDraft, createDraft, editDraft, getDraft, launchDraft, listDrafts, reviewDraft } from "./campaign";
 
 const threads = "/billie/conversations";
 const thread = threads + "/:id";
@@ -42,10 +46,42 @@ export function registerBillie(router: Router) {
   endpoint(router, {
     method: "get", path: "/billie/strategies/:id", name: "getBillieStrategy", response: strategyView,
   }, owners, ({ org, id }) => getStrategy(org, id));
+  registerCampaignDrafts(router);
   endpoint(router, {
     method: "get", path: "/billie/approvals", name: "pendingBillieApprovals", response: z.array(taskView),
   }, owners, ({ who }) => approvals(who));
   endpoint(router, {
     method: "post", path: "/billie/tasks/:id/decision", name: "decideBillieTask", body: decision, response: taskView,
   }, owners, ({ who, id, body }) => decide(who, id, body));
+}
+
+function registerCampaignDrafts(router: Router) {
+  const path = "/billie/campaign-drafts";
+  const draft = path + "/:id";
+  endpoint(router, {
+    method: "post", path, name: "createBillieCampaignDraft", status: 201,
+    body: createCampaignDraft, response: campaignDraftView,
+  }, owners, ({ org, body }) => createDraft(org, body));
+  endpoint(router, {
+    method: "get", path, name: "listBillieCampaignDrafts", response: z.array(campaignDraftView),
+  }, owners, ({ org }) => listDrafts(org));
+  endpoint(router, {
+    method: "get", path: draft, name: "getBillieCampaignDraft", response: campaignDraftView,
+  }, owners, ({ org, id }) => getDraft(org, id));
+  endpoint(router, {
+    method: "patch", path: draft, name: "editBillieCampaignDraft",
+    body: editCampaignDraft, response: campaignDraftView,
+  }, owners, ({ org, id, body }) => editDraft(org, id, body));
+  endpoint(router, {
+    method: "post", path: draft + "/review", name: "reviewBillieCampaignDraft",
+    body: checkCampaignDraft, response: campaignDraftView,
+  }, owners, ({ org, id, body }) => reviewDraft(org, id, body.revision));
+  endpoint(router, {
+    method: "post", path: draft + "/approve", name: "approveBillieCampaignDraft",
+    body: authorizeCampaignDraft, response: campaignDraftView,
+  }, owners, ({ who, id, body }) => approveDraft(who, id, body.reviewId));
+  endpoint(router, {
+    method: "post", path: draft + "/launch", name: "launchBillieCampaignDraft",
+    body: authorizeCampaignDraft, response: campaignDraftView,
+  }, owners, ({ who, id, body }) => launchDraft(who, id, body.reviewId));
 }

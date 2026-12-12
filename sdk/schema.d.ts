@@ -260,6 +260,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/billie/campaign-drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listBillieCampaignDrafts"];
+        put?: never;
+        post: operations["createBillieCampaignDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billie/campaign-drafts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getBillieCampaignDraft"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["editBillieCampaignDraft"];
+        trace?: never;
+    };
+    "/v1/billie/campaign-drafts/{id}/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["approveBillieCampaignDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billie/campaign-drafts/{id}/launch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["launchBillieCampaignDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/billie/campaign-drafts/{id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["reviewBillieCampaignDraft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/billie/conversations": {
         parameters: {
             query?: never;
@@ -462,6 +542,38 @@ export interface paths {
         get: operations["listCampaignJobs"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/campaigns/{id}/pause": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pauseCampaign"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/campaigns/{id}/resume": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["resumeCampaign"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2040,6 +2152,7 @@ export interface operations {
                                 active: number;
                                 /** Format: uuid */
                                 agentId: string;
+                                agentVersion?: number;
                                 budgetCents: number;
                                 concurrency: number;
                                 /** Format: uuid */
@@ -2052,7 +2165,9 @@ export interface operations {
                                 simulationScenario?: "services" | "pricing" | "demo";
                                 spentCents: number;
                                 /** @enum {string} */
-                                status: "active" | "stopped";
+                                status: "active" | "paused" | "stopped";
+                                /** Format: uuid */
+                                strategyId?: string;
                             }[];
                             /** @constant */
                             tool: "campaign_status";
@@ -2123,6 +2238,577 @@ export interface operations {
                         /** @enum {string} */
                         status: "draft" | "needs_information" | "awaiting_approval" | "scheduled" | "running" | "paused" | "completed" | "failed" | "cancelled";
                     }[];
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    listBillieCampaignDrafts: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agentId: string;
+                        /** Format: date-time */
+                        approvedAt?: string;
+                        /** Format: uuid */
+                        campaignId?: string;
+                        /** Format: uuid */
+                        id: string;
+                        review?: {
+                            blocked: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            estimatedCents: number;
+                            /** Format: uuid */
+                            id: string;
+                            prospects: {
+                                businessName: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                /** @enum {string} */
+                                outcome: "selected" | "opted_out" | "closed" | "missing_consent" | "callback_pending" | "missing" | "call_limit" | "budget_limit";
+                            }[];
+                            selected: number;
+                        };
+                        revision: number;
+                        settings: {
+                            budgetCents: number;
+                            callLimit: number;
+                            concurrency: number;
+                            name: string;
+                            researchBudgetCents: number;
+                            /** Format: date-time */
+                            scheduledAt: string;
+                            /** @enum {string} */
+                            simulationScenario?: "services" | "pricing" | "demo";
+                            timeZone: string;
+                        };
+                        /** @enum {string} */
+                        stage: "strategy" | "review" | "launch" | "launched";
+                        /** Format: uuid */
+                        strategyId: string;
+                        strategyRevision: number;
+                    }[];
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    createBillieCampaignDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    settings: {
+                        budgetCents: number;
+                        callLimit: number;
+                        concurrency: number;
+                        name: string;
+                        researchBudgetCents: number;
+                        /** Format: date-time */
+                        scheduledAt: string;
+                        /** @enum {string} */
+                        simulationScenario?: "services" | "pricing" | "demo";
+                        timeZone: string;
+                    };
+                    /** Format: uuid */
+                    strategyId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agentId: string;
+                        /** Format: date-time */
+                        approvedAt?: string;
+                        /** Format: uuid */
+                        campaignId?: string;
+                        /** Format: uuid */
+                        id: string;
+                        review?: {
+                            blocked: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            estimatedCents: number;
+                            /** Format: uuid */
+                            id: string;
+                            prospects: {
+                                businessName: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                /** @enum {string} */
+                                outcome: "selected" | "opted_out" | "closed" | "missing_consent" | "callback_pending" | "missing" | "call_limit" | "budget_limit";
+                            }[];
+                            selected: number;
+                        };
+                        revision: number;
+                        settings: {
+                            budgetCents: number;
+                            callLimit: number;
+                            concurrency: number;
+                            name: string;
+                            researchBudgetCents: number;
+                            /** Format: date-time */
+                            scheduledAt: string;
+                            /** @enum {string} */
+                            simulationScenario?: "services" | "pricing" | "demo";
+                            timeZone: string;
+                        };
+                        /** @enum {string} */
+                        stage: "strategy" | "review" | "launch" | "launched";
+                        /** Format: uuid */
+                        strategyId: string;
+                        strategyRevision: number;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getBillieCampaignDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agentId: string;
+                        /** Format: date-time */
+                        approvedAt?: string;
+                        /** Format: uuid */
+                        campaignId?: string;
+                        /** Format: uuid */
+                        id: string;
+                        review?: {
+                            blocked: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            estimatedCents: number;
+                            /** Format: uuid */
+                            id: string;
+                            prospects: {
+                                businessName: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                /** @enum {string} */
+                                outcome: "selected" | "opted_out" | "closed" | "missing_consent" | "callback_pending" | "missing" | "call_limit" | "budget_limit";
+                            }[];
+                            selected: number;
+                        };
+                        revision: number;
+                        settings: {
+                            budgetCents: number;
+                            callLimit: number;
+                            concurrency: number;
+                            name: string;
+                            researchBudgetCents: number;
+                            /** Format: date-time */
+                            scheduledAt: string;
+                            /** @enum {string} */
+                            simulationScenario?: "services" | "pricing" | "demo";
+                            timeZone: string;
+                        };
+                        /** @enum {string} */
+                        stage: "strategy" | "review" | "launch" | "launched";
+                        /** Format: uuid */
+                        strategyId: string;
+                        strategyRevision: number;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    editBillieCampaignDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    revision: number;
+                    settings: {
+                        budgetCents: number;
+                        callLimit: number;
+                        concurrency: number;
+                        name: string;
+                        researchBudgetCents: number;
+                        /** Format: date-time */
+                        scheduledAt: string;
+                        /** @enum {string} */
+                        simulationScenario?: "services" | "pricing" | "demo";
+                        timeZone: string;
+                    };
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agentId: string;
+                        /** Format: date-time */
+                        approvedAt?: string;
+                        /** Format: uuid */
+                        campaignId?: string;
+                        /** Format: uuid */
+                        id: string;
+                        review?: {
+                            blocked: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            estimatedCents: number;
+                            /** Format: uuid */
+                            id: string;
+                            prospects: {
+                                businessName: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                /** @enum {string} */
+                                outcome: "selected" | "opted_out" | "closed" | "missing_consent" | "callback_pending" | "missing" | "call_limit" | "budget_limit";
+                            }[];
+                            selected: number;
+                        };
+                        revision: number;
+                        settings: {
+                            budgetCents: number;
+                            callLimit: number;
+                            concurrency: number;
+                            name: string;
+                            researchBudgetCents: number;
+                            /** Format: date-time */
+                            scheduledAt: string;
+                            /** @enum {string} */
+                            simulationScenario?: "services" | "pricing" | "demo";
+                            timeZone: string;
+                        };
+                        /** @enum {string} */
+                        stage: "strategy" | "review" | "launch" | "launched";
+                        /** Format: uuid */
+                        strategyId: string;
+                        strategyRevision: number;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    approveBillieCampaignDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    reviewId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agentId: string;
+                        /** Format: date-time */
+                        approvedAt?: string;
+                        /** Format: uuid */
+                        campaignId?: string;
+                        /** Format: uuid */
+                        id: string;
+                        review?: {
+                            blocked: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            estimatedCents: number;
+                            /** Format: uuid */
+                            id: string;
+                            prospects: {
+                                businessName: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                /** @enum {string} */
+                                outcome: "selected" | "opted_out" | "closed" | "missing_consent" | "callback_pending" | "missing" | "call_limit" | "budget_limit";
+                            }[];
+                            selected: number;
+                        };
+                        revision: number;
+                        settings: {
+                            budgetCents: number;
+                            callLimit: number;
+                            concurrency: number;
+                            name: string;
+                            researchBudgetCents: number;
+                            /** Format: date-time */
+                            scheduledAt: string;
+                            /** @enum {string} */
+                            simulationScenario?: "services" | "pricing" | "demo";
+                            timeZone: string;
+                        };
+                        /** @enum {string} */
+                        stage: "strategy" | "review" | "launch" | "launched";
+                        /** Format: uuid */
+                        strategyId: string;
+                        strategyRevision: number;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    launchBillieCampaignDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** Format: uuid */
+                    reviewId: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agentId: string;
+                        /** Format: date-time */
+                        approvedAt?: string;
+                        /** Format: uuid */
+                        campaignId?: string;
+                        /** Format: uuid */
+                        id: string;
+                        review?: {
+                            blocked: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            estimatedCents: number;
+                            /** Format: uuid */
+                            id: string;
+                            prospects: {
+                                businessName: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                /** @enum {string} */
+                                outcome: "selected" | "opted_out" | "closed" | "missing_consent" | "callback_pending" | "missing" | "call_limit" | "budget_limit";
+                            }[];
+                            selected: number;
+                        };
+                        revision: number;
+                        settings: {
+                            budgetCents: number;
+                            callLimit: number;
+                            concurrency: number;
+                            name: string;
+                            researchBudgetCents: number;
+                            /** Format: date-time */
+                            scheduledAt: string;
+                            /** @enum {string} */
+                            simulationScenario?: "services" | "pricing" | "demo";
+                            timeZone: string;
+                        };
+                        /** @enum {string} */
+                        stage: "strategy" | "review" | "launch" | "launched";
+                        /** Format: uuid */
+                        strategyId: string;
+                        strategyRevision: number;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    reviewBillieCampaignDraft: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    revision: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        agentId: string;
+                        /** Format: date-time */
+                        approvedAt?: string;
+                        /** Format: uuid */
+                        campaignId?: string;
+                        /** Format: uuid */
+                        id: string;
+                        review?: {
+                            blocked: number;
+                            /** Format: date-time */
+                            createdAt: string;
+                            estimatedCents: number;
+                            /** Format: uuid */
+                            id: string;
+                            prospects: {
+                                businessName: string;
+                                /** Format: uuid */
+                                leadId: string;
+                                /** @enum {string} */
+                                outcome: "selected" | "opted_out" | "closed" | "missing_consent" | "callback_pending" | "missing" | "call_limit" | "budget_limit";
+                            }[];
+                            selected: number;
+                        };
+                        revision: number;
+                        settings: {
+                            budgetCents: number;
+                            callLimit: number;
+                            concurrency: number;
+                            name: string;
+                            researchBudgetCents: number;
+                            /** Format: date-time */
+                            scheduledAt: string;
+                            /** @enum {string} */
+                            simulationScenario?: "services" | "pricing" | "demo";
+                            timeZone: string;
+                        };
+                        /** @enum {string} */
+                        stage: "strategy" | "review" | "launch" | "launched";
+                        /** Format: uuid */
+                        strategyId: string;
+                        strategyRevision: number;
+                    };
                 };
             };
             /** @description Request failed */
@@ -2388,6 +3074,7 @@ export interface operations {
                                     active: number;
                                     /** Format: uuid */
                                     agentId: string;
+                                    agentVersion?: number;
                                     budgetCents: number;
                                     concurrency: number;
                                     /** Format: uuid */
@@ -2400,7 +3087,9 @@ export interface operations {
                                     simulationScenario?: "services" | "pricing" | "demo";
                                     spentCents: number;
                                     /** @enum {string} */
-                                    status: "active" | "stopped";
+                                    status: "active" | "paused" | "stopped";
+                                    /** Format: uuid */
+                                    strategyId?: string;
                                 }[];
                                 /** @constant */
                                 tool: "campaign_status";
@@ -2742,6 +3431,7 @@ export interface operations {
                                 active: number;
                                 /** Format: uuid */
                                 agentId: string;
+                                agentVersion?: number;
                                 budgetCents: number;
                                 concurrency: number;
                                 /** Format: uuid */
@@ -2754,7 +3444,9 @@ export interface operations {
                                 simulationScenario?: "services" | "pricing" | "demo";
                                 spentCents: number;
                                 /** @enum {string} */
-                                status: "active" | "stopped";
+                                status: "active" | "paused" | "stopped";
+                                /** Format: uuid */
+                                strategyId?: string;
                             }[];
                             /** @constant */
                             tool: "campaign_status";
@@ -3161,6 +3853,7 @@ export interface operations {
                                 active: number;
                                 /** Format: uuid */
                                 agentId: string;
+                                agentVersion?: number;
                                 budgetCents: number;
                                 concurrency: number;
                                 /** Format: uuid */
@@ -3173,7 +3866,9 @@ export interface operations {
                                 simulationScenario?: "services" | "pricing" | "demo";
                                 spentCents: number;
                                 /** @enum {string} */
-                                status: "active" | "stopped";
+                                status: "active" | "paused" | "stopped";
+                                /** Format: uuid */
+                                strategyId?: string;
                             }[];
                             /** @constant */
                             tool: "campaign_status";
@@ -3331,6 +4026,7 @@ export interface operations {
                         active: number;
                         /** Format: uuid */
                         agentId: string;
+                        agentVersion?: number;
                         budgetCents: number;
                         concurrency: number;
                         /** Format: uuid */
@@ -3343,7 +4039,9 @@ export interface operations {
                         simulationScenario?: "services" | "pricing" | "demo";
                         spentCents: number;
                         /** @enum {string} */
-                        status: "active" | "stopped";
+                        status: "active" | "paused" | "stopped";
+                        /** Format: uuid */
+                        strategyId?: string;
                     }[];
                 };
             };
@@ -3389,6 +4087,7 @@ export interface operations {
                         active: number;
                         /** Format: uuid */
                         agentId: string;
+                        agentVersion?: number;
                         budgetCents: number;
                         concurrency: number;
                         /** Format: uuid */
@@ -3401,7 +4100,9 @@ export interface operations {
                         simulationScenario?: "services" | "pricing" | "demo";
                         spentCents: number;
                         /** @enum {string} */
-                        status: "active" | "stopped";
+                        status: "active" | "paused" | "stopped";
+                        /** Format: uuid */
+                        strategyId?: string;
                     };
                 };
             };
@@ -3437,6 +4138,7 @@ export interface operations {
                         active: number;
                         /** Format: uuid */
                         agentId: string;
+                        agentVersion?: number;
                         budgetCents: number;
                         concurrency: number;
                         /** Format: uuid */
@@ -3449,7 +4151,9 @@ export interface operations {
                         simulationScenario?: "services" | "pricing" | "demo";
                         spentCents: number;
                         /** @enum {string} */
-                        status: "active" | "stopped";
+                        status: "active" | "paused" | "stopped";
+                        /** Format: uuid */
+                        strategyId?: string;
                     };
                 };
             };
@@ -3585,6 +4289,108 @@ export interface operations {
             };
         };
     };
+    pauseCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        active: number;
+                        /** Format: uuid */
+                        agentId: string;
+                        agentVersion?: number;
+                        budgetCents: number;
+                        concurrency: number;
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        queued: number;
+                        reservedCents: number;
+                        simulated: number;
+                        /** @enum {string} */
+                        simulationScenario?: "services" | "pricing" | "demo";
+                        spentCents: number;
+                        /** @enum {string} */
+                        status: "active" | "paused" | "stopped";
+                        /** Format: uuid */
+                        strategyId?: string;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    resumeCampaign: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        active: number;
+                        /** Format: uuid */
+                        agentId: string;
+                        agentVersion?: number;
+                        budgetCents: number;
+                        concurrency: number;
+                        /** Format: uuid */
+                        id: string;
+                        name: string;
+                        queued: number;
+                        reservedCents: number;
+                        simulated: number;
+                        /** @enum {string} */
+                        simulationScenario?: "services" | "pricing" | "demo";
+                        spentCents: number;
+                        /** @enum {string} */
+                        status: "active" | "paused" | "stopped";
+                        /** Format: uuid */
+                        strategyId?: string;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
     stopCampaign: {
         parameters: {
             query?: never;
@@ -3606,6 +4412,7 @@ export interface operations {
                         active: number;
                         /** Format: uuid */
                         agentId: string;
+                        agentVersion?: number;
                         budgetCents: number;
                         concurrency: number;
                         /** Format: uuid */
@@ -3618,7 +4425,9 @@ export interface operations {
                         simulationScenario?: "services" | "pricing" | "demo";
                         spentCents: number;
                         /** @enum {string} */
-                        status: "active" | "stopped";
+                        status: "active" | "paused" | "stopped";
+                        /** Format: uuid */
+                        strategyId?: string;
                     };
                 };
             };

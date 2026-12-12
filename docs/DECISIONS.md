@@ -54,3 +54,7 @@ Use a bounded provider contract and a fictional directory for the founder workfl
 ## Review strategy before campaign setup
 
 Draft planning content from the latest reviewed discovery in the same founder chat. Use prospect-specific evidence and questions, a clear AI introduction and a graceful exit. Keep possible impacts provisional. The first strategy revision avoids product and pricing assertions and refers questions about claims to a person. Reuse task decisions for owner review. Persist approved revisions independently of the chat and reject changes to the draft's eligible set at review. Scheduling will need separate consent, budget and stop checks against current campaign and prospect state.
+
+## Schedule only reviewed campaign callbacks
+
+Use a separate draft collection so owner edits and dry runs cannot send a job to the worker. Save a review fingerprint over the selected prospects, their consent revisions and the plan version. Recompute it before approval and launch. A changed result requires a fresh review. Launch creates a campaign and its job set atomically with idempotent replay. Seal that set against manual additions. Keep the existing spending, lease, concurrency and consent checks at dispatch and settlement.
