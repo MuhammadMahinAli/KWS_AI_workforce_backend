@@ -28,3 +28,7 @@ Authorize the first WebSocket frame with a short-lived one-time ticket. Bind mem
 ## sales simulation
 
 Keep all research ineligible until staff verify a voice opt-in enquiry or explicit callback request. Consume evidence once. Human authorization and a pinned tool allowlist are required for tool execution. The optional scheduler is off by default and only creates deterministic simulated receipts. Real provider retries need carrier reconciliation.
+
+## frontend sdk
+
+Generate the SDK schemas from the registered route contracts offline. Keep credential exchange on the website server. Use fetch with bearer authentication for visitor streams. Limit each decoded event and fail safely on malformed or interrupted data. Cache the serialized specification per router and expose Retry-After to browsers.

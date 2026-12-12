@@ -32,7 +32,12 @@ export function createWorkforceRouter(runtime = new WorkforceRuntime()) {
     body: webhookEventSchema, response: z.object({ accepted: z.literal(true), duplicate: z.boolean() }),
   });
   router.use(json({ limit: "48kb", inflate: false }));
-  router.get("/openapi.json", (_req, res) => { res.json(getSpecification()); });
+  // Registration finishes before the first request. Serialize the static contract once per router.
+  let specification: string | undefined;
+  router.get("/openapi.json", (_req, res) => {
+    specification ??= JSON.stringify(getSpecification());
+    res.type("application/json").send(specification);
+  });
 
   endpoint(router, {
     method: "post", path: "/integrations/webhooks", name: "provisionWebhook", status: 201,

@@ -25,7 +25,7 @@ export function createApp(env: Env = loadEnv(), runtime = new WorkforceRuntime()
       credentials: true,
       methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
       allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"],
-      exposedHeaders: ["X-Request-ID"],
+      exposedHeaders: ["X-Request-ID", "Retry-After"],
     })
   );
 

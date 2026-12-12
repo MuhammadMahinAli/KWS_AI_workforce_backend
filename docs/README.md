@@ -4,3 +4,7 @@ Reading order: [Product](PRODUCT.md), [Progress](PROGRESS.md), [Decisions](DECIS
 Keep documentation and source synchronized through GitHub so cloud and local Codex use the same context. Record evidence for progress, and distinguish approved requirements from proposals.
 
 See the [migration evaluation and synthetic rollback checks](MIGRATION.md).
+
+## Working with the API
+
+Start with [website and mobile integration](FRONTEND.md) and [API setup](API.md). The implementation guides cover [chat and knowledge](CHAT.md), [browser voice](VOICE.md), [sales and callbacks](SALES.md), [booking](BOOKING.md) and [webhook delivery](WEBHOOKS.md). Keep external provider access disabled in tests.

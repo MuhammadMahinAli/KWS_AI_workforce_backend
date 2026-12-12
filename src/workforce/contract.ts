@@ -31,9 +31,9 @@ export function registerContract(contract: Contract): void {
   workforce.set(key, contract);
 }
 
-// Describe the JSON clients send, before Zod applies defaults or transforms.
-function schemaOf(schema: z.ZodType) {
-  const json = z.toJSONSchema(schema, { io: "input", unrepresentable: "any" });
+// Request defaults are optional for callers but required in normalized responses.
+function schemaOf(schema: z.ZodType, io: "input" | "output" = "input") {
+  const json = z.toJSONSchema(schema, { io });
   delete json.$schema;
   return json;
 }
@@ -45,7 +45,11 @@ const stored = {
   _id: z.string(), createdAt: z.iso.datetime(), updatedAt: z.iso.datetime(),
   internalNote: z.string().optional(), __v: z.int().optional(),
 };
-const contact = contactSchema.extend({ ...stored, status: z.enum(contactStatuses) });
+const contact = contactSchema.extend({
+  ...stored, status: z.enum(contactStatuses),
+  // Normalization can prepend a protocol to the submitted website.
+  website: z.string().optional(),
+});
 const demo = demoSchema.extend({ ...stored, status: z.enum(demoStatuses) });
 const meta = z.object({ total: z.int(), page: z.int(), limit: z.int(), pages: z.int() });
 const groups = z.array(z.object({ _id: z.string().nullable(), count: z.int() }));
@@ -84,14 +88,15 @@ function operation(route: Contract, isLegacy: boolean) {
   const parameters = [
     ...Array.from(route.path.matchAll(/:(\w+)/g), ([, name]) => ({
       name, in: "path", required: true,
-      schema: isLegacy ? { type: "string", pattern: "^[0-9a-fA-F]{24}$" } : { type: "string" },
+      schema: isLegacy ? { type: "string", pattern: "^[0-9a-fA-F]{24}$" }
+        : schemaOf(name === "provider" ? z.literal("mock") : z.uuid()),
     })),
     ...Object.entries(query?.properties ?? {}).map(([name, schema]) => ({
       name, in: "query", required: query?.required?.includes(name) ?? false, schema,
     })),
   ];
   const status = route.status ?? 200;
-  const successSchema = route.response ? schemaOf(route.response) : {};
+  const successSchema = route.response ? schemaOf(route.response, "output") : {};
   const content = route.stream
     ? { "text/event-stream": { schema: { type: "string" } } }
     : { "application/json": { schema: successSchema } };
