@@ -78,3 +78,7 @@ Use the existing owner task decision for plain-text sources. Show the content, t
 ## Rehearse recovery with synthetic BSON
 
 Take a quiescent in-memory BSON image of the disposable test workspace. Restore into a fresh database, rebuild indexes from the models and verify application behavior before resuming simulation. Keep the exercise reproducible in CI with the existing MongoDB test dependency. Independent cluster restores and hosted backup policy remain staging checks.
+
+## Record prospect source checks without inferring outreach permission
+
+Support staff-entered HTTPS source evidence and compare the observed number with the stored lead number. Expose an official-source match and a different-host staff cross-check as staff observations. Leave reachability unknown and derive authorization only from voice consent and lead state. The API stores citation metadata and does not retrieve the submitted URLs. Keep editing optimistic and tenant-scoped.

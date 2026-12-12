@@ -932,6 +932,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/leads/{id}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getProspectProfile"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["editProspectProfile"];
+        trace?: never;
+    };
     "/v1/leads/{id}/research": {
         parameters: {
             query?: never;
@@ -6415,6 +6431,189 @@ export interface operations {
                         /** @enum {string} */
                         source: "research" | "enquiry";
                         stage: ("qualified" | "contacted" | "won" | "lost") | ("research" | "open");
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    getProspectProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        businessName: string;
+                        checks: {
+                            authorized: boolean;
+                            /** @enum {string} */
+                            independentNumber: "staff_match" | "unverified";
+                            /** @enum {string} */
+                            officialNumber: "staff_match" | "unverified";
+                            phoneFormatValid: boolean;
+                            /** @constant */
+                            reachability: "unknown";
+                            suppressed: boolean;
+                        };
+                        details: {
+                            address?: string;
+                            contactRole?: string;
+                            country?: string;
+                            description?: string;
+                            evidence: {
+                                /** @enum {string} */
+                                kind: "official" | "independent";
+                                numberMatches: boolean;
+                                /** Format: date-time */
+                                observedAt: string;
+                                /** Format: uri */
+                                source: string;
+                            }[];
+                            industry?: string;
+                            nextAction?: string;
+                            notes?: string;
+                            openingHours?: string;
+                            /**
+                             * @default unknown
+                             * @enum {string}
+                             */
+                            operatingStatus: "unknown" | "operating" | "closed";
+                            /** @enum {string} */
+                            preferredLanguage?: "en" | "ms";
+                            /** Format: uri */
+                            website?: string;
+                        };
+                        /** Format: uuid */
+                        leadId: string;
+                        revision: number;
+                    };
+                };
+            };
+            /** @description Request failed */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiError"];
+                };
+            };
+        };
+    };
+    editProspectProfile: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    details: {
+                        address?: string;
+                        contactRole?: string;
+                        country?: string;
+                        description?: string;
+                        industry?: string;
+                        nextAction?: string;
+                        notes?: string;
+                        openingHours?: string;
+                        /**
+                         * @default unknown
+                         * @enum {string}
+                         */
+                        operatingStatus?: "unknown" | "operating" | "closed";
+                        /** @enum {string} */
+                        preferredLanguage?: "en" | "ms";
+                        website?: string;
+                    };
+                    /** @default [] */
+                    evidence?: {
+                        /** @enum {string} */
+                        kind: "official" | "independent";
+                        /** Format: date-time */
+                        observedAt: string;
+                        observedPhone: string;
+                        source: string;
+                    }[];
+                    revision: number;
+                };
+            };
+        };
+        responses: {
+            /** @description Success */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        businessName: string;
+                        checks: {
+                            authorized: boolean;
+                            /** @enum {string} */
+                            independentNumber: "staff_match" | "unverified";
+                            /** @enum {string} */
+                            officialNumber: "staff_match" | "unverified";
+                            phoneFormatValid: boolean;
+                            /** @constant */
+                            reachability: "unknown";
+                            suppressed: boolean;
+                        };
+                        details: {
+                            address?: string;
+                            contactRole?: string;
+                            country?: string;
+                            description?: string;
+                            evidence: {
+                                /** @enum {string} */
+                                kind: "official" | "independent";
+                                numberMatches: boolean;
+                                /** Format: date-time */
+                                observedAt: string;
+                                /** Format: uri */
+                                source: string;
+                            }[];
+                            industry?: string;
+                            nextAction?: string;
+                            notes?: string;
+                            openingHours?: string;
+                            /**
+                             * @default unknown
+                             * @enum {string}
+                             */
+                            operatingStatus: "unknown" | "operating" | "closed";
+                            /** @enum {string} */
+                            preferredLanguage?: "en" | "ms";
+                            /** Format: uri */
+                            website?: string;
+                        };
+                        /** Format: uuid */
+                        leadId: string;
+                        revision: number;
                     };
                 };
             };
