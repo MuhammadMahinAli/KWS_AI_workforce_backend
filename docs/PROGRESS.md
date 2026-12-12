@@ -137,3 +137,11 @@ Added reviewed plain-text agent knowledge through founder chat. The owner sees t
 Clean install, SDK drift, lint, type checks, build, 202 application tests and five migration tests passed. Both npm audits reported zero known vulnerabilities. New integration checks cover owner and tenant denial, approval replay, stale revision and revoked source handling, and retrieval in a subsequent simulated call. GitHub Actions passed PR #16.
 
 Next rehearse synthetic backup and recovery.
+
+## 2026-12-12 UTC · codex/billie-restore-rehearsal
+
+Verified a logical backup and restore of a synthetic Billie workspace into a fresh disposable database. The rehearsal compared records and indexes, preserved owner and tenant boundaries, replayed a knowledge decision and a follow-up draft, retained opt-out and booking idempotency and reclaimed an expired lease with one mock settlement. It also rejected a consumed callback receipt after restore. The prior knowledge milestone passed GitHub Actions on PR #17.
+
+Clean install, SDK drift, lint, type checking, build, 203 application tests and five migration tests passed. Both npm audits reported zero known vulnerabilities. The rehearsal uses the existing test replica set. An approved independent staging restore and hosted backup checks remain outstanding.
+
+Next add versioned prospect profiles with staff-reviewed contact evidence.

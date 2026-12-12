@@ -74,3 +74,7 @@ Aggregate attempts by UTC start and end times. Count only stored simulation sett
 ## Review exact agent knowledge before publication
 
 Use the existing owner task decision for plain-text sources. Show the content, target agent and current revision first. Update the offline knowledge index in the same transaction as the review. Refuse changed, revoked or incompatible source revisions. A review of a simulated call can suggest questions for a person to verify. A separate explicit proposal and approval authorizes any publish.
+
+## Rehearse recovery with synthetic BSON
+
+Take a quiescent in-memory BSON image of the disposable test workspace. Restore into a fresh database, rebuild indexes from the models and verify application behavior before resuming simulation. Keep the exercise reproducible in CI with the existing MongoDB test dependency. Independent cluster restores and hosted backup policy remain staging checks.
