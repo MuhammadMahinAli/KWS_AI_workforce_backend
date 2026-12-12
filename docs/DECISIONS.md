@@ -12,3 +12,7 @@ Keep Express 4 and MongoDB. Separate application construction from startup so te
 ## Database rehearsal
 
 Keep Express and MongoDB active. [Evaluate PostgreSQL independently of a Workers migration](MIGRATION.md). Require a single writer, reversible mapping, tenant-aware keys, policy tests and reconciled rollback before an approved cutover. A validated synthetic fixture does not establish production readiness.
+
+## Tenant identity and signed events
+
+Start with server-issued random bearer credentials and a fresh membership lookup on each request. Persist only credential digests. An organization comes from membership, never from a caller-supplied tenant field. Only the local operator CLI can bootstrap owners. Write attempts record action and request IDs without bodies for 90 days. Keep the original cookie separate. Require privileged membership for agent changes and publish immutable snapshots transactionally. Signed mock webhook events enter a deduplicated inbox and have no downstream side effects.

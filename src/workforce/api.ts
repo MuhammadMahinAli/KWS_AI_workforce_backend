@@ -1,0 +1,66 @@
+import { json, Router } from "express";
+import rateLimit from "express-rate-limit";
+import { z } from "zod";
+import { agentView, draftSchema, listAgents, publish, resolveAgent, saveAgent } from "./agents";
+import { createWebhookRouter, provisionWebhook, webhookEventSchema } from "./webhooks";
+import { getSpecification, registerContract } from "./contract";
+import { ApiError } from "./errors";
+import { apiErrors, endpoint, owners, operators, staff } from "./http";
+import { issueCredential, revokeCredential } from "./identity";
+
+const credential = z.object({ memberId: z.uuid(), token: z.string(), expiresAt: z.iso.datetime() });
+
+export function createWorkforceRouter() {
+  const router = Router();
+  router.use((_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
+  router.use(rateLimit({
+    windowMs: 60_000, limit: 100, standardHeaders: true, legacyHeaders: false,
+    handler: (_req, _res, next) => next(new ApiError(429, "RATE_LIMITED", "Try again later")),
+  }));
+  router.use("/webhooks", createWebhookRouter());
+  registerContract({
+    method: "post", path: "/webhooks/:provider/:integrationId", name: "ingestSignedEvent", signed: true,
+    body: webhookEventSchema, response: z.object({ accepted: z.literal(true), duplicate: z.boolean() }),
+  });
+  router.use(json({ limit: "48kb", inflate: false }));
+  router.get("/openapi.json", (_req, res) => { res.json(getSpecification()); });
+
+  endpoint(router, {
+    method: "post", path: "/integrations/webhooks", name: "provisionWebhook", status: 201,
+    body: z.strictObject({ provider: z.literal("mock") }),
+    response: z.object({ integrationId: z.uuid(), secret: z.string() }),
+  }, owners, ({ org, body }) => provisionWebhook(org, body.provider));
+  endpoint(router, {
+    method: "post", path: "/members", name: "issueMember", status: 201, response: credential,
+    body: z.strictObject({ role: z.enum(["owner", "operator", "viewer"]) }),
+  }, owners, ({ who, body }) => issueCredential(who, body.role));
+  endpoint(router, {
+    method: "delete", path: "/members/:id", name: "revokeMember", response: z.object({ revoked: z.boolean() }),
+  }, owners, ({ who, id }) => revokeCredential(who, id));
+  endpoint(router, {
+    method: "post", path: "/visitor-sessions", name: "createVisitorSession", status: 201,
+    body: z.strictObject({ agentId: z.uuid() }), response: credential,
+  }, operators, async ({ who, org, body }) => {
+    await resolveAgent(org, body.agentId);
+    return issueCredential(who, "visitor", body.agentId);
+  });
+  endpoint(router, {
+    method: "get", path: "/agents", name: "listAgents", response: z.array(agentView),
+  }, staff, ({ org }) => listAgents(org));
+  endpoint(router, {
+    method: "post", path: "/agents", name: "createAgent", body: draftSchema, response: agentView, status: 201,
+  }, owners, ({ org, body }) => saveAgent(org, body));
+  endpoint(router, {
+    method: "patch", path: "/agents/:id", name: "replaceDraft", body: draftSchema, response: agentView,
+  }, owners, ({ org, id, body }) => saveAgent(org, body, id));
+  endpoint(router, {
+    method: "post", path: "/agents/:id/publish", name: "publishAgent", response: agentView,
+  }, owners, ({ org, id }) => publish(org, id));
+
+  router.use((_req, _res, next) => next(new ApiError(404, "NOT_FOUND", "Resource not found")));
+  router.use(apiErrors);
+  return router;
+}
