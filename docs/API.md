@@ -24,3 +24,7 @@ The running API describes its routes at GET /v1/openapi.json. All protected /v1 
 - Visitor sessions expire after 15 minutes. Owners or operators POST an agentId to /v1/visitor-sessions from a trusted server. Only issue sessions for published agents. A website should proxy this through its backend with visitor abuse controls.
 - POST /v1/integrations/webhooks with provider mock as an owner to receive a signing secret once. See [signed webhook delivery](WEBHOOKS.md).
 - A failed request returns an error object containing code, message and requestId. Sensitive responses use Cache-Control no-store.
+
+## Billie founder API
+
+Owner-only conversation creation, list, search, resume, rename, archive, delete, JSON turns, streaming turns, pending approvals and review decisions are documented with exact bodies in the [Stitch guide](FRONTEND_INTEGRATION.md). Use the same message key across JSON and stream retries for a conversation. A proposal changes nothing until an authenticated owner approves its task. The Billie template is available from GET /v1/templates.

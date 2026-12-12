@@ -1,3 +1,4 @@
+import { literalPattern } from "../search";
 import { connection, type ClientSession } from "mongoose";
 import { z } from "zod";
 import { ApiError } from "../errors";
@@ -43,20 +44,23 @@ async function transaction<T>(operation: (session: ClientSession) => Promise<T>)
 }
 
 export class SalesService {
-  async createLead(organizationId: string, input: z.input<typeof leadSchema>) {
+  async createLead(organizationId: string, input: z.input<typeof leadSchema>, session?: ClientSession) {
     checkScope(organizationId);
     const data = leadSchema.parse(input);
     const score = (data.need ? 60 : 0) + (data.decisionMaker ? 40 : 0);
     const filter = { organizationId, phone: data.phone };
     // Replay must never change provenance or clear an opt-out.
     const lead = await Lead.findOneAndUpdate(filter, { $setOnInsert: { ...data, score } },
-      { upsert: true, returnDocument: "after" });
+      { upsert: true, returnDocument: "after", session });
     return leadView(lead);
   }
 
-  async listLeads(organizationId: string) {
+  async listLeads(organizationId: string, search = "") {
     checkScope(organizationId);
-    const rows = await Lead.find({ organizationId }).sort({ createdAt: -1 }).limit(listLimit);
+    const query = z.string().trim().max(80).parse(search);
+    const filter = query ? { businessName: literalPattern(query) } : {};
+    const rows = await Lead.find({ organizationId, ...filter }).sort({ createdAt: -1 })
+      .limit(query ? 20 : listLimit).maxTimeMS(2000);
     return rows.map(leadView);
   }
 

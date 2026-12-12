@@ -23,3 +23,9 @@ flowchart TD
  C --> P[Monitoring / Audit]
 ```
 Keep real-time audio outside short-lived API functions. Use versioned agent configuration, trusted tenant/session context, validated tools, durable events, bounded retries, deduplication and asynchronous post-call analysis. Start modular monolith; scale on measured concurrency, database load, queue age, provider limits and latency. Use backups, restore tests and cost caps. No unsupported capacity guarantees.
+
+## Implemented Billie founder workflow
+
+KWS Flow uses the existing Express router, owner membership, Zod contracts, MongoDB transactions and generated client. The founder message entry points share a deterministic command registry. It invokes read operations or creates an immutable proposal. A separate authenticated decision commits the proposed change and a review record together. A chat message, a model answer, CSV contents or retrieved evidence can never act as a decision.
+
+Founder threads have separate storage because the existing customer conversation list grants staff access. They pin a published agent version, reuse offline chat retrieval and never send founder messages to hosted models. Up to four prior knowledge turns are used for follow-up questions. The private memory ledger is separate from published customer knowledge. See [Billie acceptance](BILLIE_MVP_CHECKLIST.md) for the remaining phases.

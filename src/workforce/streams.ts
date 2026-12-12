@@ -40,9 +40,17 @@ export async function statusStream(res: Response, who: Principal, read: () => Pr
 }
 
 export async function chatStream(res: Response, id: string, run: (signal: AbortSignal) => AsyncIterable<string>) {
+  return replyStream(res, id, async (signal, delta) => {
+    for await (const text of run(signal)) await delta(text);
+  });
+}
+
+export async function replyStream(res: Response, id: string,
+  run: (signal: AbortSignal, delta: (text: string) => Promise<void>) => Promise<unknown>) {
   const signal = sse(res);
   try {
-    for await (const text of run(signal)) await emit(res, signal, "delta", { text });
+    const task = await run(signal, text => emit(res, signal, "delta", { text }));
+    if (task !== undefined) await emit(res, signal, "task", task);
     await emit(res, signal, "done", { conversationId: id });
     res.end();
   } catch (error) {

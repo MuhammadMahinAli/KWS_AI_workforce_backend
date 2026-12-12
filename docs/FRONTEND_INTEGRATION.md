@@ -1,0 +1,131 @@
+# KWS Flow integration for the Stitch screens
+
+This guide covers the review branches. No environment is deployed by this work. The source of truth for body fields, response variants, enums, security schemes and status codes is the [OpenAPI contract](../sdk/openapi.json). The [generated types](../sdk/schema.d.ts) and [client](../sdk/index.ts) work with Fetch. Use the server's `GET /v1/openapi.json` to check the deployed revision. The original [website guide](FRONTEND.md) covers contact and demo forms, visitor chat, status streams and microphone protocol.
+
+## Authentication and sandbox
+
+Use Node 24, an isolated MongoDB replica set and [local setup](../README.md). Leave `KWS_PROVIDER_MODE=mock` and `KWS_SIMULATE_CALLBACKS=false`. Create a synthetic organization using the [private CLI](API.md). Keep owner credentials in the website server's secret store. The server must authenticate the founder, check organization access and CSRF on mutations, then attach the correct bearer credential. Never give a browser or mobile app an owner token. There is no founder login UI or browser session exchange implemented here. The old admin cookie does not authorize workforce operations. On web, configure the exact `FRONTEND_ORIGIN`. Use HTTPS and disable proxy buffering for streams.
+
+All table paths below are relative to `/v1`. An owner can use every founder operation. Staff means owner, operator or viewer. Writers means owner or operator. An originating visitor can access only their own permitted conversations. Use a stable UUID as a message key and a fresh key for a new command. The SDK accepts the **origin**, without a path prefix.
+
+## AI Employee and Action Center
+
+All routes in this table are implemented and require the organization's owner credential. The organization shares founder history among its owners. The thread pins the selected published agent revision. Founder history is separate from public agent conversations. Every operation uses the same contract on desktop and mobile.
+
+| Screen action | Method and path | Request | Response and state |
+| --- | --- | --- | --- |
+| Start chat | POST /billie/conversations | `{agentId,title}` | 201 Thread. A draft or unknown agent returns 404 |
+| Recent chats | GET /billie/conversations | None | Up to 30 active Threads, most recently updated first |
+| Search chat or archives | POST /billie/conversations/search | `{query?,archived?}` | Up to 30 Threads. Literal, case-insensitive title and message search. At most 100 matching message threads considered before archive filtering |
+| Resume | GET /billie/conversations/{id} | Conversation UUID | Thread plus ordered `tasks[]`, one per turn |
+| Rename, archive or restore | PATCH /billie/conversations/{id} | `{title?,archived?}` with at least one field | Updated Thread. Archive suspends new turns and approvals |
+| Delete chat | DELETE /billie/conversations/{id} | Conversation UUID | `{"deleted":true}`. Removes chat and pending tasks. Previously approved changes survive |
+| Send command | POST /billie/conversations/{id}/messages | `{key,message,attachment?}` | Task. A changed request under an existing key returns 409 |
+| Stream | POST /billie/conversations/{id}/stream | Same command | SSE delta, task, done or error. Reuse the key to resume after disconnect |
+| Pending reviews | GET /billie/approvals | None | Latest 30 pending Tasks. Older proposals remain in their chat |
+| Decide | POST /billie/tasks/{id}/decision | Task UUID and `{decision:"approve"\|"reject",attachment?}` | Current Task. Reject or approve once. A stale, changed or opposite decision returns 409 |
+
+Thread fields are `id`, `agentId`, `version`, `title`, `archived`, `turns` and `updatedAt`. Limit each conversation to 50 turns. A task contains `id`, `conversationId`, `sequence`, `message`, `reply`, `status`, `card`, `createdAt` and, after a decision, `decision` and `decidedAt`. Display the server result as plain text. Only enable a review button for `awaiting_approval`. The owner must see the stored proposal and explicitly decide. Never parse reply text to infer an action. A clarification needs a new message. Refresh on 409 and resolve the conflict before retrying. A new proposal is required after a conflicting memory update.
+
+### Server example
+
+Use the generated client on the trusted server. Select the Billie template once via `GET /v1/templates`, POST it to `/v1/agents`, then POST `/v1/agents/{id}/publish`. Save that agent ID in trusted configuration. The following example starts from the published ID. [The integration test](../tests/billie.test.ts) exercises the entire sequence using a disposable tenant.
+
+```ts
+import { createKwsClient, streamEvents } from "./sdk";
+
+const api = createKwsClient({ baseUrl, headers: { Authorization: "Bearer " + ownerToken } });
+const created = await api.POST("/v1/billie/conversations", {
+  body: { title: "Demo planning", agentId },
+});
+if (!created.data) throw new Error("Conversation unavailable");
+const params = { path: { id: created.data.id } };
+const message = { key: crypto.randomUUID(), message: "Remember demo format: remote" };
+const proposal = await api.POST("/v1/billie/conversations/{id}/messages", { params, body: message });
+if (proposal.data?.card.tool === "propose_memory") {
+  // Render previous and proposed values. Stop here until explicit founder confirmation.
+  showReview(proposal.data);
+}
+```
+
+Example task before review
+
+```json
+{
+  "id": "261a5a6c-ec0b-4347-94f6-a05aa047eb28",
+  "conversationId": "e98b4106-528c-480a-9d1a-87671039242a",
+  "sequence": 1,
+  "message": "Remember demo format: remote",
+  "reply": "Review this proposed private memory change. It will not change published answers or permissions.",
+  "status": "awaiting_approval",
+  "card": {"tool":"propose_memory","topic":"demo format","baseRevision":0,"previous":null,"proposed":"remote"},
+  "createdAt": "2026-12-12T12:00:00.000Z"
+}
+```
+
+In the authenticated review handler, after the owner selects Approve, submit only the reviewed task ID and decision. A successful memory decision returns `status: "completed"`. Rejection returns `cancelled`. Ask Billie to recall the topic in any new conversation with the same agent.
+
+```ts
+const review = await api.POST("/v1/billie/tasks/{id}/decision", {
+  params: { path: { id: taskId } }, body: { decision: "approve" },
+});
+if (!review.data) throw new Error("Refresh the proposal");
+const turn = await api.POST("/v1/billie/conversations/{id}/stream", {
+  params, body: { key: crypto.randomUUID(), message: "Recall demo format" }, parseAs: "stream",
+});
+if (!turn.response.ok) throw new Error("Could not start reply");
+for await (const event of streamEvents(turn.response)) {
+  // Validate the unknown payload before rendering or forwarding it.
+  renderValidatedEvent(event);
+}
+```
+
+`delta` carries `{text}`. The authoritative `task` event carries the stored Task. `done` carries `{conversationId}`. An error after streaming starts carries `{code}`. Discard provisional text on error or incomplete delivery and reload history. Do not automatically approve proposals. Replayed turns return the latest saved task.
+
+### Supported commands
+
+The command matcher handles an optional Billie or please prefix. Unsupported commands return `needs_information` without side effects. No hosted model sees the founder's chat.
+
+| Example | Card and behavior |
+| --- | --- |
+| Ask what services are available? | `search_knowledge`. Search approved offline documents for the selected agent. “Ask tell me more” reuses the last knowledge question |
+| Remember demo format: remote | `propose_memory`. Review an owner-only, agent-scoped revision |
+| Recall demo format | `recall_memory`. Only approved, active values are returned |
+| Forget demo format | `propose_memory`. Review a disable request. Prior versions remain stored |
+| Import this CSV | `import_prospects`. Review row-level results before importing |
+| Find prospects matching Studio | `search_prospects`. Latest 20 literal matches, including research records |
+| Show campaigns | `campaign_status`. Latest 20 campaigns with simulated spending |
+| Show call history | `call_history`. Latest 20 unexpired voice sessions. Fetch an ID through the Calls API |
+| Check availability | `availability`. First 20 synthetic openings |
+| Show usage and costs | `usage`. UTC admission counters and caps. No provider invoice |
+
+For a CSV preview, use `{"message":"Import this CSV","key":"test-upload","attachment":{"filename":"demo.csv","text":"businessName,phone\nSynthetic Studio,+12025550125"}}`. Use plain UTF-8, the two exact headers, at most 25 data rows and 12,000 bytes. No server file path or URL is accepted. Preview rows show the logical CSV record number, business name where valid, and `new`, `existing`, `duplicate` or `invalid`. Invalid rows block the entire import. Correct the input and preview under a new key. On approval include the identical attachment in the decision body. The server verifies its digest. After a refresh the user may need to reselect the file. Only newly offered rows are processed. A successful card includes `prospectIds`. E.164 formatting is not proof of identity, reachability or consent.
+
+## Other Stitch destinations
+
+These operations are implemented unless marked pending. For all JSON request and response schemas, select the corresponding method and path in [the generated contract](../sdk/openapi.json). The example names below correspond to the TypeScript `operations` keys. UUID path parameters use `params.path.id`. Lists without a request take no body. Never substitute a partial list length for a platform-wide metric.
+
+| Screen | Request and method | Result | Access and limitations |
+| --- | --- | --- | --- |
+| Today | GET /billie/approvals, GET /appointments, GET /campaigns | Pending cards, simulated calendar entries and campaign snapshots | Owner for approvals, staff for others. No aggregate Today API, presence, real demos or connected-call metrics |
+| Prospects | GET /leads and /leads/{id}, POST /leads with `businessName,phone,source,sourceRef` plus optional need and decisionMaker | Lead has id, name, score, source, stage, permission and eligibility | Staff read, writers create. List capped at 100. No raw phone returned |
+| Prospects | POST /research/import with `{"source":"synthetic"}` | Three fictional records on an empty tenant | Owner. External or targeted discovery and source verification pending |
+| Prospects | POST /leads/{id}/consent with `channel,kind,evidenceRef`, PATCH /leads/{id}/stage with `stage` | Updated lead or 409 for an unsafe transition | Writers. Check evidence manually. Public numbers never authorize calling |
+| Calls | POST /campaigns with `name,agentId,budgetCents,concurrency,simulationScenario?` | 201 campaign with status, counts and fictional spending | Owner. Current campaigns are simulations. Five-stage planning and launch approval pending |
+| Calls | GET /campaigns/{id}, /campaigns/{id}/jobs and /campaigns/{id}/events | Snapshot, recent jobs or SSE snapshot events | Staff. See [live status example](FRONTEND.md). No carrier connection status |
+| Calls | POST /callbacks with `campaignId,leadId,scheduledAt,key`, POST /campaigns/{id}/dispatch or /stop without body | Job, simulated result or null, or permanently stopped campaign | Writers. 409 on permission, budget or state conflict. Stop cannot be undone |
+| Calls | GET /conversations and /conversations/{id} | Latest 20 conversations or one transcript with version, channel, status, summary, messages containing role and text, optional simulation metadata | Staff, originating visitor for own detail. Filter for voice. No timestamps, recording access, intent or analysis yet |
+| Calls | POST /voice/simulations/inbound with `agentId,key,scenario` | Closed simulated voice transcript | Writers. Synthetic greeting and one question only |
+| Calls | GET /availability, POST /appointments with `slotId,leadId,key` | Future slots or 201 simulated reservation | Staff read, writers book. Conflict returns 409. A requested demo does not count as confirmed |
+| AI Employee | GET /templates and /agents, POST /agents with `name,instructions,tools?`, PATCH /agents/{id} with full draft, POST /agents/{id}/publish | Templates, draft or immutable published version | Staff read, owner writes. Draft changes do not affect a pinned conversation |
+| AI Employee | POST /knowledge/documents with `agentId,source,text` or POST /knowledge/documents/{id}/revoke with `agentId` | Active revision ID and version, or revoked flag | Owner direct publication only. Use reviewed synthetic text. Founder memory decisions do not publish to customers |
+| AI Employee | POST /conversations with `agentId,channel:"voice"`, POST /voice/sessions with `conversationId` | Conversation then short-lived ticket and expiry | Writer or scoped visitor. [WebSocket frames](VOICE.md) use a one-time ticket. Device and language validation pending |
+| Settings | POST /members with `role`, DELETE /members/{id}, POST /integrations/webhooks with `provider:"mock"` | Credential, revocation or integration secret | Owner only, server-side secret store. Use [signed webhook delivery](WEBHOOKS.md). No live connection wizard |
+| Action Center | GET /handoffs, GET /billie/approvals | Requested conversation IDs, pending review cards | Writers for handoffs, owners for approvals. No failure inbox or budget alerts yet |
+| Reports | GET /analytics and /usage | Counts, wins divided by total leads, simulated spend, UTC usage and caps | Staff. No billing, attribution or conversion claims from simulations |
+
+### Error and retry behavior
+
+Workforce errors use `{"error":{"code":"FORBIDDEN","message":"Access denied","requestId":"..."}}`. Handle 400 invalid fields, 401 expired or missing credentials, 403 denied access, 404 absent, expired or foreign resource, 409 conflict, 413 oversized data, 415 wrong encoding and 429 quota or throttling. Retry a transient 5xx only when the operation has an idempotency contract. Use the request ID for support. Suppress body, transcript, API key and token logs. Public form errors use the [legacy contract](API.md).
+
+For sandbox examples of creation, search, review and errors see [Billie](../tests/billie.test.ts). For exact payloads and expected responses for other screens see [campaigns and callbacks](../tests/sales-api.test.ts), [call history](../tests/call-history.test.ts), [booking and tools](../tests/tools.test.ts) and [the visitor SDK](../tests/sdk.test.ts).

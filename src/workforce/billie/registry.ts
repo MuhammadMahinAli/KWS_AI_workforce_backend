@@ -1,0 +1,132 @@
+import { resolveAgent } from "../agents";
+import { BookingService } from "../booking";
+import { ChatService, OfflineChatAdapter } from "../chat";
+import type { Principal } from "../identity";
+import { SalesService } from "../sales";
+import { usage } from "../usage";
+import { memoryValue, topicSchema, type Plan, type Upload } from "./contracts";
+import { previewImport } from "./import";
+import { Memory, Task } from "./models";
+import { recentVoice } from "../conversations";
+
+const calendar = new BookingService();
+const sales = new SalesService();
+// Founder instructions and private memory must never be forwarded to a public agent or hosted model.
+const knowledge = new ChatService(new OfflineChatAdapter());
+
+type Context = {
+  who: Principal; agentId: string; version: number; conversationId: string;
+  message: string; attachment?: Upload; signal: AbortSignal;
+  delta: (text: string) => Promise<void>;
+};
+const clarify = (reply: string): Plan => ({ status: "needs_information", reply, card: { tool: "clarify" } });
+
+async function memory(input: Context, key: string, proposed?: string | null): Promise<Plan> {
+  const topic = topicSchema.parse(key.normalize("NFKC").toLowerCase().replace(/\s+/g, " "));
+  const prior = await Memory.findOne({ organizationId: input.who.organizationId, agentId: input.agentId, topic })
+    .sort({ revision: -1 }).lean();
+  const revision = prior?.revision ?? 0;
+  const value = prior?.value ?? null;
+  if (proposed === undefined) return {
+    status: "completed", card: { tool: "recall_memory", topic, revision, value },
+    reply: value ?? "There is no active approved memory for this topic.",
+  };
+  if (proposed === null && value === null) return clarify("There is no active memory to disable.");
+  return {
+    status: "awaiting_approval",
+    reply: "Review this proposed private memory change. It will not change published answers or permissions.",
+    card: { tool: "propose_memory", topic, proposed, previous: value, baseRevision: revision },
+  };
+}
+
+// Only a whole founder instruction selects an operation. No model, attachment or stored text enters this parser.
+const tools: {
+  match: RegExp;
+  prepare: (input: Context, parts: RegExpExecArray) => Promise<Plan>;
+}[] = [
+  {
+    match: /^(?:remember|update memory)\s+([^:\n]{1,80}?)\s*:\s*([\s\S]+)$/i,
+    prepare: (input, match) => memory(input, match[1], memoryValue.parse(match[2])),
+  },
+  {
+    match: /^(?:recall|what do you remember about|show memory for)\s+(.{1,80}?)\??$/i,
+    prepare: (input, match) => memory(input, match[1]),
+  },
+  {
+    match: /^(?:forget|disable memory for)\s+(.{1,80})$/i,
+    prepare: (input, match) => memory(input, match[1], null),
+  },
+  {
+    match: /^(?:show|check|retrieve)(?: me)?(?: my| our| today's)? usage(?: and costs?)?[?.!]?$/i,
+    async prepare({ who }) {
+      const data = await usage(who.organizationId);
+      return { status: "completed", reply: "Here are today's UTC usage counters. Provider invoices are unavailable.",
+        card: { tool: "usage", usage: data } };
+    },
+  },
+  {
+    match: /^(?:show|list|find|search)(?: me)?(?: my| our)? prospects(?: (?:named|matching|for) (.{1,80}))?$/i,
+    async prepare({ who }, match) {
+      const prospects = (await sales.listLeads(who.organizationId, match[1])).slice(0, 20);
+      return { status: "completed", reply: "Showing up to 20 matching prospects from your records.",
+        card: { tool: "search_prospects", prospects } };
+    },
+  },
+  {
+    match: /^(?:show|list|check)(?: me)?(?: my| our)? (?:campaigns|campaign status)[?.!]?$/i,
+    async prepare({ who }) {
+      const campaigns = (await sales.listCampaigns(who.organizationId)).slice(0, 20);
+      return { status: "completed", reply: "Here are your latest campaigns. Spending is simulated.",
+        card: { tool: "campaign_status", campaigns } };
+    },
+  },
+  {
+    match: /^(?:show|list|check)(?: me)?(?: the)? (?:calendar availability|demo slots|availability)[?.!]?$/i,
+    async prepare({ who }) {
+      const slots = (await calendar.availability(who.organizationId)).slice(0, 20);
+      return { status: "completed", reply: "These are simulated openings. No appointment has been booked.",
+        card: { tool: "availability", slots } };
+    },
+  },
+  {
+    match: /^(?:show|list)(?: me)?(?: my| our)? (?:recent calls|call history)[?.!]?$/i,
+    async prepare({ who }) {
+      return { status: "completed", reply: "These are recent voice sessions, including rehearsals.",
+        card: { tool: "call_history", calls: await recentVoice(who) } };
+    },
+  },
+  {
+    match: /^(?:search knowledge(?: for)?|ask)\s+(.+)$/i,
+    async prepare({ who, agentId, version, conversationId, signal, delta }, match) {
+      const organizationId = who.organizationId;
+      const agent = await resolveAgent(organizationId, agentId, version);
+      const recent = await Task.find({ organizationId, agentId, conversationId, "card.tool": "search_knowledge" })
+        .sort({ sequence: -1 }).select("message reply").limit(4).lean();
+      const history = recent.reverse().flatMap(task => [
+        { role: "user" as const, text: task.message }, { role: "assistant" as const, text: task.reply },
+      ]);
+      let reply = "";
+      for await (const chunk of knowledge.stream({ organizationId, agentId }, {
+        message: match[1], signal, history, instructions: agent.instructions,
+      })) {
+        reply += chunk;
+        await delta(chunk);
+      }
+      return { reply, status: "completed", card: { tool: "search_knowledge" } };
+    },
+  },
+];
+
+export async function plan(input: Context): Promise<Plan> {
+  const command = input.message.replace(/^(?:hey )?billie[, ]+\s*/i, "").replace(/^please\s+/i, "");
+  if (/^import (?:this |my )?(?:csv|prospects)[.!]?$/i.test(command)) {
+    return input.attachment ? previewImport(input.who.organizationId, input.attachment)
+      : clarify("Attach a CSV with businessName and phone columns to preview prospects.");
+  }
+  if (input.attachment) return clarify("Use Import this CSV to preview the attached data.");
+  for (const tool of tools) {
+    const parts = tool.match.exec(command);
+    if (parts) return tool.prepare(input, parts);
+  }
+  return clarify("I’m Billie, the AI consultant for KWS. Try Show prospects, Show campaigns, Check availability, Ask about services, or Remember preferred language: English. No changes were made.");
+}

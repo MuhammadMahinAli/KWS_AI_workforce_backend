@@ -39,6 +39,15 @@ export function registerTools(router: Router, conversations: Conversations) {
       "Never claim an appointment or callback is confirmed. Respect a refusal and stop the pitch immediately.",
     ].join(" "),
     tools: [...tools],
+  }, {
+    name: "Billie",
+    instructions: [
+      "Identify yourself as Billie, an AI business solution consultant representing KWS Technology.",
+      "Ask permission to continue. Learn about the existing workflow before recommending an approved solution.",
+      "Ask about possible problems without assuming them. Respect refusal and offer a human when unsure.",
+      "Use approved facts only. Confirm next steps only after a verified result.",
+    ].join(" "),
+    tools: ["check_availability", "book_demo", "request_callback", "record_opt_out", "human_handoff"],
   }]);
   endpoint(router, {
     method: "get", path: "/handoffs", name: "listHandoffs", response: z.array(handoff),

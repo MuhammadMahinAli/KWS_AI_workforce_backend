@@ -1,3 +1,4 @@
+import { registerBillie } from "./billie/api";
 import { inboundSchema, simulateInbound } from "./inbound";
 import { transcriptView } from "./conversations";
 import { registerTools } from "./tools";
@@ -89,6 +90,7 @@ export function createWorkforceRouter(runtime = new WorkforceRuntime()) {
   }, operators, ({ org, body }) => simulateInbound(org, body));
   registerSales(router);
   registerTools(router, runtime.conversations);
+  registerBillie(router);
   endpoint(router, {
     method: "post", path: "/research/import", name: "discoverSynthetic",
     body: z.strictObject({ source: z.literal("synthetic") }), response: z.array(leadResponse),
