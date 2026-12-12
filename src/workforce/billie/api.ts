@@ -11,6 +11,8 @@ import { getStrategy, strategyView } from "./strategy";
 import {
   authorizeCampaignDraft, campaignDraftView, checkCampaignDraft, createCampaignDraft, editCampaignDraft,
 } from "./campaign-contract";
+import { cancelFollowUp, confirmFollowUp, draftFollowUp, followUpInput, followUpView,
+  listFollowUps, scheduleFollowUp } from "./follow-up";
 import { approveDraft, createDraft, editDraft, getDraft, launchDraft, listDrafts, reviewDraft } from "./campaign";
 
 const threads = "/billie/conversations";
@@ -47,6 +49,7 @@ export function registerBillie(router: Router) {
     method: "get", path: "/billie/strategies/:id", name: "getBillieStrategy", response: strategyView,
   }, owners, ({ org, id }) => getStrategy(org, id));
   registerCampaignDrafts(router);
+  registerFollowUps(router);
   endpoint(router, {
     method: "get", path: "/billie/approvals", name: "pendingBillieApprovals", response: z.array(taskView),
   }, owners, ({ who }) => approvals(who));
@@ -84,4 +87,21 @@ function registerCampaignDrafts(router: Router) {
     method: "post", path: draft + "/launch", name: "launchBillieCampaignDraft",
     body: authorizeCampaignDraft, response: campaignDraftView,
   }, owners, ({ who, id, body }) => launchDraft(who, id, body.reviewId));
+}
+
+function registerFollowUps(router: Router) {
+  const path = "/billie/follow-ups";
+  endpoint(router, {
+    method: "post", path, name: "draftBillieFollowUp", status: 201, body: followUpInput, response: followUpView,
+  }, owners, ({ org, body }) => draftFollowUp(org, body));
+  endpoint(router, {
+    method: "get", path, name: "listBillieFollowUps", response: z.array(followUpView),
+  }, owners, ({ org }) => listFollowUps(org));
+  endpoint(router, {
+    method: "post", path: path + "/:id/approve", name: "scheduleBillieFollowUp",
+    body: confirmFollowUp, response: followUpView,
+  }, owners, ({ who, id, body }) => scheduleFollowUp(who, id, body.evidenceRef));
+  endpoint(router, {
+    method: "post", path: path + "/:id/cancel", name: "cancelBillieFollowUp", response: followUpView,
+  }, owners, ({ who, id }) => cancelFollowUp(who, id));
 }

@@ -57,3 +57,7 @@ BillieCampaignDraft stores settings, the parent strategy revision, the review re
 ### Callback attempts
 
 SalesCallAttempt records the reservation ID, organization, job, campaign, prospect, attempt number and status. It stores an end time and safe terminal outcome when available. Unique organization, job and attempt number prevents replayed reservations from duplicating history. A TTL index purges records after 90 days. No raw phone, contact receipt, provider authorization or recording is stored here. Existing jobs have no reconstructed attempts. New mock transcripts can include an optional observed offset on each message.
+
+### Follow-up approval and queue binding
+
+BillieFollowUp stores the source attempt, requested instant, idempotency key, review state and resulting job. The organization and key form a unique index. Existing lead and callback collections gain optional private receipt IDs. Legacy callbacks continue using the existing consent check. For a reviewed follow-up the queue also matches the active receipt ID, with locator metadata withheld from responses. The separate simulation campaign reserves a fixed budget for one call. Its root campaign reference lets stop cancel all associated work.

@@ -113,3 +113,11 @@ Recorded simulated outbound attempts as part of queue reservation and settlement
 Clean install, SDK drift, lint, type checks, build, 194 application tests and five migration tests passed. Both npm audits reported zero known vulnerabilities. The new checks cover failed then successful dispatch, cursor and tenant isolation, cancellation, expired-worker races and the founder report. GitHub Actions passed PR #13.
 
 Next use saved call evidence to [draft and review a follow-up](NEXT_TASK.md) with separate callback consent and explicit scheduling.
+
+## 2026-12-12 UTC · codex/billie-follow-up
+
+Added owner-reviewed follow-up drafts that link a completed attempt to a proposed time. Approval verifies a separate active callback receipt recorded after the source attempt and creates one simulated job. Retries return its existing schedule, reservation checks the same receipt and stop cancels related work. Operations return queue status without exposing consent proofs.
+
+A clean install passed SDK drift, lint, type checking, build, 198 application tests and five migration tests. Both npm audits reported zero known vulnerabilities. Four new follow-up tests cover stale consent, duplicate approvals, isolation, cancellation and parent emergency stop. GitHub Actions passed PR #14.
+
+Next expose bounded Today and Action Center data for the founder.

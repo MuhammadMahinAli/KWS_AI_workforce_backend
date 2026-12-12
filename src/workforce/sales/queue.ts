@@ -5,8 +5,8 @@ import { saveSimulatedCall } from "../conversations";
 import { runScenario } from "../voice/scenario";
 import { MockSipProvider } from "../voice/sip";
 import { eligible, jobView, simulationCents, type JobView } from "./contracts";
-import { finishAttempt, startAttempt } from "./attempts";
-import { Campaign, Job, Lead } from "./models";
+import { finishAttempt, startAttempt, stopAttempts } from "./attempts";
+import { Campaign, Job, Lead, type CampaignRecord, type LeadRecord } from "./models";
 
 export function conflict(code: string): never {
   throw new ApiError(409, code, "Sales operation cannot be completed in the current state.");
@@ -19,7 +19,7 @@ export async function findCampaign(organizationId: string, id: string, session?:
 }
 
 export async function findLead(organizationId: string, id: string, session?: ClientSession) {
-  const lead = await Lead.findOne({ organizationId, _id: id }).session(session ?? null);
+  const lead = await Lead.findOne({ organizationId, _id: id }).select("+permissionReceiptId").session(session ?? null);
   if (!lead) throw new ApiError(404, "LEAD_NOT_FOUND", "Lead not found.");
   return lead;
 }
@@ -38,6 +38,22 @@ export async function cancelPending(organizationId: string, leadId: string, sess
     { $inc: job.status === "reserved" ? { active: -1 } : { queued: -1 } }, { session });
 }
 
+export async function stopCampaignQueue(campaign: CampaignRecord, session: ClientSession) {
+  const { _id, organizationId } = campaign;
+  const campaignIds = await Campaign.distinct("_id", { organizationId, parentCampaignId: _id }).session(session);
+  campaignIds.push(_id);
+  await Campaign.updateMany({ organizationId, _id: { $in: campaignIds } },
+    { $set: { status: "stopped", queued: 0, active: 0 } }, { session });
+  await stopAttempts(organizationId, campaignIds, session);
+  await Job.updateMany({
+    organizationId, campaignId: { $in: campaignIds }, status: { $in: ["queued", "reserved"] },
+  }, { $set: { status: "cancelled" }, $unset: { leaseId: 1, leaseUntil: 1 } }, { session });
+}
+
+function validConsent(lead: LeadRecord & { permissionReceiptId?: string | null }, consentId?: string | null) {
+  return eligible(lead) && (!consentId || lead.permissionReceiptId === consentId);
+}
+
 const leaseMs = 60_000;
 const attemptLimit = 3;
 // No network transport is accepted. A live carrier needs separate reconciliation semantics.
@@ -48,6 +64,11 @@ async function reserve(organizationId: string, campaignId: string) {
     const campaign = await findCampaign(organizationId, campaignId, session);
     if (campaign.status === "paused") return null;
     if (campaign.status !== "active") conflict("CAMPAIGN_STOPPED");
+    if (campaign.parentCampaignId) {
+      const root = await findCampaign(organizationId, campaign.parentCampaignId, session);
+      if (root.status === "paused") return null;
+      if (root.status !== "active") conflict("CAMPAIGN_STOPPED");
+    }
     const scope = { organizationId, campaignId };
     const now = new Date();
     const stale = { ...scope, status: "reserved" as const, leaseUntil: { $lte: now } };
@@ -70,10 +91,10 @@ async function reserve(organizationId: string, campaignId: string) {
     }
 
     const job = await Job.findOne({ ...scope, status: "queued", scheduledAt: { $lte: now } })
-      .sort({ scheduledAt: 1, _id: 1 }).session(session);
+      .sort({ scheduledAt: 1, _id: 1 }).select("+consentId").session(session);
     if (!job) return null;
-    const lead = await Lead.findOne({ organizationId, _id: job.leadId }).select("+phone").session(session);
-    if (!lead || !eligible(lead)) {
+    const lead = await Lead.findOne({ organizationId, _id: job.leadId }).select("+phone +permissionReceiptId").session(session);
+    if (!lead || !validConsent(lead, job.consentId)) {
       await cancelPending(organizationId, job.leadId, session);
       return null;
     }
@@ -123,12 +144,12 @@ export async function simulateNext(organizationId: string, campaignId: string): 
 
   return connection.transaction(async session => {
     const job = await Job.findOne({ organizationId, campaignId, _id: id, status: "reserved", leaseId })
-      .session(session);
+      .select("+consentId").session(session);
     if (!job || !job.leaseUntil || job.leaseUntil <= new Date()) return null;
     const campaign = await findCampaign(organizationId, campaignId, session);
-    const lead = await findLead(organizationId, job.leadId, session);
-    if (campaign.status === "stopped" || !eligible(lead)) {
-      await cancelPending(organizationId, lead._id, session);
+    const lead = await Lead.findOne({ organizationId, _id: job.leadId }).select("+permissionReceiptId").session(session);
+    if (!lead || campaign.status === "stopped" || !validConsent(lead, job.consentId)) {
+      await cancelPending(organizationId, job.leadId, session);
       return null;
     }
     if (turn && scenario) {
@@ -137,6 +158,7 @@ export async function simulateNext(organizationId: string, campaignId: string): 
       job.conversationId = saved.id;
     }
     lead.permission = "consumed";
+    lead.permissionReceiptId = undefined;
     campaign.active--;
     campaign.simulated++;
     campaign.spentCents += simulationCents;

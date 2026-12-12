@@ -2,6 +2,6 @@
 
 Continue KWS Flow with Billie. Check the open review branches and the [MVP checklist](BILLIE_MVP_CHECKLIST.md).
 
-## Draft a callback follow-up from a call report
+## Provide Today and Action Center data
 
-Let an owner create and review a follow-up from the existing attempt and transcript. Preserve the evidence and distinguish proposed next steps from actual customer requests. For scheduling, require a fresh callback request receipt and an explicit time, then reuse the idempotent queue, spending and stop checks. Never derive permission from a mock transcript. Test an eligible callback, expired or missing evidence, opt-out after review and duplicate approval. Expose pending reviews and confirmed actions in the Stitch Today and Action Center screens.
+Add an owner-scoped dashboard with simulation attempts and simulated spending for the current UTC day, active campaigns, upcoming synthetic appointments and pending reviews. Distinguish completed mock work, failed attempts and active waiting work in the counts. Include typed links to campaign previews, follow-ups and task approvals. Use bounded tenant-indexed queries and test that duplicate jobs, retries, other tenants and expired history cannot inflate the metrics. Continue with reviewed knowledge publishing and documented release acceptance.

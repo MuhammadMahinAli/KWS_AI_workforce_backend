@@ -6,9 +6,8 @@ import {
   callbackSchema, campaignSchema, campaignView, consentSchema, eligible, jobView,
   leadSchema, leadView, simulationCents, stageSchema, type SalesSummary,
 } from "./contracts";
-import { stopAttempts } from "./attempts";
 import { Campaign, Consent, Job, Lead } from "./models";
-import { cancelPending, conflict, findCampaign, findLead, simulateNext } from "./queue";
+import { cancelPending, conflict, findCampaign, findLead, simulateNext, stopCampaignQueue } from "./queue";
 
 export {
   callbackSchema, campaignSchema, consentSchema, leadSchema, stageSchema,
@@ -92,8 +91,9 @@ export class SalesService {
         if (eligible(lead)) conflict("PERMISSION_ALREADY_RECORDED");
         if (lead.stage === "research") lead.stage = "open";
       }
-      await new Consent({ organizationId, leadId: id, ...data }).save({ session });
+      const receipt = await new Consent({ organizationId, leadId: id, ...data }).save({ session });
       lead.permission = data.kind;
+      lead.permissionReceiptId = data.kind === "opt_out" ? undefined : receipt._id;
       lead.revision++;
       await lead.save({ session });
       return leadView(lead);
@@ -160,15 +160,8 @@ export class SalesService {
     return transaction(async session => {
       const campaign = await findCampaign(organizationId, id, session);
       if (campaign.status === "stopped") return campaignView(campaign);
-      campaign.status = "stopped";
-      campaign.queued = campaign.active = 0;
-      await stopAttempts(organizationId, id, session);
-      await campaign.save({ session });
-      await Job.updateMany(
-        { organizationId, campaignId: id, status: { $in: ["queued", "reserved"] } },
-        { $set: { status: "cancelled" }, $unset: { leaseId: 1, leaseUntil: 1 } }, { session },
-      );
-      return campaignView(campaign);
+      await stopCampaignQueue(campaign, session);
+      return campaignView(await findCampaign(organizationId, id, session));
     });
   }
 
