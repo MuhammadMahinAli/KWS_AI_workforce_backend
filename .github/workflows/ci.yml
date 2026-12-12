@@ -22,6 +22,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: npm run check:sdk
       - run: node --experimental-strip-types --test migration/*.test.mts
       - run: npm audit --omit=dev --audit-level=high
   tenant-rls:

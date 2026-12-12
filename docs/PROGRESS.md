@@ -47,3 +47,11 @@ Added [opt-in sales and CRM](SALES.md), synthetic research import, spending and 
 The staged implementation passed npm run check (141 tests), five mapping tests and npm audit (zero reported vulnerabilities).
 
 Next step is to publish the typed website client and enforce contract drift checks.
+
+## 2026-12-12 UTC · codex/frontend-sdk
+
+Published [website and mobile examples](FRONTEND.md), an OpenAPI 3.1 snapshot for 52 operations on 44 paths, generated TypeScript types and a streaming client. CI checks for contract drift. The loopback test compares the public spec with the snapshot and exercises visitor chat, transcript retrieval and campaign access denial.
+
+npm ci, npm run generate:sdk, npm run check:sdk, npm run check (151 tests), five mapping tests and npm audit passed. No vulnerabilities were reported.
+
+Next step is to verify process health, shutdown, data exposure, concurrent mock chat and container packaging.

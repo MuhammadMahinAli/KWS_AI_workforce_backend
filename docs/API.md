@@ -1,7 +1,11 @@
 # API
-Observed: POST /api/contact, POST /api/demo; /api/admin: POST /login, POST /logout, GET /me, GET /contacts, GET/PATCH /contacts/:id, GET /demos, GET/PATCH /demos/:id. Verify against current source; demo requests are not confirmed appointments.
-Proposed /v1 endpoints: POST /organizations; GET/POST /agents; PATCH /agents/:id; POST /agents/:id/publish; POST /voice/sessions; POST /callbacks; GET /conversations; GET /leads; POST /knowledge/documents; GET/POST /appointments; GET /analytics; GET /usage; POST /tools/:name; POST /webhooks/:provider.
-Use validated schemas, trusted tenant membership, scoped agent credentials, signed webhooks, pagination, idempotency, consistent error codes and request IDs. Generate OpenAPI alongside implementation. Preserve legacy compatibility until approved cutover.
+
+See the [OpenAPI document](../sdk/openapi.json) for the implemented HTTP operations and [website and mobile integration](FRONTEND.md) for the generated client. Workforce routes start at `/v1`. Organization creation runs in a private terminal. Tool execution requires an authorized operator or owner and a conversation ID.
+
+- [Chat](CHAT.md) covers approved documents, retrieval, message streams, usage and conversation history.
+- [Voice](VOICE.md) defines the session ticket and WebSocket frame protocol.
+- [Sales](SALES.md) covers research, consent, CRM, authorized tools, campaigns, callbacks and reporting. [Booking](BOOKING.md) defines the synthetic calendar.
+- [Webhooks](WEBHOOKS.md) require a signature and timestamp on the original request bytes.
 
 ## Legacy contracts
 

@@ -5,11 +5,15 @@ TypeScript, Express and MongoDB. Start with the [project knowledge](docs/README.
 ## Run locally
 
 1. Use Node.js 24 and run `npm ci`.
-2. Copy `.env.example` to `.env`. Use an isolated development MongoDB and your exact frontend origin, including scheme and port.
+2. Copy `.env.example` to `.env`. Use an isolated MongoDB replica set for transactional workforce operations and your exact frontend origin, including scheme and port.
 3. Generate a strong signing secret and bcrypt hashes using `npm run generate-hashes` in a private terminal with temporary `PLAIN_ADMIN_ID` and `PLAIN_ADMIN_PASSWORD` environment variables. Clear those variables after use. Never paste output into logs or source control.
 4. Use `npm run dev` or `npm run build && npm start`. The default port is 4000.
 
-Run `npm run check` and `npm audit` before submitting changes. See [testing](docs/TESTING.md) for disposable MongoDB setup.
+Run `npm run check`, `npm run check:sdk`, `node --experimental-strip-types --test migration/*.test.mts` and `npm audit` before submitting changes. See [testing](docs/TESTING.md) for disposable MongoDB setup.
+
+## Try the workforce API
+
+Create a synthetic organization following [API setup](docs/API.md). The default runtime uses offline providers. See the [website and mobile guide](docs/FRONTEND.md) for visitor access, streaming chat and voice examples. The [generated SDK](sdk/index.ts) and [OpenAPI description](sdk/openapi.json) include the legacy endpoints and workforce v1 routes. [Sales and bookings](docs/SALES.md) use synthetic calendars and simulated calls. No migration, payment or external provider is required.
 
 ## Upgrade from the initial API
 
