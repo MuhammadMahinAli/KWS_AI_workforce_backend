@@ -10,3 +10,10 @@
 ## Continuing work
 
 Read AGENTS.md and all relevant specifications. Fetch master and current open milestone branches before editing. Continue each open PR on its existing branch. For dependent work use a separate branch based on the unmerged prerequisite and clearly mark review order. Never merge automatically. Recheck tests and update this record with commands, results, blockers and the next safe task.
+
+## 2026-12-12 UTC · codex/migration-rehearsal
+
+- PR #1 is open at c8fa790. This branch adds the [migration decision and rehearsal](MIGRATION.md) without changing the active runtime or data store.
+- Re-ran the staged build, lint, strict types, 42 regression tests and npm audit successfully. Five additional mapping and rollback tests passed with `node --experimental-strip-types --test migration/*.test.mts`. ESLint passed for the migration files.
+- Ran the SQL exercise in a disposable local PostgreSQL 17.12 cluster. Both non-owner roles passed read/write isolation checks. A separate connection confirmed fixture roles and schema were gone after rollback. No hosted service or actual customer records used.
+- Next implement tenant-scoped credentials and immutable agent versions on the current stack. Actual migration and production deployment require owner approval.

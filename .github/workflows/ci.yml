@@ -22,4 +22,30 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
+      - run: node --experimental-strip-types --test migration/*.test.mts
       - run: npm audit --omit=dev --audit-level=high
+  tenant-rls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Rehearse tenant isolation and verify rollback in disposable PostgreSQL
+        shell: bash
+        run: |
+          set -euo pipefail
+          initdb_path=$(printf '%s\n' /usr/lib/postgresql/*/bin/initdb | sort -V | tail -n 1)
+          export PATH="$(dirname "$initdb_path"):$PATH"
+          PGHOST=$(mktemp -d)
+          export PGHOST PGDATA="$PGHOST/data"
+          initdb --auth-local=peer --auth-host=reject --no-locale --encoding=UTF8
+          pg_ctl -w -o "-k '$PGHOST' -c listen_addresses=''" start
+          trap 'pg_ctl -m fast -w stop' EXIT
+          createdb kws_rls_rehearsal
+          export PGDATABASE=kws_rls_rehearsal
+          psql -X -f migration/tenant-rls.sql
+          psql -XAt -v ON_ERROR_STOP=1 -c "
+            SELECT to_regnamespace('kws_fixture') IS NULL
+              AND NOT EXISTS (SELECT FROM pg_roles WHERE rolname IN ('kws_fixture_a', 'kws_fixture_b'))
+          " | grep -x t
