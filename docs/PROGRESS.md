@@ -150,7 +150,7 @@ Next add versioned prospect profiles with staff-reviewed contact evidence.
 
 Added tenant-scoped, revisioned prospect profiles and staff-reviewed number observations. An HTTPS citation and observation date support each recorded comparison. Phone formatting, source matches, reachability and consent are independent. Profile writes preserve the original lead and its suppression state. Two tests cover foreign tenants, role restrictions, invalid evidence, concurrent edits and verified provider-free behavior.
 
-Clean install, SDK drift, lint, strict type checks, build, 205 application tests and five migration tests passed. Both npm audits reported zero known vulnerabilities. GitHub Actions passed PR #18. The revised prospect and Calls contracts are documented for Stitch.
+Clean install, SDK drift, lint, strict type checks, build, 205 application tests and five migration tests passed. Both npm audits reported zero known vulnerabilities. GitHub Actions passed PR #19. The revised prospect and Calls contracts are documented for Stitch.
 
 Next review the milestone stack and continue staging acceptance and permitted source integration. See NEXT_TASK.md and BILLIE_MVP_CHECKLIST.md for open gates.
 
@@ -158,6 +158,14 @@ Next review the milestone stack and continue staging acceptance and permitted so
 
 Added TXT and DOCX attachment extraction to the existing founder knowledge review. The AI Employee screen can show the extracted text and source metadata before an owner decision. Original bytes are discarded after extraction, and the message digest preserves replay checks. The parser reads only the relevant Word XML entries with fixed size, depth and entry limits. The write remains in the existing knowledge review transaction and requires no database migration.
 
-Clean install, SDK drift, lint, strict type checking, build, 208 application tests and five migration tests passed. Both npm audits reported zero known vulnerabilities. Three additional integration tests verify extraction, owner approval, source replay, tenant boundaries, rejected uploads and retrieval in a simulated call. GitHub Actions passed PR #19.
+Clean install, SDK drift, lint, strict type checking, build, 208 application tests and five migration tests passed. Both npm audits reported zero known vulnerabilities. Three additional integration tests verify extraction, owner approval, source replay, tenant boundaries, rejected uploads and retrieval in a simulated call. GitHub Actions passed PR #20.
 
 Next add bounded PDF extraction for text-based documents. Staging, live indexing and provider acceptance remain approval gates.
+
+## 2026-12-13 UTC · codex/billie-knowledge-pdf
+
+Added text-based PDF uploads to Billie founder chat and the AI Employee knowledge review. The worker extracts embedded text locally and discards the original bytes. The same owner decision publishes the reviewed text to the offline index after checking its source revision. PDF support adds an optional attachment format to the existing card structure and requires no database migration. Added a saved-card rollback check to the deployment runbook.
+
+Clean install, SDK drift, lint, strict type checking, build, 211 application tests, five migration tests and the compiled worker smoke test passed. The PDF cases covered explicit approval, stream and JSON replay, stale updates, tenant denial, unsupported input, worker saturation, cancellation and timeout. Both npm audits reported zero known vulnerabilities. The npm advisory check for the bundled PDF.js version returned no advisories.
+
+Next add tenant-scoped prospect filters for Stitch. Live indexing, approved staging, consented provider validation and the remaining Billie acceptance journeys are open.

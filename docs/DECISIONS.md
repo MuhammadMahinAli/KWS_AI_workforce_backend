@@ -86,3 +86,9 @@ Support staff-entered HTTPS source evidence and compare the observed number with
 ## Extract reviewed training attachments in memory
 
 Extend the existing Billie message attachment contract with a bounded base64 variant for TXT and DOCX. Keep the CSV import and its decision contract. Validate the container and decode only the Word document body and content type. Bound file size, archive entries, inflated XML and nesting. Use the existing source-revision check and owner decision for publication. Persist the extracted draft, source metadata and request digest. Raw file bytes remain in memory during extraction. Exclude external resources and macro execution from the parser.
+
+## Extract PDF text in a bounded worker
+
+Use the PDF.js 6.5.438 bundle in pinned `unpdf` 3.1.0 for local extraction without a hosted provider or native rendering dependency. Extract text in a disposable worker with a 4-second deadline, JavaScript heap limits and up to two occupied workers per API process. Deny external parser resources, and disable font loading from the operating system, XFA and WebAssembly. Cap uploads at 30 KiB, 12 pages and 8,000 units of UTF-16 text. Encrypted PDFs and PDFs without extractable text return explicit errors. Reuse the same founder review and source-revision checks before publication. OCR and any higher capacity require separate evaluation. Audit the bundled `pdfjs-dist` version alongside the normal package audit.
+
+Resolve package exports with TypeScript's `NodeNext` mode for the existing Node 24 runtime. The application continues to emit CommonJS, and the PDF worker loads the ESM parser through a dynamic import.

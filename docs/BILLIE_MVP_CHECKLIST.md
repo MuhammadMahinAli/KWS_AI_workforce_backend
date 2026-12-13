@@ -9,7 +9,7 @@ KWS Flow should help the founder research a business, listen to its needs, verif
 | 0 | Integration-tested. Legacy forms and admin, CI, strict build, SDK and [synthetic mapping](MIGRATION.md) | Keep regression checks green on the reviewed branch |
 | 1 | Integration-tested. Organization membership, roles, request validation, audit, signed mock inbox, quota and tenant denial | Founder browser sign-in, private document and recording storage, and production retention configuration pending |
 | 2 | Integration-tested. Owner chat lifecycle, SSE, task cards, commands and explicit review in [Billie tests](../tests/billie.test.ts) | More tool intents, attachment types, long-running tasks, progress and resumable task events pending |
-| 3 | Integration-tested. Founder review and publication of pasted text and bounded TXT/DOCX attachments into the offline agent index, plus private cross-chat memory | Add PDF, other Office formats, allowed website sources, voice training, memory expiry and scopes |
+| 3 | Integration-tested. Founder review and publication of pasted text and bounded TXT, DOCX and text-based PDF attachments into the offline agent index, plus private cross-chat memory | Add other Office formats, permitted website sources, voice training, memory expiry and scopes. Evaluate OCR separately |
 | 4 | Integration-tested. Prospect intake, search, approved CSV import, editable profiles, notes, source evidence, eligibility and suppression | Add Excel, profile filters, verified contact identities and activity view |
 | 5 | Integration-tested with a fictional directory. Founder targeting, reviewed intake, source evidence, possible impacts and suppression are covered | Staff can record official and independent number observations. Add permitted provider integration, verification of source provenance, background research and caching. Live sources require approval and configuration |
 | 6 | Integration-tested with mock callbacks. Strategy-linked drafts, schedule, dry run, owner approval, idempotent launch, pause, resume and emergency stop | Add campaign reporting, business-hour windows and live provider reconciliation |
@@ -26,7 +26,7 @@ KWS Flow should help the founder research a business, listen to its needs, verif
 ## End-to-end gates
 
 1. **Chat campaign — partial.** Targeted chat, reviewed research, strategy approval, campaign authorization, execution and transcript reports pass with fixtures. Add verified sources and live validation.
-2. **Training — integration-tested for pasted text, TXT and DOCX.** Propose content, approve the exact extracted text, then retrieve it on a simulated call. PDF and live indexing remain pending.
+2. **Training — integration-tested for pasted text, TXT, DOCX and text-based PDF.** Propose content, approve the exact extracted text, then retrieve it on a simulated call. Live indexing remains pending.
 3. **Memory — integration-tested.** The typed client teaches Billie a private preference, reviews it and retrieves it from a new conversation.
 4. **Complete call — partial.** Voice, transcript and tool authorization are tested separately. Add grounded analysis and a verified prospect update.
 5. **Interest — partial.** Synthetic demo reservation is tested. Add consented needs discovery and campaign outcome tracking.

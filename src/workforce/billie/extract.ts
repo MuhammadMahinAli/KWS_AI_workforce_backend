@@ -1,6 +1,7 @@
 import { SaxesParser } from "saxes";
 import { fromBufferPromise, type Entry, type ZipFile } from "yauzl";
 import { ApiError } from "../errors";
+import { readPdf } from "./pdf";
 
 const maxUploadBytes = 30 * 1024;
 const maxArchiveEntries = 100;
@@ -15,7 +16,7 @@ const wordNamespaces = new Set([
 ]);
 
 function invalid(): never {
-  throw new ApiError(400, "INVALID_KNOWLEDGE_ATTACHMENT", "Provide a supported UTF-8 TXT or DOCX document.");
+  throw new ApiError(400, "INVALID_KNOWLEDGE_ATTACHMENT", "Provide a supported TXT, DOCX or text-based PDF document.");
 }
 
 function tooLarge(): never {
@@ -121,20 +122,27 @@ async function docx(bytes: Buffer) {
   }
 }
 
-export async function extractKnowledgeAttachment(filename: string, base64: string) {
+export async function extractKnowledgeAttachment(filename: string, base64: string, signal?: AbortSignal): Promise<{
+  text: string;
+  origin: { filename: string; format: "docx" | "txt" | "pdf"; bytes: number };
+}> {
   try {
     const bytes = Buffer.from(base64, "base64");
     if (bytes.length > maxUploadBytes) tooLarge();
     if (!bytes.length || bytes.toString("base64") !== base64) invalid();
-    const format: "docx" | "txt" = filename.toLowerCase().endsWith(".docx") ? "docx" : "txt";
-    const text = (format === "docx" ? await docx(bytes) : utf8(bytes)).replace(/\r\n?/g, "\n").trim();
+    const extension = filename.toLowerCase().split(".").at(-1);
+    if (extension !== "docx" && extension !== "txt" && extension !== "pdf") invalid();
+    const extract = extension === "pdf" ? await readPdf(bytes, maxTextLength, signal)
+      : extension === "docx" ? await docx(bytes) : utf8(bytes);
+    const text = extract.replace(/\r\n?/g, "\n").trim();
     if (text.length > maxTextLength) tooLarge();
     if (!text || Array.from(text).some(char => {
       const point = char.codePointAt(0) ?? 0;
       return (point < 32 && point !== 9 && point !== 10) || point === 127;
     })) invalid();
-    return { text, origin: { filename, format, bytes: bytes.length } };
+    return { text, origin: { filename, format: extension, bytes: bytes.length } };
   } catch (error) {
+    signal?.throwIfAborted();
     if (error instanceof ApiError) throw error;
     return invalid();
   }

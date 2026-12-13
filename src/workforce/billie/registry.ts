@@ -236,9 +236,9 @@ export async function plan(input: Context): Promise<Plan> {
   const includeFile = /^(?:teach billie from this file|propose public knowledge from this file)\s*:\s*([^\n]{1,160})$/i.exec(command);
   if (includeFile) {
     if (!attachment || !("contentBase64" in attachment)) {
-      return clarify("Attach a TXT or DOCX file and provide a source title after the colon.");
+      return clarify("Attach a TXT, DOCX or text-based PDF file and provide a source title after the colon.");
     }
-    const { text, origin } = await extractKnowledgeAttachment(attachment.filename, attachment.contentBase64);
+    const { text, origin } = await extractKnowledgeAttachment(attachment.filename, attachment.contentBase64, input.signal);
     return proposeKnowledge(input, includeFile[1], text, origin);
   }
   if (attachment) return clarify("Use Import this CSV for prospects or Teach Billie from this file: Source title for knowledge.");
