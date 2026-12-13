@@ -114,7 +114,7 @@ Send `Teach Billie services: Our sample services include appointment reminders.`
 
 The command uses the existing 4,000-character message limit. It shares the daily knowledge admission limit. It supports plain text. Sources indexed with a different embedding provider require a separate approved workflow. Use private memory for information that should stay within founder chat.
 
-For a TXT or DOCX attachment, send the original file bytes as standard base64 in the existing message body. The filename accepts letters, digits, underscores, spaces and hyphens before the extension. The same shape works on the stream route.
+For a TXT, DOCX or text-based PDF attachment, send the original file bytes as standard base64 in the existing message body. The filename accepts letters, digits, underscores, spaces and hyphens before the extension. The same shape works on the stream route.
 
 ```ts
 const proposal = await api.POST("/v1/billie/conversations/{id}/messages", {
@@ -122,12 +122,14 @@ const proposal = await api.POST("/v1/billie/conversations/{id}/messages", {
   body: {
     key: crypto.randomUUID(),
     message: "Teach Billie from this file: Service guide",
-    attachment: { filename: "Service guide.docx", contentBase64: encodedFile },
+    attachment: { filename: "Service guide.pdf", contentBase64: encodedFile },
   },
 });
 ```
 
-Limit the decoded file to 30 KiB and the extracted text to 8,000 characters. DOCX extraction reads UTF-8 paragraph text from the main Word document, including paragraphs in tables. It skips comments, embedded items and tracked deletion text. Render the exact `card.document.text` with the plain-text renderer, show `card.origin` when present and send the same approval decision as for a pasted source. The approval body needs only the decision. An invalid attachment returns 400 and extracted content beyond limits returns 413. File changes require a new message key. PDF, images and OCR are pending.
+Limit the decoded file to 30 KiB and the extracted text to 8,000 UTF-16 code units. DOCX extraction reads UTF-8 paragraph text from the main Word document, including paragraphs in tables. It skips comments, embedded items and tracked deletion text. PDF extraction reads up to 12 pages of embedded text in four seconds. For scans, offer a text-based PDF, TXT or DOCX instead. An invalid attachment returns 400 and content beyond extraction limits returns 413. A PDF may also return 422 `PDF_ENCRYPTED`, `PDF_NO_TEXT` or `PDF_EXTRACT_TIMEOUT`. Retry 503 `PDF_EXTRACT_BUSY` with backoff using the same message key and file. File changes require a new message key.
+
+Render the exact `card.document.text` with the plain-text renderer and display `card.origin` when present. The review saves the extracted draft and source metadata. Original bytes are discarded after processing. The same approval body as for a pasted source publishes the reviewed text, using only the decision.
 
 Open a rehearsal report in Billie and send “Learn from this call” to create a `suggest_learning` card. It links timed excerpts to a human review suggestion. A suggestion can inform a new public knowledge proposal after a person verifies the claims.
 

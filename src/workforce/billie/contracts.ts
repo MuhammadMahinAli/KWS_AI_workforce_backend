@@ -22,7 +22,7 @@ export const attachment = z.strictObject({
   filename: z.string().regex(/^[\w -]{1,80}\.csv$/i), text: z.string().min(1).max(12000),
 });
 const knowledgeAttachment = z.strictObject({
-  filename: z.string().regex(/^[\w -]{1,80}\.(txt|docx)$/i),
+  filename: z.string().regex(/^[\w -]{1,80}\.(txt|docx|pdf)$/i),
   contentBase64: z.base64().min(4).max(maxAttachmentBase64Length),
 });
 export const sendMessage = chatMessageSchema.extend({
@@ -49,7 +49,7 @@ export const card = z.discriminatedUnion("tool", [
     mode: z.literal("offline"),
     document: knowledgeDocument,
     origin: z.strictObject({
-      filename: knowledgeAttachment.shape.filename, format: z.enum(["txt", "docx"]), bytes: z.int().positive(),
+      filename: knowledgeAttachment.shape.filename, format: z.enum(["txt", "docx", "pdf"]), bytes: z.int().positive(),
     }).optional(),
     current: knowledgeRevision.nullable(),
     publication: z.strictObject({ id: z.uuid(), version: z.int().positive() }).optional(),

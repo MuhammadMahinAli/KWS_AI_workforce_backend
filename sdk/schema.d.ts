@@ -2296,7 +2296,7 @@ export interface operations {
                                 bytes: number;
                                 filename: string;
                                 /** @enum {string} */
-                                format: "txt" | "docx";
+                                format: "txt" | "docx" | "pdf";
                             };
                             publication?: {
                                 /** Format: uuid */
@@ -3348,7 +3348,7 @@ export interface operations {
                                     bytes: number;
                                     filename: string;
                                     /** @enum {string} */
-                                    format: "txt" | "docx";
+                                    format: "txt" | "docx" | "pdf";
                                 };
                                 publication?: {
                                     /** Format: uuid */
@@ -3839,7 +3839,7 @@ export interface operations {
                                 bytes: number;
                                 filename: string;
                                 /** @enum {string} */
-                                format: "txt" | "docx";
+                                format: "txt" | "docx" | "pdf";
                             };
                             publication?: {
                                 /** Format: uuid */
@@ -4765,7 +4765,7 @@ export interface operations {
                                 bytes: number;
                                 filename: string;
                                 /** @enum {string} */
-                                format: "txt" | "docx";
+                                format: "txt" | "docx" | "pdf";
                             };
                             publication?: {
                                 /** Format: uuid */

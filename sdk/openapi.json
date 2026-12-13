@@ -9189,13 +9189,14 @@
                                     "properties": {
                                       "filename": {
                                         "type": "string",
-                                        "pattern": "^[\\w -]{1,80}\\.(txt|docx)$"
+                                        "pattern": "^[\\w -]{1,80}\\.(txt|docx|pdf)$"
                                       },
                                       "format": {
                                         "type": "string",
                                         "enum": [
                                           "txt",
-                                          "docx"
+                                          "docx",
+                                          "pdf"
                                         ]
                                       },
                                       "bytes": {
@@ -10685,7 +10686,7 @@
                         "properties": {
                           "filename": {
                             "type": "string",
-                            "pattern": "^[\\w -]{1,80}\\.(txt|docx)$"
+                            "pattern": "^[\\w -]{1,80}\\.(txt|docx|pdf)$"
                           },
                           "contentBase64": {
                             "type": "string",
@@ -11090,13 +11091,14 @@
                               "properties": {
                                 "filename": {
                                   "type": "string",
-                                  "pattern": "^[\\w -]{1,80}\\.(txt|docx)$"
+                                  "pattern": "^[\\w -]{1,80}\\.(txt|docx|pdf)$"
                                 },
                                 "format": {
                                   "type": "string",
                                   "enum": [
                                     "txt",
-                                    "docx"
+                                    "docx",
+                                    "pdf"
                                   ]
                                 },
                                 "bytes": {
@@ -12412,7 +12414,7 @@
                         "properties": {
                           "filename": {
                             "type": "string",
-                            "pattern": "^[\\w -]{1,80}\\.(txt|docx)$"
+                            "pattern": "^[\\w -]{1,80}\\.(txt|docx|pdf)$"
                           },
                           "contentBase64": {
                             "type": "string",
@@ -15360,13 +15362,14 @@
                                 "properties": {
                                   "filename": {
                                     "type": "string",
-                                    "pattern": "^[\\w -]{1,80}\\.(txt|docx)$"
+                                    "pattern": "^[\\w -]{1,80}\\.(txt|docx|pdf)$"
                                   },
                                   "format": {
                                     "type": "string",
                                     "enum": [
                                       "txt",
-                                      "docx"
+                                      "docx",
+                                      "pdf"
                                     ]
                                   },
                                   "bytes": {
@@ -17059,13 +17062,14 @@
                               "properties": {
                                 "filename": {
                                   "type": "string",
-                                  "pattern": "^[\\w -]{1,80}\\.(txt|docx)$"
+                                  "pattern": "^[\\w -]{1,80}\\.(txt|docx|pdf)$"
                                 },
                                 "format": {
                                   "type": "string",
                                   "enum": [
                                     "txt",
-                                    "docx"
+                                    "docx",
+                                    "pdf"
                                   ]
                                 },
                                 "bytes": {

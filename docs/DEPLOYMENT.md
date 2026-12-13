@@ -50,6 +50,8 @@ Run the founder workflow with an isolated synthetic organization and a server-si
 
 Use separate secret sets and databases for local, staging and production. Keep founder endpoints inaccessible to public frontends until a trusted server authenticates the founder and enforces access, session and CSRF protections. Before live onboarding verify deletion policy, encrypted backups and restoration of private memory, approvals and opt-outs. Roll back the image with pending reviews preserved. No live provider, hosted database or production environment has been validated for this milestone.
 
+Before enabling PDF uploads, test an image rollback with a saved PDF review card. The earlier TXT and DOCX image rejects PDF filenames and formats in saved cards. Prepare a compatible fallback from that release by widening the saved `propose_knowledge` origin filename and format validators to include PDF while keeping its upload formats at TXT and DOCX. In staging, confirm the fallback reads the conversation and pending approvals and lets the owner decide the saved task. Preserve the task records and database during a rollback.
+
 ## Disposable Billie recovery rehearsal
 
 Run `npm test -- tests/billie-recovery.test.ts` with Node 24 and the replica-set fixture from [Testing](TESTING.md). The suite uses generated credentials, fictional prospects and mock SIP. It takes an in-memory BSON snapshot of the quiescent fixture database with one expired reservation, restores into a fresh random database and recreates application indexes. The test compares restored BSON documents and unique, partial and TTL indexes before accepting requests.
